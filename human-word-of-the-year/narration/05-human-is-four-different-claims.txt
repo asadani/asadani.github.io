@@ -1,0 +1,10 @@
+“Human” is four different claims.
+
+Every time I see "human" used as a qualifier around AI, it is making one of four claims. They are not interchangeable, and conflating them is how a label turns into decoration.
+
+Human-authored means a person wrote the substance. It does not promise the work is good.
+Human-reviewed means a person checked it. It does not promise the person wrote any of it.
+Human-in-the-loop means a person has a step in the process. It does not promise that person had real authority.
+Human-accountable means a named person answers for the result. It does not promise they did the work.
+
+That second half matters most. Each label is silent on something people tend to assume it covers. "Human-reviewed" code can be entirely model-written. "Human-in-the-loop" can describe someone clicking Approve on 400 items an hour. A label that leaves that second half to the reader's imagination is borrowing trust it hasn't earned.

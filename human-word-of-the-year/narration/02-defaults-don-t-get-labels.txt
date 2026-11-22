@@ -1,0 +1,9 @@
+Defaults don’t get labels.
+
+For centuries, human creation needed no disclaimer. It was simply creation.
+
+Linguists have a name for this: markedness. The ordinary case is unmarked. It carries no label because everyone assumes it. The unusual case is marked, and the label is how you flag it.
+
+Everyday language is full of it. A letter is just a letter, but a handwritten letter is worth mentioning. A shirt is just a shirt, but a handmade one gets its own tag. A tomato was just a tomato until industrial farming made "organic" the thing worth saying. In each case the label moved to the exception the moment the default changed.
+
+The label rarely means "better." It means "this was made in a way you shouldn't assume." Sometimes that difference carries value. Sometimes it only carries information.

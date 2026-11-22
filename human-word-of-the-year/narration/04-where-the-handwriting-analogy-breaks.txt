@@ -1,0 +1,9 @@
+Where the handwriting analogy breaks.
+
+The handwritten note is a clean picture of the language pattern. It is a bad picture of the authorship question, and I want to be precise about why.
+
+A typewriter changes the method of writing. The person still chooses every word. A language model can change the author. The words may come from the model, with the person choosing among drafts, editing, or barely touching the result. "Typed" never raised the question of who wrote something. "AI-generated" always does.
+
+So the analogy holds for how labels move. It does not hold for what the label means. That gap is exactly why "human" is harder to use well than "handwritten" ever was.
+
+Handwriting tells you about the pen. "Human" is being asked to tell you about the author, the reviewer and the person who answers for it. One word, several jobs.

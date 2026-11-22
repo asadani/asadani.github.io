@@ -1,0 +1,11 @@
+Human, for now.
+
+Will the label last? I see two paths, and I think both happen, in different places.
+
+In routine work, "human" fades the way "typed" did. Nobody will label an internal status update or a generated test fixture. The question stops being interesting once the answer is almost always "a model, and someone glanced at it."
+
+Where provenance carries value or risk, the label hardens. Books, journalism, legal documents, medical notes and code that ships to production will need to say who wrote what and who answers for it. My bet is that it hardens into fields and certifications rather than staying an adjective, because an adjective can't say partial and can't name a reviewer.
+
+That is why I read Cambridge's choice as a word for a transition. "Human" is the adjective we need while the default is moving. Once it settles, the useful version of the word won't be on the cover. It will be in the metadata.
+
+Perhaps the biggest sign of AI becoming normal isn't that we stop calling it artificial. It's that we start calling ourselves human.

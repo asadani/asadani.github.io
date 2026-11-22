@@ -1,0 +1,7 @@
+Where I’d put it instead.
+
+This journal is about specs for AI output, so here is the practical version. I don't want "human" as an adjective in marketing copy. I want it as structured fields in the artifact's metadata, one per claim, so nobody has to guess which one is meant.
+
+Software already has a habit for this. Git commit trailers like Signed-off-by and Reviewed-by have long separated who wrote a change from who checked it. AI tools now add Co-Authored-By lines naming the model. The human side deserves the same precision.
+
+Two things I like about this shape. First, a field that says authored by human: partial is honest in a way the adjective can never be, because it admits the middle ground most real work lives in. Second, a review scope field forces the reviewer to say what they did not check, which is the column every label leaves blank.

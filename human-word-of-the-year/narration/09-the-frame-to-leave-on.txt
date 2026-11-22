@@ -1,0 +1,9 @@
+The frame to leave on.
+
+We used to label what machines could do. Now we're labeling what humans still do.
+
+On its own, "human" is four claims pretending to be one. Say which: authored, reviewed, in the loop, or accountable.
+
+A label with no process behind it is a sticker. Put the claim in a field, with a name and a scope.
+
+Fitting for the topic: I drafted this with AI assistance. The argument, the edits and the responsibility for every claim are mine. Sources: Cambridge Dictionary Word of the Year 2026 and the Authors Guild Human Authored usage guidelines.
