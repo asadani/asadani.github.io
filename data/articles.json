@@ -1,5 +1,22 @@
 [
   {
+    "slug": "human-word-of-the-year",
+    "title": "Human, for Now",
+    "tags": [
+      "ai-engineering"
+    ],
+    "flavors": [
+      "craft",
+      "provenance"
+    ],
+    "quote": "“The adjective is changing sides.”",
+    "desc": "Cambridge Dictionary picked 'human' as its 2026 Word of the Year. When AI output becomes the default, the label follows the exception, and 'human' is only worth something if it names a specific claim.",
+    "date": "2026-11-22",
+    "dateDisplay": "November 22, 2026",
+    "cta": "Read",
+    "shareUrl": "https://tech.anujsadani.in/human-word-of-the-year/"
+  },
+  {
     "slug": "understanding-debias",
     "title": "Beyond Similarity: A Guide to Embedding Debiasing",
     "tags": [
