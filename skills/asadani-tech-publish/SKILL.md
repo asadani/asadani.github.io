@@ -116,7 +116,17 @@ Prepare the matching entry in `data/articles.json`, including the same descripti
 Then run or account for the repository's required SEO workflow:
 `node scripts/seo.js`
 
+Add the audio edition. Every article carries a listen-along player; a page without one is unfinished. The tools live in the `narrate-your-writing` repo (find it with the project registry's `repo-path.sh narrate-your-writing`) and run on its Kokoro venv:
+
+1. `article_extract.py <article-dir>` prints the section plan; `--write` writes `<article-dir>/narration/*.txt`.
+2. Read the narration files before rendering. Rewrite anything that only works on screen: code identifiers (`snake_case`, trailing colons on git trailers), and prose that points at a table or figure the listener can't see ("the last column"). Give dropped tables a short spoken version.
+3. `narrate.py <article-dir>/narration --engine kokoro --device cpu --out <article-dir>/audio` (default voice and speed, so every article sounds the same).
+4. `article_player.py <article-dir>` injects the player between the `ARTICLE-AUDIO` markers.
+
+Commit `narration/` and `audio/` with the article.
+
 Validate:
+- the audio player is present and every `data-src` file exists;
 - no unresolved `{{PLACEHOLDERS}}`;
 - nav/home link exists;
 - light and dark theme scripts remain intact;
@@ -137,16 +147,19 @@ Before any commit, push, merge, PR, or other remote mutation:
 
 Prefer a branch + PR for substantial new articles when the user has not requested a direct commit to the default branch.
 
+After an approved push goes live, update the essay count on anujsadani.in. That page carries static fallback counters (what crawlers and no-JS readers see) that drift by one with every new article. In the `anujsadani.in` repo run `node scripts/sync-counts.js`, then commit and push the change with the same approval. If you skip this, that repo's scheduled `Sync counts from blog` workflow catches it within six hours; run it sooner with `gh workflow run sync-counts.yml -R asadani/anujsadani.in`.
+
 ### 10. Syndicate (optional, after the article is live)
 
 When asked to cross-post, follow `references/syndication.md`: `scripts/syndicate.py prepare <slug>`, review and edit the package, `schedule <slug> --dry-run`, then schedule on DEV.to only with approval. Medium is a manual hand-off, never automated.
 
 ## Definition of done
 
-A finished article should pass five tests:
+A finished article should pass six tests:
 
 1. **Argument:** there is a clear claim, not merely a collection of information.
 2. **Integrity:** important factual claims are verified and uncertainty is visible.
 3. **Voice:** it reads like Anuj's existing work, not generic AI copy.
 4. **Design:** it uses the repository's current article system faithfully.
 5. **Publishability:** metadata, article registry, SEO outputs, links, and responsive structure are accounted for.
+6. **Audio:** the article has its narrated player, and anujsadani.in's essay count matches once it is live.
