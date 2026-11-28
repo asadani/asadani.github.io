@@ -8,6 +8,7 @@ Author profile: https://anujsadani.in
 
 ## Essays
 
+- [Best Open-Source Tools for AI-Drawn Architecture Diagrams to Know Before 2027](https://tech.anujsadani.in/ai-architecture-diagram-tools/): Eight open-source tools that let a coding agent draw your architecture: what each one solves, what it is missing, and when to use it.
 - [Human, for Now](https://tech.anujsadani.in/human-word-of-the-year/): Cambridge Dictionary picked 'human' as its 2026 Word of the Year. When AI output becomes the default, the label follows the exception, and 'human' is only worth something if it names a specific claim.
 - [Beyond Similarity: A Guide to Embedding Debiasing](https://tech.anujsadani.in/understanding-debias/): An interactive guide to embedding geometry, hubness, and score correction. Explore the concept map and score lab, then examine a frozen Qwen3 intent-assignment benchmark—including where correction lost.
 - [AI Output Field Guide](https://tech.anujsadani.in/ai-output-field-guide/): Explore 30 standards, frameworks, and methods for clearer AI output. Learn their history and purpose, try 90 short drills, and take practical templates into your own work.

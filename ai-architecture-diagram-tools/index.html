@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Best Open-Source Tools for AI-Drawn Architecture Diagrams to Know Before 2027</title>
+<meta name="description" content="Eight open-source tools that let a coding agent draw your architecture: what each one solves, what it is missing, and when to use it.">
+<meta name="author" content="Anuj Sadani">
+<link rel="canonical" href="https://tech.anujsadani.in/ai-architecture-diagram-tools/">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tech.anujsadani.in/ai-architecture-diagram-tools/">
+<meta property="og:site_name" content="Anuj Sadani | Tech">
+<meta property="og:title" content="Best Open-Source Tools for AI-Drawn Architecture Diagrams to Know Before 2027">
+<meta property="og:description" content="Eight open-source tools that let a coding agent draw your architecture: what each one solves, what it is missing, and when to use it.">
+<meta property="og:image" content="https://tech.anujsadani.in/ai-architecture-diagram-tools/cover.jpg">
+<meta property="article:published_time" content="2026-11-28">
+<meta property="article:author" content="Anuj Sadani">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Best Open-Source Tools for AI-Drawn Architecture Diagrams to Know Before 2027",
+  "description": "Eight open-source tools that let a coding agent draw your architecture: what each one solves, what it is missing, and when to use it.",
+  "datePublished": "2026-11-28",
+  "url": "https://tech.anujsadani.in/ai-architecture-diagram-tools/",
+  "mainEntityOfPage": "https://tech.anujsadani.in/ai-architecture-diagram-tools/",
+  "inLanguage": "en",
+  "isPartOf": { "@id": "https://tech.anujsadani.in/#blog" },
+  "author": {
+    "@type": "Person",
+    "@id": "https://anujsadani.in/#person",
+    "name": "Anuj Sadani",
+    "url": "https://anujsadani.in/"
+  }
+}
+</script>
+<!-- Set theme before first paint: saved choice wins, else OS preference. No flash. -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,300;1,6..72,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/article.css">
+<style>
+  .cover-fig { margin: 8px 0 40px; }
+  .cover-fig img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 10px; }
+  .section > .prose + .prose, .section > .prose + ul.dl, .section > ul.dl + .prose, .section > .prose + .code-block, .section > .code-block + .prose, .section > ul.dl + .code-block, .section > .code-block + ul.dl { margin-top: 18px; }
+  .prose a, ul.dl a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  .prose code, ul.dl code, td code { font-family: var(--mono); font-size: 0.88em; background: var(--surface-tint); border: 1px solid var(--border-light); border-radius: 4px; padding: 1px 5px; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-brand" href="/">Anuj Sadani | Tech</a>
+  <div class="nav-right">
+    <span>AI Engineering</span>
+    <span class="nav-tag">NOV 2026</span><!-- e.g. APR 2026 -->
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <span class="theme-icon-moon" aria-hidden="true">&#9790;</span><!-- ☾ shown in light mode -->
+      <span class="theme-icon-sun" aria-hidden="true">&#9728;</span><!-- ☀ shown in dark mode -->
+    </button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-eyebrow">Open Source · AI Agents · Architecture</div>
+    <h1>Best Open-Source Tools for AI-Drawn Architecture Diagrams to Know Before 2027</h1>
+    <p class="hero-deck">Eight open-source tools that let a coding agent draw your architecture: what each one solves, what it is missing, and when to use it.</p>
+    <div class="hero-meta">
+      <span>November 28, 2026</span>
+      <span class="hero-meta-sep">/</span>
+      <span>9 min read</span>
+    </div>
+  </header>
+
+  <figure class="cover-fig">
+    <img src="cover.jpg" width="1672" height="941" alt="Cover: eight open-source tools grouped as draw it well, draw it live and keep it current, with a code to diagram to drift check flow">
+  </figure>
+
+  <div class="toc" role="navigation" aria-label="Jump to section">
+    <div class="toc-label">Jump to</div>
+    <ol class="toc-list">
+      <li><span class="toc-num">01</span><a href="#the-problem">The Problem</a></li>
+      <li><span class="toc-num">02</span><a href="#what-these-tools-solve">What These Tools Solve</a></li>
+      <li><span class="toc-num">03</span><a href="#diagram-design">diagram-design</a></li>
+      <li><span class="toc-num">04</span><a href="#archify">Archify</a></li>
+      <li><span class="toc-num">05</span><a href="#excalidraw-mcp-official">Excalidraw MCP (official)</a></li>
+      <li><span class="toc-num">06</span><a href="#mcp-excalidraw">mcp_excalidraw</a></li>
+      <li><span class="toc-num">07</span><a href="#zumen">zumen</a></li>
+      <li><span class="toc-num">08</span><a href="#openflowkit">OpenFlowKit</a></li>
+      <li><span class="toc-num">09</span><a href="#drawio-skill">drawio-skill</a></li>
+      <li><span class="toc-num">10</span><a href="#design-loop">design-loop</a></li>
+      <li><span class="toc-num">11</span><a href="#side-by-side">Side by Side</a></li>
+      <li><span class="toc-num">12</span><a href="#where-this-is-heading-in-2027">Where This Is Heading in 2027</a></li>
+      <li><span class="toc-num">13</span><a href="#the-short-version">The Short Version</a></li>
+    </ol>
+  </div>
+
+  <div class="section" id="the-problem">
+    <div class="section-label">The problem</div>
+    <h2><a class="anchor" href="#the-problem">The Problem</a></h2>
+<div class="prose"><p>Architecture diagrams go out of date. Updating them is manual work, nobody has time for it, and a few months later the diagram describes a system that no longer exists. A wrong diagram is worse than no diagram, because people still trust it.</p></div>
+  </div>
+  <div class="section" id="what-these-tools-solve">
+    <div class="section-label">What they solve</div>
+    <h2><a class="anchor" href="#what-these-tools-solve">What These Tools Solve</a></h2>
+<div class="prose"><p>They let a coding agent such as Claude Code, Codex or Cursor draw the diagram for you, from a prompt or from the code itself. The better ones go further: they protect the edits you make by hand, or they tell you when the diagram no longer matches the code.</p></div>
+<div class="prose"><p>Not every tool tries to do all of that. They fall into three groups:</p></div>
+<ul class="dl">
+  <li><strong>Draw it well.</strong> A polished diagram for a post, a deck or a review.</li>
+  <li><strong>Draw it live.</strong> You and the agent work on the same canvas in one session.</li>
+  <li><strong>Keep it current.</strong> The diagram lives in the repo and has to follow the code for months.</li>
+</ul>
+<div class="prose"><p>Every version, license and star count below is from each repository's latest commit, checked on 28 November 2026.</p></div>
+  </div>
+  <div class="section" id="diagram-design">
+    <div class="section-label">Tool 1 · Draw it well</div>
+    <h2><a class="anchor" href="#diagram-design">diagram-design</a></h2>
+<div class="prose"><p><strong>What it is.</strong> An agent skill that turns a plain-language request into one self-contained HTML file with inline SVG. <a href="https://github.com/cathrynlavery/diagram-design">cathrynlavery/diagram-design</a>, v2.6.181, MIT, about 74,500 stars.</p></div>
+<div class="prose"><p><strong>Problem it solves.</strong> AI-generated diagrams usually look generic. This one gives the agent a written design system, so the output looks like it came from a designer.</p></div>
+<div class="prose"><p><strong>Good at.</strong></p></div>
+<ul class="dl">
+  <li>52 diagram types, from architecture and sequence diagrams to quadrants and fishbones.</li>
+  <li>A strict editorial style: one accent colour, 1px lines, no shadows, everything on a 4px grid, with CI checks for overlaps and contrast.</li>
+  <li>Brand onboarding: give it your website and later diagrams use your colours and fonts.</li>
+  <li>Redraws existing draw.io, Mermaid, Excalidraw and PlantUML files.</li>
+</ul>
+<div class="prose"><p><strong>Missing.</strong> Its own README is clear about this. The same prompt can produce a different layout twice, and the output is not an editable source: nothing to diff in a pull request, no canvas to drag. For diagrams that change every sprint, the README recommends Mermaid.</p></div>
+<div class="prose"><p><strong>Use it when</strong> you need one diagram to publish.</p></div>
+  </div>
+  <div class="section" id="archify">
+    <div class="section-label">Tool 2 · Draw it well</div>
+    <h2><a class="anchor" href="#archify">Archify</a></h2>
+<div class="prose"><p><strong>What it is.</strong> An agent skill that turns an idea, plan or repository into an interactive HTML page. <a href="https://github.com/tt-a1i/archify">tt-a1i/archify</a>, v3.3.2, Apache-2.0 (earlier releases MIT), about 101,000 stars.</p></div>
+<div class="prose"><p><strong>Problem it solves.</strong> Explaining a system to someone else. It builds pages you can click through, not a single static picture.</p></div>
+<div class="prose"><p><strong>Good at.</strong></p></div>
+<ul class="dl">
+  <li>10 diagram types, one-page "explainer" answers, story walkthroughs exported as 1080p video, and PR walkthroughs.</li>
+  <li>Architecture Diagnosis for JS/TS, Python, Java, Go, Rust, C and C++: dependency cycles, tight coupling, complexity hotspots and layer-rule breaks, each linked to the source. Paired with a diagram, it shows issue counts per component, including dependencies the diagram is missing.</li>
+  <li>Source evidence on repository-backed nodes, pinned to a commit.</li>
+</ul>
+<div class="prose"><p><strong>Missing.</strong> The diagram is a delivered artifact. Diagnosis can tell you the diagram is out of date, but only when you ask for it; nothing keeps the diagram current between runs.</p></div>
+<div class="prose"><p><strong>Use it when</strong> you need to understand a codebase or walk someone through it.</p></div>
+  </div>
+  <div class="section" id="excalidraw-mcp-official">
+    <div class="section-label">Tool 3 · Draw it live</div>
+    <h2><a class="anchor" href="#excalidraw-mcp-official">Excalidraw MCP (official)</a></h2>
+<div class="prose"><p><strong>What it is.</strong> The Excalidraw team's MCP App. It streams a hand-drawn diagram straight into the chat, in Claude, ChatGPT, VS Code and other clients that support MCP Apps. <a href="https://github.com/excalidraw/excalidraw-mcp">excalidraw/excalidraw-mcp</a>, v0.3.2, MIT, about 5,700 stars.</p></div>
+<div class="prose"><p><strong>Problem it solves.</strong> Getting a quick sketch without leaving the conversation. Nothing to install if you use the hosted server at <code>mcp.excalidraw.com</code>.</p></div>
+<div class="prose"><p><strong>Good at.</strong></p></div>
+<ul class="dl">
+  <li>The diagram draws itself in the chat with smooth camera movement, and opens fullscreen for editing.</li>
+  <li>Simple model interface: the model gets a format reference (<code>read_me</code>) and one drawing tool (<code>create_view</code>).</li>
+  <li>Checkpoints, and a share link to excalidraw.com.</li>
+</ul>
+<div class="prose"><p><strong>Missing.</strong> The diagram lives in the chat, not in your repo. The model cannot edit one element at a time; it re-sends the scene. Nothing connects the drawing to your code. The last commit was in March 2026.</p></div>
+<div class="prose"><p><strong>Use it when</strong> you want a sketch in the middle of a conversation.</p></div>
+  </div>
+  <div class="section" id="mcp-excalidraw">
+    <div class="section-label">Tool 4 · Draw it live</div>
+    <h2><a class="anchor" href="#mcp-excalidraw">mcp_excalidraw</a></h2>
+<div class="prose"><p><strong>What it is.</strong> A community MCP server, CLI and agent skill that gives a coding agent a live Excalidraw canvas. <a href="https://github.com/yctimlin/mcp_excalidraw">yctimlin/mcp_excalidraw</a>, v2.2.0, MIT, about 2,700 stars.</p></div>
+<div class="prose"><p><strong>Problem it solves.</strong> One-shot diagrams come out with clipped labels and overlapping arrows. Here the agent can look at its own result and fix it.</p></div>
+<div class="prose"><p><strong>Good at.</strong></p></div>
+<ul class="dl">
+  <li>27 MCP tools to create, read, update and delete single elements, plus align, distribute, group and lock.</li>
+  <li><code>describe_scene</code> and <code>get_canvas_screenshot</code>, so the agent sees what it drew.</li>
+  <li>Named snapshots with rollback, Mermaid conversion, and <code>.excalidraw</code> export to commit next to your code.</li>
+</ul>
+<div class="prose"><p><strong>Missing.</strong> The canvas is in memory unless you set <code>EXCALIDRAW_DATA_DIR</code>. Its REST and WebSocket APIs have no authentication; the README says to keep it on 127.0.0.1. Nothing links a shape to the code it describes.</p></div>
+<div class="prose"><p><strong>Use it when</strong> you want to build a diagram with the agent, live, in Excalidraw.</p></div>
+  </div>
+  <div class="section" id="zumen">
+    <div class="section-label">Tool 5 · Keep it current</div>
+    <h2><a class="anchor" href="#zumen">zumen</a></h2>
+<div class="prose"><p><strong>What it is.</strong> A diagrams-as-code tool: one YAML file is the source of truth, with a small desktop editor and an MCP server. <a href="https://github.com/meta-taro/zumen">meta-taro/zumen</a>, v0.7.0, MIT, about 1 star.</p></div>
+<div class="prose"><p><strong>Problem it solves.</strong> When the AI redraws a diagram, it throws away your manual fixes. zumen stops that.</p></div>
+<div class="prose"><p><strong>Good at.</strong></p></div>
+<ul class="dl">
+  <li>Positions you set go in a <code>pins:</code> block that the AI is not allowed to write.</li>
+  <li>Every AI change arrives as a diff. Nothing changes until a person presses apply.</li>
+  <li>Its README reports that 10 of 10 real AI round trips kept every human edit, and that pins survived regeneration in 427 of 427 example drawings.</li>
+  <li>A validator with 176 checks, a Git merge driver, and a GUI limited to the eight operations needed to approve or reject changes.</li>
+</ul>
+<div class="code-block">
+  <div class="cb-label">YAML</div>
+  <pre># pins is the human-only channel. The AI must never write here.
+pins:
+  reception:
+    position: { x: 240, y: 120 }
+nodes:
+  - id: reception
+    label: Reception</pre>
+</div>
+<div class="prose"><p><strong>Missing.</strong> It does not look at your code, so it cannot tell when the diagram is wrong. Its own README says layouts become unreadable past about 30 nodes. It is general purpose, from subway maps to dental charts, not built for software architecture.</p></div>
+<div class="prose"><p><strong>Use it when</strong> you edit diagrams together with an AI and need your edits to stay.</p></div>
+  </div>
+  <div class="section" id="openflowkit">
+    <div class="section-label">Tool 6 · Keep it current</div>
+    <h2><a class="anchor" href="#openflowkit">OpenFlowKit</a></h2>
+<div class="prose"><p><strong>What it is.</strong> A local-first diagram app (browser and CLI) with a text DSL, a canvas and an MCP server. <a href="https://github.com/openflowkit/openflowkit">openflowkit/openflowkit</a>, v2.2.0, MIT, about 1,000 stars.</p></div>
+<div class="prose"><p><strong>Problem it solves.</strong> Diagrams drawn from memory are guesses. OpenFlowKit draws from the repository and shows where each part comes from.</p></div>
+<div class="prose"><p><strong>Good at.</strong></p></div>
+<ul class="dl">
+  <li>Map mode: give it <code>owner/repo</code> and it draws the system, with the <code>file:line</code> behind every arrow.</li>
+  <li>Text and canvas are the same diagram. Imports Mermaid, Structurizr and D2.</li>
+  <li>29 MCP tools, including <code>discover_architecture</code>, <code>drift_report</code> and <code>explain_element</code>.</li>
+  <li>A GitHub Action that comments on pull requests with the diagram diff and drift.</li>
+</ul>
+<div class="prose"><p><strong>Missing.</strong> Its docs are upfront about the drift check: it matches by element name and technology only, so a renamed service looks like a deletion plus an addition. There is no watcher; you re-run discovery yourself. The Action runs on pull requests that change diagram files, so a pull request that changes only code does not trigger it by default. Agent edits on the canvas apply directly, each as one undo step.</p></div>
+<div class="prose"><p><strong>Use it when</strong> you want a diagram generated from the code, with sources you can click.</p></div>
+  </div>
+  <div class="section" id="drawio-skill">
+    <div class="section-label">Tool 7 · Keep it current</div>
+    <h2><a class="anchor" href="#drawio-skill">drawio-skill</a></h2>
+<div class="prose"><p><strong>What it is.</strong> An agent skill and CLI (<code>diagramctl</code>) that produces editable <code>.drawio</code> files from prompts and from real sources. <a href="https://github.com/Agents365-ai/drawio-skill">Agents365-ai/drawio-skill</a>, v3.5.0, MIT, about 11,000 stars.</p></div>
+<div class="prose"><p><strong>Problem it solves.</strong> Regenerating a diagram from code wipes out the layout you tuned. Its <code>sync</code> command updates the diagram and keeps the layout.</p></div>
+<div class="prose"><p><strong>Good at.</strong></p></div>
+<ul class="dl">
+  <li>Imports from Python, JS/TS, Go and Rust code, Terraform, Kubernetes, docker-compose, SQL, OpenAPI, AsyncAPI, Protobuf and GraphQL.</li>
+  <li><code>sync</code> keeps positions and styles, adds new parts below the canvas, shows removals as faded red, and writes to a new file for review. When you and the source both changed the same label, it keeps yours and reports a conflict.</li>
+  <li>Architecture rules as CI tests: internet-to-database access, cycles, orphans, trust boundaries.</li>
+</ul>
+<div class="code-block">
+  <div class="cb-label">Shell</div>
+  <pre>python3 scripts/diagramctl.py sync architecture.drawio ./infra \
+  --from terraform -o architecture.next.drawio</pre>
+</div>
+<div class="prose"><p><strong>Missing.</strong> Sync only knows what its importers can parse: imports and infrastructure, not the component boundaries a person decided on. Native export needs the draw.io desktop app. The surface is large, with eleven CLI subcommands.</p></div>
+<div class="prose"><p><strong>Use it when</strong> your architecture is your infrastructure code or your import graph.</p></div>
+  </div>
+  <div class="section" id="design-loop">
+    <div class="section-label">Tool 8 · Keep it current</div>
+    <h2><a class="anchor" href="#design-loop">design-loop</a></h2>
+<div class="prose"><p><strong>What it is.</strong> A typed design map stored in the repo (<code>.design/</code>), with an MCP server for the agent, a CLI and a local viewer for the human, and a Claude Code Stop hook. <a href="https://github.com/asadani/design-loop">asadani/design-loop</a>, MIT, 0 stars, first published in November 2026.</p></div>
+<div class="prose"><p><strong>Problem it solves.</strong> The diagram falls behind the code during normal agent work, and nobody notices until it is wrong.</p></div>
+<div class="prose"><p><strong>How it works.</strong></p></div>
+<ul class="dl">
+  <li>Each node cites the folders or files it describes, and stores a hash of that code.</li>
+  <li>The agent can read the map and propose changes. It has no tool to apply them. A person applies or rejects each proposal in the CLI or the viewer.</li>
+  <li>Positions live in a <code>pins.yaml</code> the agent cannot write (the same idea as zumen).</li>
+  <li>After every agent turn, the Stop hook checks the code and raises signals:</li>
+</ul>
+<div class="code-block">
+  <div class="cb-label">Signals</div>
+  <pre>cite-moved     code a node cites changed since the map last matched it
+cite-missing   a cited path no longer exists
+uncovered      new code in a watched folder that no node covers</pre>
+</div>
+<div class="prose"><p>If there is a signal, the agent is stopped once and asked to propose an update.</p></div>
+<div class="prose"><p><strong>Good at.</strong></p></div>
+<ul class="dl">
+  <li>The check runs on every agent turn without anyone asking, and every change waits for a person.</li>
+  <li>The project's own benchmark replays 195 real commits of gopass (June to November 2026) in 13 checkpoints, two of them controls with no architectural change. It reports that the signals flagged 35 of 42 architectural changes with 2 false alarms, and that an agent updating the map fixed 31 of 33 drift cases in the checkpoint they appeared, across three runs, with nothing changed on the controls.</li>
+</ul>
+<div class="prose"><p><strong>Missing.</strong></p></div>
+<ul class="dl">
+  <li>Very new, with no users or stars yet. The benchmark is the author's own, on one Go repository, three runs per setup.</li>
+  <li>A new dependency inside an existing file does not trigger a signal; in the benchmark the agent drew only 44 to 50% of new dependencies.</li>
+  <li>The automatic check is a Claude Code hook. Other MCP clients get the map and proposals, but not the per-turn check.</li>
+  <li>The viewer is basic: no polished layout or styling. Reviewing every proposal is extra work on each change.</li>
+  <li>It maps architecture only, with no other diagram types.</li>
+</ul>
+<div class="prose"><p><strong>Use it when</strong> you work with a coding agent every day and want the architecture map to stay current, with every change reviewed by you.</p></div>
+  </div>
+  <div class="section" id="side-by-side">
+    <div class="section-label">Side by Side</div>
+    <h2><a class="anchor" href="#side-by-side">Side by Side</a></h2>
+<div class="data-table">
+  <table class="fixed">
+    <colgroup><col style="width:17%"><col style="width:15%"><col style="width:22%"><col style="width:22%"><col style="width:24%"></colgroup>
+    <thead><tr><th>Tool</th><th>Group</th><th>Stored as</th><th>Linked to code?</th><th>Human approves?</th></tr></thead>
+    <tbody>
+      <tr><td>diagram-design</td><td>draw well</td><td class="td-mono">HTML + SVG</td><td class="td-no">no</td><td>n/a, one-shot</td></tr>
+      <tr><td>Archify</td><td>draw well</td><td class="td-mono">interactive HTML</td><td>source pinned, on ask</td><td>n/a, artifact</td></tr>
+      <tr><td>Excalidraw MCP</td><td>draw live</td><td class="td-mono">chat widget</td><td class="td-no">no</td><td class="td-no">no</td></tr>
+      <tr><td>mcp_excalidraw</td><td>draw live</td><td class="td-mono">live canvas</td><td class="td-no">no</td><td class="td-no">no, agent edits directly</td></tr>
+      <tr><td>zumen</td><td>keep current</td><td class="td-mono">YAML + pins</td><td class="td-no">no</td><td class="td-yes">yes, diff then apply</td></tr>
+      <tr><td>OpenFlowKit</td><td>keep current</td><td class="td-mono">DSL / .openflow.json</td><td>file:line on arrows</td><td class="td-no">no, undo step per edit</td></tr>
+      <tr><td>drawio-skill</td><td>keep current</td><td class="td-mono">.drawio + IR</td><td>via importers</td><td>sync writes a new file</td></tr>
+      <tr><td>design-loop</td><td>keep current</td><td class="td-mono">YAML + hashed cites</td><td>checked every turn</td><td class="td-yes">yes, propose then apply</td></tr>
+    </tbody>
+  </table>
+</div>
+  </div>
+  <div class="section" id="where-this-is-heading-in-2027">
+    <div class="section-label">Outlook</div>
+    <h2><a class="anchor" href="#where-this-is-heading-in-2027">Where This Is Heading in 2027</a></h2>
+<div class="prose"><p>Today, three of these tools can compare a diagram with the code: OpenFlowKit's <code>drift_report</code>, drawio-skill's <code>sync</code> and Archify's diagnosis. Two make a person approve every AI change: zumen and design-loop. Only design-loop does both, and it is also the newest and least proven of the eight. I expect checking against the code and keeping a human in charge of changes to be what these tools compete on in 2027, more than how the first diagram looks.</p></div>
+  </div>
+  <div class="section" id="the-short-version">
+    <div class="section-label">The short version</div>
+    <h2><a class="anchor" href="#the-short-version">The Short Version</a></h2>
+<ul class="dl">
+  <li>For a diagram to publish: diagram-design. To explain a codebase: Archify.</li>
+  <li>For a quick sketch in chat: Excalidraw MCP. To build one live with the agent: mcp_excalidraw.</li>
+  <li>To keep diagrams current: drawio-skill for infrastructure and import graphs, OpenFlowKit for code-cited maps, zumen when your manual edits must survive, design-loop when you want the code checked every agent turn and every change approved by you.</li>
+</ul>
+  </div>
+
+</div><!-- /page-wrap -->
+
+<!-- FOOTER -->
+<footer>
+  <span>Anuj Sadani | Tech · November 2026</span><!-- e.g. site name or published date -->
+  <div class="footer-refs">
+    <a href="/">← back to index</a>
+  </div>
+</footer>
+
+<!-- Toggle wiring: flip data-theme on click and remember the choice. -->
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+  })();
+</script>
+
+</body>
+</html>

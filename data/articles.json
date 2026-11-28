@@ -1,5 +1,22 @@
 [
   {
+    "slug": "ai-architecture-diagram-tools",
+    "title": "Best Open-Source Tools for AI-Drawn Architecture Diagrams to Know Before 2027",
+    "tags": [
+      "ai-engineering"
+    ],
+    "flavors": [
+      "agents",
+      "agentic-coding"
+    ],
+    "quote": "“A wrong diagram is worse than no diagram, because people still trust it.”",
+    "desc": "Eight open-source tools that let a coding agent draw your architecture: what each one solves, what it is missing, and when to use it.",
+    "date": "2026-11-28",
+    "dateDisplay": "November 28, 2026",
+    "cta": "Read",
+    "shareUrl": "https://tech.anujsadani.in/ai-architecture-diagram-tools/"
+  },
+  {
     "slug": "human-word-of-the-year",
     "title": "Human, for Now",
     "tags": [
