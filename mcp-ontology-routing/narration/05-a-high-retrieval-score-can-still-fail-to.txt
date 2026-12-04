@@ -1,0 +1,7 @@
+A high retrieval score can still fail to abstain.
+
+I also ran a lexical probe on ETOM, a benchmark with levels that include single-tool tasks, equivalent tools, sequences, cross-server graphs, and infeasible tasks. On its 2,375-tool catalog, BM25 selected a correct top tool for 734 of 781 Level 1 requests (93.98%). Yet it returned a tool for all 91 Level 5 infeasible requests.
+
+A separate threshold experiment selected a maximum-score cutoff on development data and measured it on repeated grouped holdouts. The mean out-of-scope false-route rate fell to about one point five percent, with mean in-scope success of about ninety-three percent. That is an exploratory result: ETOM's baseline was already inspected, each test fold had only between twenty and thirty-four infeasible examples, Level 1 and Level 5 have different task distributions, and the score cutoff belongs to that catalog. It is not enabled in the router and says nothing about ontology's incremental effect. A compact ETOM threshold report contains the fold-level aggregate metrics and caveats.
+
+This is why I keep retrieval, abstention, workflow correctness, and ontology contribution as separate measurements. ToolRet studies large-scale tool retrieval; ETOM includes orchestration and equivalence labels. Neither result can substitute for a controlled comparison of this router's ontology layer.

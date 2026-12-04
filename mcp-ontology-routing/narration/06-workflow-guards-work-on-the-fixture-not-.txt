@@ -1,0 +1,5 @@
+Workflow guards work on the fixture, not as proof of routing.
+
+The local fault-injection suite exercises one valid CRM-to-billing workflow and nine failure cases, including a missing customer, an empty invoice list, invalid CRM output, and an invoice returned for the wrong customer. Twelve unit cases pass, including action-gate behavior and configuration validation.
+
+These tests show that configured checks reject the injected failures in this fixture. They do not establish production reliability, server honesty, transaction safety, or a routing improvement. In the wrong-customer case, the router detects the issue after the read call; it cannot undo that call.

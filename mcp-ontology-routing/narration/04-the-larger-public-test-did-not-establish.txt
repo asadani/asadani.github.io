@@ -1,0 +1,7 @@
+The larger public test did not establish a gain.
+
+I reproduced B M twenty-five on the public M C P Semantic Tool Routing Benchmark. It got 318 of 505 queries right at rank one, about 63 percent. Recall at three was about 82 percent, and mean reciprocal rank was 0.739.
+
+Then I ran a fixed taxonomy ablation on the same BM25 scores. It added two and a half points for each exact taxonomy class or type match, and one and a half points for an exact operation ID match. The result was 325 of 505 at rank one, or 64.36%: seven more correct answers, an increase of about one point four percentage points. Twelve queries changed from wrong to right; five changed from right to wrong. The exact paired McNemar p-value was about 0.14. A bootstrap with two thousand replicates, clustered by operation, gave a 95 percent interval from minus 0.40 to plus 3.17 percentage points.
+
+That interval includes no improvement. The result is inconclusive, not evidence that ontology wins. It is also only a metadata ablation, not the router's full concept/action/relation/workflow model. The benchmark has a synthetic catalog; its query authors had access to the registry, and it has no out-of-scope labels or workflow-execution checks. The downloadable per-query benchmark report records the measured outcomes; the benchmark source is the reproducible public input. The prototype and analysis scripts are not in a public repository yet, so these reports do not make the full experiment independently executable.

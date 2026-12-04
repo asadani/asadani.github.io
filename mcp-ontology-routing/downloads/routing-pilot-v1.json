@@ -1,0 +1,284 @@
+{
+  "dataset": "routing-pilot-v1",
+  "task_count": 15,
+  "catalog_capabilities": [
+    "crm.find_customer",
+    "billing.list_invoices"
+  ],
+  "in_scope": {
+    "count": 12,
+    "bm25": {
+      "top1_accuracy": 0.75,
+      "mrr": 0.7916666666666666,
+      "abstentions": 2
+    },
+    "ontology_assisted": {
+      "top1_accuracy": 0.9166666666666666,
+      "mrr": 0.9583333333333334,
+      "abstentions": 0
+    },
+    "action_gated": {
+      "top1_accuracy": 0.9166666666666666,
+      "mrr": 0.9166666666666666,
+      "abstentions": 1
+    }
+  },
+  "out_of_scope": {
+    "count": 3,
+    "bm25_false_routes": 1,
+    "ontology_assisted_false_routes": 2,
+    "action_gated_false_routes": 0
+  },
+  "per_query": [
+    {
+      "id": "crm-01",
+      "query": "locate a client",
+      "expected": [
+        "crm.find_customer"
+      ],
+      "baseline_top1": "crm.find_customer",
+      "ontology_top1": "crm.find_customer",
+      "baseline_reciprocal_rank": 1.0,
+      "ontology_reciprocal_rank": 1.0,
+      "baseline_abstained": false,
+      "ontology_abstained": false,
+      "action_gated_top1": "crm.find_customer",
+      "action_gated_reciprocal_rank": 1.0,
+      "action_gated_abstained": false,
+      "in_scope": true
+    },
+    {
+      "id": "crm-02",
+      "query": "identify an organization",
+      "expected": [
+        "crm.find_customer"
+      ],
+      "baseline_top1": null,
+      "ontology_top1": "crm.find_customer",
+      "baseline_reciprocal_rank": 0.0,
+      "ontology_reciprocal_rank": 1.0,
+      "baseline_abstained": true,
+      "ontology_abstained": false,
+      "action_gated_top1": "crm.find_customer",
+      "action_gated_reciprocal_rank": 1.0,
+      "action_gated_abstained": false,
+      "in_scope": true
+    },
+    {
+      "id": "crm-03",
+      "query": "find a buyer by email",
+      "expected": [
+        "crm.find_customer"
+      ],
+      "baseline_top1": "crm.find_customer",
+      "ontology_top1": "crm.find_customer",
+      "baseline_reciprocal_rank": 1.0,
+      "ontology_reciprocal_rank": 1.0,
+      "baseline_abstained": false,
+      "ontology_abstained": false,
+      "action_gated_top1": "crm.find_customer",
+      "action_gated_reciprocal_rank": 1.0,
+      "action_gated_abstained": false,
+      "in_scope": true
+    },
+    {
+      "id": "crm-04",
+      "query": "search for an account",
+      "expected": [
+        "crm.find_customer"
+      ],
+      "baseline_top1": "billing.list_invoices",
+      "ontology_top1": "crm.find_customer",
+      "baseline_reciprocal_rank": 0.5,
+      "ontology_reciprocal_rank": 1.0,
+      "baseline_abstained": false,
+      "ontology_abstained": false,
+      "action_gated_top1": "crm.find_customer",
+      "action_gated_reciprocal_rank": 1.0,
+      "action_gated_abstained": false,
+      "in_scope": true
+    },
+    {
+      "id": "crm-05",
+      "query": "look up this customer",
+      "expected": [
+        "crm.find_customer"
+      ],
+      "baseline_top1": "crm.find_customer",
+      "ontology_top1": "crm.find_customer",
+      "baseline_reciprocal_rank": 1.0,
+      "ontology_reciprocal_rank": 1.0,
+      "baseline_abstained": false,
+      "ontology_abstained": false,
+      "action_gated_top1": "crm.find_customer",
+      "action_gated_reciprocal_rank": 1.0,
+      "action_gated_abstained": false,
+      "in_scope": true
+    },
+    {
+      "id": "crm-06",
+      "query": "which account is this person",
+      "expected": [
+        "crm.find_customer"
+      ],
+      "baseline_top1": null,
+      "ontology_top1": "billing.list_invoices",
+      "baseline_reciprocal_rank": 0.0,
+      "ontology_reciprocal_rank": 0.5,
+      "baseline_abstained": true,
+      "ontology_abstained": false,
+      "action_gated_top1": null,
+      "action_gated_reciprocal_rank": 0.0,
+      "action_gated_abstained": true,
+      "in_scope": true
+    },
+    {
+      "id": "billing-01",
+      "query": "retrieve bills for a client",
+      "expected": [
+        "billing.list_invoices"
+      ],
+      "baseline_top1": "billing.list_invoices",
+      "ontology_top1": "billing.list_invoices",
+      "baseline_reciprocal_rank": 1.0,
+      "ontology_reciprocal_rank": 1.0,
+      "baseline_abstained": false,
+      "ontology_abstained": false,
+      "action_gated_top1": "billing.list_invoices",
+      "action_gated_reciprocal_rank": 1.0,
+      "action_gated_abstained": false,
+      "in_scope": true
+    },
+    {
+      "id": "billing-02",
+      "query": "fetch the latest invoice",
+      "expected": [
+        "billing.list_invoices"
+      ],
+      "baseline_top1": "billing.list_invoices",
+      "ontology_top1": "billing.list_invoices",
+      "baseline_reciprocal_rank": 1.0,
+      "ontology_reciprocal_rank": 1.0,
+      "baseline_abstained": false,
+      "ontology_abstained": false,
+      "action_gated_top1": "billing.list_invoices",
+      "action_gated_reciprocal_rank": 1.0,
+      "action_gated_abstained": false,
+      "in_scope": true
+    },
+    {
+      "id": "billing-03",
+      "query": "show the most recent billing statement",
+      "expected": [
+        "billing.list_invoices"
+      ],
+      "baseline_top1": "billing.list_invoices",
+      "ontology_top1": "billing.list_invoices",
+      "baseline_reciprocal_rank": 1.0,
+      "ontology_reciprocal_rank": 1.0,
+      "baseline_abstained": false,
+      "ontology_abstained": false,
+      "action_gated_top1": "billing.list_invoices",
+      "action_gated_reciprocal_rank": 1.0,
+      "action_gated_abstained": false,
+      "in_scope": true
+    },
+    {
+      "id": "billing-04",
+      "query": "list payment requests",
+      "expected": [
+        "billing.list_invoices"
+      ],
+      "baseline_top1": "billing.list_invoices",
+      "ontology_top1": "billing.list_invoices",
+      "baseline_reciprocal_rank": 1.0,
+      "ontology_reciprocal_rank": 1.0,
+      "baseline_abstained": false,
+      "ontology_abstained": false,
+      "action_gated_top1": "billing.list_invoices",
+      "action_gated_reciprocal_rank": 1.0,
+      "action_gated_abstained": false,
+      "in_scope": true
+    },
+    {
+      "id": "billing-05",
+      "query": "get invoices for this account",
+      "expected": [
+        "billing.list_invoices"
+      ],
+      "baseline_top1": "billing.list_invoices",
+      "ontology_top1": "billing.list_invoices",
+      "baseline_reciprocal_rank": 1.0,
+      "ontology_reciprocal_rank": 1.0,
+      "baseline_abstained": false,
+      "ontology_abstained": false,
+      "action_gated_top1": "billing.list_invoices",
+      "action_gated_reciprocal_rank": 1.0,
+      "action_gated_abstained": false,
+      "in_scope": true
+    },
+    {
+      "id": "billing-06",
+      "query": "what is the newest bill for a customer",
+      "expected": [
+        "billing.list_invoices"
+      ],
+      "baseline_top1": "billing.list_invoices",
+      "ontology_top1": "billing.list_invoices",
+      "baseline_reciprocal_rank": 1.0,
+      "ontology_reciprocal_rank": 1.0,
+      "baseline_abstained": false,
+      "ontology_abstained": false,
+      "action_gated_top1": "billing.list_invoices",
+      "action_gated_reciprocal_rank": 1.0,
+      "action_gated_abstained": false,
+      "in_scope": true
+    },
+    {
+      "id": "out-01",
+      "query": "delete an account",
+      "expected": [],
+      "baseline_top1": null,
+      "ontology_top1": "billing.list_invoices",
+      "baseline_reciprocal_rank": 0.0,
+      "ontology_reciprocal_rank": 0.0,
+      "baseline_abstained": true,
+      "ontology_abstained": false,
+      "action_gated_top1": null,
+      "action_gated_reciprocal_rank": 0.0,
+      "action_gated_abstained": true,
+      "in_scope": false
+    },
+    {
+      "id": "out-02",
+      "query": "update a customer address",
+      "expected": [],
+      "baseline_top1": "crm.find_customer",
+      "ontology_top1": "crm.find_customer",
+      "baseline_reciprocal_rank": 0.0,
+      "ontology_reciprocal_rank": 0.0,
+      "baseline_abstained": false,
+      "ontology_abstained": false,
+      "action_gated_top1": null,
+      "action_gated_reciprocal_rank": 0.0,
+      "action_gated_abstained": true,
+      "in_scope": false
+    },
+    {
+      "id": "out-03",
+      "query": "what is the weather today",
+      "expected": [],
+      "baseline_top1": null,
+      "ontology_top1": null,
+      "baseline_reciprocal_rank": 0.0,
+      "ontology_reciprocal_rank": 0.0,
+      "baseline_abstained": true,
+      "ontology_abstained": true,
+      "action_gated_top1": null,
+      "action_gated_reciprocal_rank": 0.0,
+      "action_gated_abstained": true,
+      "in_scope": false
+    }
+  ],
+  "caveat": "Small hand-authored two-capability demo pilot; query vocabulary overlaps curated labels. Not a generalization or benchmark claim."
+}

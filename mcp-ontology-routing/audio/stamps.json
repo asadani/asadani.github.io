@@ -1,0 +1,34 @@
+{
+ "00-introduction": {
+  "k": "c9b8c7a33b3dcf8e",
+  "d": 22.1
+ },
+ "01-the-problem-is-bigger-than-matching-tool": {
+  "k": "b17df02683c99bef",
+  "d": 71.1
+ },
+ "02-what-i-built": {
+  "k": "7943b870a5f93716",
+  "d": 48.9
+ },
+ "03-the-tiny-pilot-improved-ranking-then-exp": {
+  "k": "9aa99909aa753960",
+  "d": 83.1
+ },
+ "04-the-larger-public-test-did-not-establish": {
+  "k": "5fba7a3d4c90eea4",
+  "d": 110.5
+ },
+ "05-a-high-retrieval-score-can-still-fail-to": {
+  "k": "26ad095c71d5e8a1",
+  "d": 101.8
+ },
+ "06-workflow-guards-work-on-the-fixture-not-": {
+  "k": "a90b26060b64ac40",
+  "d": 44.3
+ },
+ "07-what-would-change-my-mind": {
+  "k": "cba59f54006fd70d",
+  "d": 95.4
+ }
+}

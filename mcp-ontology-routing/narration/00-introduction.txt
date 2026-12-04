@@ -1,0 +1,5 @@
+Introduction.
+
+Does an Ontology Improve MCP Tool Routing?
+
+Finding a tool that sounds right is not the same as knowing which system owns the data or what must happen first. I built a small ontology-aware MCP router to test whether making those relationships explicit improves routing.

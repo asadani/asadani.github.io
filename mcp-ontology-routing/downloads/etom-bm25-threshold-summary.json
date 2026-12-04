@@ -1,0 +1,88 @@
+{
+  "benchmark": "ETOM grouped holdout abstention threshold probe, aggregate only",
+  "source": "https://github.com/snooow1029/ETOM",
+  "method": "Same BM25 scores as reports/etom-bm25-level1-level5.json; one global maximum-score threshold selected on dev by balanced accuracy, tie-break on lower OOS false-route rate then higher in-scope success.",
+  "repeats": 5,
+  "development_split_percent": 70,
+  "repeated_test_summary": {
+    "balanced_accuracy_mean_range": [
+      0.9526027397260274,
+      0.9568779566305218,
+      0.9627192982456141
+    ],
+    "in_scope_success_mean_range": [
+      0.9128630705394191,
+      0.929163320668451,
+      0.9452054794520548
+    ],
+    "out_of_scope_false_route_mean_range": [
+      0.0,
+      0.015407407407407425,
+      0.040000000000000036
+    ],
+    "note": "Ranges across overlapping repeated holdouts are sensitivity summaries, not confidence intervals."
+  },
+  "folds": [
+    {
+      "seed": 20261202,
+      "selected_threshold": 20.622372200134063,
+      "test_in_scope_count": 219,
+      "test_out_of_scope_count": 25,
+      "test_in_scope_success_rate": 0.9452054794520548,
+      "test_in_scope_coverage": 0.9908675799086758,
+      "test_out_of_scope_false_route_rate": 0.040000000000000036,
+      "test_balanced_accuracy": 0.9526027397260274,
+      "no_threshold_in_scope_success_rate": 0.9497716894977168,
+      "no_threshold_out_of_scope_false_route_rate": 1.0
+    },
+    {
+      "seed": 20261203,
+      "selected_threshold": 22.447778611990703,
+      "test_in_scope_count": 241,
+      "test_out_of_scope_count": 20,
+      "test_in_scope_success_rate": 0.9128630705394191,
+      "test_in_scope_coverage": 0.9585062240663901,
+      "test_out_of_scope_false_route_rate": 0.0,
+      "test_balanced_accuracy": 0.9564315352697095,
+      "no_threshold_in_scope_success_rate": 0.946058091286307,
+      "no_threshold_out_of_scope_false_route_rate": 1.0
+    },
+    {
+      "seed": 20261204,
+      "selected_threshold": 20.622372200134063,
+      "test_in_scope_count": 233,
+      "test_out_of_scope_count": 27,
+      "test_in_scope_success_rate": 0.944206008583691,
+      "test_in_scope_coverage": 0.9871244635193133,
+      "test_out_of_scope_false_route_rate": 0.03703703703703709,
+      "test_balanced_accuracy": 0.9535844857733269,
+      "no_threshold_in_scope_success_rate": 0.9570815450643777,
+      "no_threshold_out_of_scope_false_route_rate": 1.0
+    },
+    {
+      "seed": 20261205,
+      "selected_threshold": 22.447778611990703,
+      "test_in_scope_count": 228,
+      "test_out_of_scope_count": 29,
+      "test_in_scope_success_rate": 0.9254385964912281,
+      "test_in_scope_coverage": 0.9692982456140351,
+      "test_out_of_scope_false_route_rate": 0.0,
+      "test_balanced_accuracy": 0.9627192982456141,
+      "no_threshold_in_scope_success_rate": 0.9517543859649122,
+      "no_threshold_out_of_scope_false_route_rate": 1.0
+    },
+    {
+      "seed": 20261206,
+      "selected_threshold": 22.62337977808605,
+      "test_in_scope_count": 232,
+      "test_out_of_scope_count": 34,
+      "test_in_scope_success_rate": 0.9181034482758621,
+      "test_in_scope_coverage": 0.9525862068965517,
+      "test_out_of_scope_false_route_rate": 0.0,
+      "test_balanced_accuracy": 0.959051724137931,
+      "no_threshold_in_scope_success_rate": 0.9482758620689655,
+      "no_threshold_out_of_scope_false_route_rate": 1.0
+    }
+  ],
+  "caveat": "Exploratory only: ETOM's untuned baseline had been inspected before this split. Level 1 and Level 5 have different task-generation distributions; OOS queries are split by ID because family labels are unavailable. This numeric threshold is specific to the ETOM catalog/score scale and is not enabled in the router. This summary excludes per-query identifiers and benchmark task text."
+}

@@ -1,0 +1,9 @@
+What would change my mind.
+
+The next test needs requests written by people who did not see the ontology aliases or router outputs, with related scenarios kept together in the split. Each request should have independently reviewed labels for acceptable tools, equivalent choices, workflow dependencies, expected state, and valid abstention.
+
+I would compare all-tools exposure, BM25, BM25 plus dense retrieval, and the same hybrid retriever with a frozen ontology. The primary outcome should be mechanically scored task completion on deterministic mock servers, alongside wrong calls, invalid arguments, abstentions, latency, and cost. A development set can tune thresholds; a separate frozen test set must measure them. A second catalog or author group should replicate any positive result.
+
+The project now has a confirmatory evaluation plan and a human task-collection kit. Until an independent set is collected and the paired test is run, the honest conclusion is that ontology routing may help with explicit cross-system relationships and constraints, but this prototype has not shown a general advantage over retrieval.
+
+For the broader tool-selection problem, see Tool Selection at Scale: What Top-K RAG Leaves Out, the site's MCP 101 guide, and the modern AI coding agent stack. The useful next step is not a larger ontology. It is a test that can prove the ontology added value beyond a strong retriever.

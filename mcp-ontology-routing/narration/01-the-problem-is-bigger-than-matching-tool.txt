@@ -1,0 +1,7 @@
+The problem is bigger than matching tool descriptions.
+
+Suppose someone asks for the latest invoice for a customer. A CRM server can resolve the customer by name; a billing server can list invoices, but expects the customer ID returned by CRM. A lexical retriever can find both tools. It does not, by itself, represent that one result supplies a required argument to the other.
+
+An ontology-backed router can attach domain concepts and actions to capabilities, state that invoices belong to customers, and define a workflow that resolves the customer before calling billing. Preconditions and postconditions can check that the lookup succeeded and that the returned invoices belong to the resolved customer.
+
+That is a different layer from ordinary semantic search. It is also broader than text-to-SQL: database semantics can ground questions in tables and metrics, while MCP routing may need to connect actions, entities, identities, and constraints across independent servers. Neither an ontology nor MCP itself makes those systems interoperable automatically.

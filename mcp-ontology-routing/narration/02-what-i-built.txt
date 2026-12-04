@@ -1,0 +1,5 @@
+What I built.
+
+The prototype is a local Python MCP gateway with two mock servers: CRM and billing. It discovers their tool schemas at startup, ranks capabilities with BM25 plus configured ontology matches, and can expose a guarded workflow that resolves a customer before fetching invoices. The mapping is hand-authored JSON. The router does not generate an ontology or call an LLM to choose tools.
+
+The workflow is deliberately read-only. It validates arguments and available output schemas, checks configured preconditions and postconditions, and carries the CRM result as provenance for the billing call. Those are useful engineering properties, but they are separate from the question of whether ontology improves routing accuracy.

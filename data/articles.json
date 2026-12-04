@@ -918,5 +918,25 @@
     "cta": "Browse",
     "shareUrl": "https://tech.anujsadani.in/skills-101/",
     "external": true
+  },
+  {
+    "slug": "mcp-ontology-routing",
+    "title": "Does an Ontology Improve MCP Tool Routing?",
+    "tags": [
+      "ai-engineering",
+      "mcp",
+      "evaluation"
+    ],
+    "flavors": [
+      "agents",
+      "experiments",
+      "research"
+    ],
+    "quote": "A promising demo is not the same as a routing win.",
+    "desc": "We built an ontology-aware MCP router and compared it with BM25. A small pilot looked promising; a larger taxonomy test did not establish a reliable gain.",
+    "date": "2026-12-04",
+    "dateDisplay": "December 4, 2026",
+    "cta": "Read",
+    "shareUrl": "https://tech.anujsadani.in/mcp-ontology-routing/"
   }
 ]

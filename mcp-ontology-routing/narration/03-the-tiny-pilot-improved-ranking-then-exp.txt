@@ -1,0 +1,7 @@
+The tiny pilot improved ranking, then exposed a tradeoff.
+
+I compared three rankers on 12 in-scope paraphrases and three out-of-scope requests over only two capabilities. BM25 got 9 of 12 in-scope requests right at rank one. Adding the ontology scores raised that to 11 of 12. But it also returned a candidate for two of the three out-of-scope requests, including routing "delete an account" to a read-only billing tool. The pilot report contains the per-request outcomes.
+
+I added an optional action-match gate: an action-bearing capability is omitted unless a configured action or alias matches the request. In this fixture, it kept top-one accuracy at 11 of 12 and reduced out-of-scope candidate returns from two to zero. It also abstained on "which account is this person," a valid lookup request with no clear action word. Its mean reciprocal rank fell from zero point nine five eight to zero point nine one seven.
+
+That is a useful debugging result, not a benchmark win. The sample is tiny, and the prompt vocabulary overlaps the hand-written mappings. The gate shows the safety/coverage tradeoff clearly: requiring an action can remove concept-only false routes while rejecting requests whose action is implied.

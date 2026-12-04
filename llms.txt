@@ -8,6 +8,7 @@ Author profile: https://anujsadani.in
 
 ## Essays
 
+- [Does an Ontology Improve MCP Tool Routing?](https://tech.anujsadani.in/mcp-ontology-routing/): We built an ontology-aware MCP router and compared it with BM25. A small pilot looked promising; a larger taxonomy test did not establish a reliable gain.
 - [Best Open-Source Tools for AI-Drawn Architecture Diagrams to Know Before 2027](https://tech.anujsadani.in/ai-architecture-diagram-tools/): Eight open-source tools that let a coding agent draw your architecture: what each one solves, what it is missing, and when to use it.
 - [Human, for Now](https://tech.anujsadani.in/human-word-of-the-year/): Cambridge Dictionary picked 'human' as its 2026 Word of the Year. When AI output becomes the default, the label follows the exception, and 'human' is only worth something if it names a specific claim.
 - [Beyond Similarity: A Guide to Embedding Debiasing](https://tech.anujsadani.in/understanding-debias/): An interactive guide to embedding geometry, hubness, and score correction. Explore the concept map and score lab, then examine a frozen Qwen3 intent-assignment benchmark—including where correction lost.
