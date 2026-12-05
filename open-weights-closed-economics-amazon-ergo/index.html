@@ -72,7 +72,7 @@
     <div class="hero-eyebrow">AI Inference Economics</div>
     <h1>Open Weights, Closed Economics: What It Might Cost to Self-Host Amazon Ergo</h1>
     <p class="hero-deck">Open weights are valuable. But downloading a trillion-parameter model and operating it at production scale are different kinds of access.</p>
-    <div class="hero-meta"><span>Anuj Sadani | Tech</span><span class="hero-meta-sep">/</span><span>December 2026</span><span class="hero-meta-sep">/</span><span>8 min read</span></div>
+    <div class="hero-meta"><span>Anuj Sadani | Tech</span><span class="hero-meta-sep">/</span><span>December 2026</span><span class="hero-meta-sep">/</span><span>11 min read</span></div>
   </header>
     <div class="plain-english">
     <div class="pe-label">The argument in brief</div>
@@ -96,7 +96,7 @@
 <div class="ap" id="articleaudio">
   <div class="ap-hd">
     <span class="ap-ico" aria-hidden="true">&#9654;</span>
-    <div><span class="ap-kick">Audio edition</span><b>Listen to this article</b><span class="ap-sub">10 parts &middot; 19 min</span></div>
+    <div><span class="ap-kick">Audio edition</span><b>Listen to this article</b><span class="ap-sub">10 parts &middot; 18 min</span></div>
     <button class="ap-rate" type="button" aria-label="Playback speed">1&#215;</button>
     <button class="ap-more" type="button" aria-expanded="false">Parts</button>
   </div>
@@ -110,7 +110,7 @@
       <li><button type="button" data-src="audio/04-what-does-a-self-hosting-estimate-requir.mp3"><span class="ap-n">5</span><span class="ap-nm">What does a self-hosting estimate require?</span><span class="ap-d">4:02</span></button></li>
       <li><button type="button" data-src="audio/05-what-do-the-estimates-leave-out.mp3"><span class="ap-n">6</span><span class="ap-nm">What do the estimates leave out?</span><span class="ap-d">2:04</span></button></li>
       <li><button type="button" data-src="audio/06-who-is-positioned-to-get-practical-value.mp3"><span class="ap-n">7</span><span class="ap-nm">Who is positioned to get practical value from this model?</span><span class="ap-d">3:36</span></button></li>
-      <li><button type="button" data-src="audio/07-what-should-you-measure-before-committin.mp3"><span class="ap-n">8</span><span class="ap-nm">What should you measure before committing?</span><span class="ap-d">2:55</span></button></li>
+      <li><button type="button" data-src="audio/07-what-should-you-measure-before-committin.mp3"><span class="ap-n">8</span><span class="ap-nm">What should you measure before committing?</span><span class="ap-d">1:35</span></button></li>
       <li><button type="button" data-src="audio/08-method-and-limitations.mp3"><span class="ap-n">9</span><span class="ap-nm">Method and limitations</span><span class="ap-d">0:49</span></button></li>
       <li><button type="button" data-src="audio/09-sources.mp3"><span class="ap-n">10</span><span class="ap-nm">Sources</span><span class="ap-d">0:35</span></button></li>
   </ol>
@@ -270,20 +270,7 @@ GPU bill        = total replicas × $113.666/hour × 730 hours</code></pre>
     <h2><a class="anchor" href="#what-should-you-measure-before-committing">What should you measure before committing?</a></h2>
     <div class="prose"><p>Run a representative benchmark before choosing a fleet size. Record aggregate prefill and decode throughput separately; time to first token; inter-token latency; p50, p95, and p99 request latency; KV-cache occupancy; errors and out-of-memory events; and performance across prompt and output-length buckets. Include concurrent requests and burst traffic, not just a single prompt loop.</p>
 <p>Then time a cold start from the storage path you will use, repeat it with local caching, and test scale-out while requests are arriving. Measure the cost of warm idle capacity and the behavior during failure, draining, rolling upgrades, and fallback. Finally, compare the resulting cost per successful task—not only cost per generated token—with the managed API at current region-specific rates.</p>
-<p>Open weights reduce a real barrier: the model is not confined to one hosted endpoint. That is valuable, and in Ergo's case the weights and compatible runtimes are available beyond AWS. But practical value depends on who can run it, at what scale, and for what price. For many small businesses and startups, I suspect a smaller open-weight model with strong results on the tasks they actually need would be more useful. For enterprises, the managed Bedrock API may still be the more realistic way to consume Ergo—and that could make the release a strategic win for AWS despite the broader deployment options.</p>
-<hr />
-<h3 id="method-and-limitations">Method and limitations</h3>
-<p>Prices were checked on 2026-12-05. The Bedrock comparison uses global cross-region standard token rates and no cache benefit. The self-hosting scenarios use the listed US Capacity Blocks rate for a p6-b200.48xlarge, 730 hours/month, 70% utilization, and one spare instance. Replica throughputs are sensitivity assumptions, not observations. No Ergo self-hosting benchmark was run for this article. Taxes, discounts, support, storage, networking, staffing, and disaster recovery are excluded or represented only by the clearly labeled illustrative allowance.</p>
-<h3 id="sources">Sources</h3>
-<ul>
-<li><a href="https://www.aboutamazon.com/amazon-ergo">Amazon: Introducing Amazon Ergo</a></li>
-<li><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html">AWS: Amazon Ergo model card, features, and pricing</a></li>
-<li><a href="https://docs.aws.amazon.com/ec2/latest/instancetypes/ac.html">AWS: EC2 accelerated computing instance specifications</a></li>
-<li><a href="https://aws.amazon.com/ec2/capacityblocks/pricing/">AWS: EC2 Capacity Blocks for ML pricing</a></li>
-<li><a href="https://huggingface.co/docs/transformers/model_doc/ergo">Hugging Face Transformers: Ergo model documentation</a></li>
-<li><a href="https://docs.sglang.io/cookbook/autoregressive/Amazon/Ergo">SGLang: Amazon Ergo checkpoint formats and deployment sizing</a></li>
-<li><a href="https://openrouter.ai/amazon/ergo-1.0">OpenRouter: current Amazon Ergo inference providers</a></li>
-</ul></div>
+<p>Open weights reduce a real barrier: the model is not confined to one hosted endpoint. That is valuable, and in Ergo's case the weights and compatible runtimes are available beyond AWS. But practical value depends on who can run it, at what scale, and for what price. For many small businesses and startups, I suspect a smaller open-weight model with strong results on the tasks they actually need would be more useful. For enterprises, the managed Bedrock API may still be the more realistic way to consume Ergo—and that could make the release a strategic win for AWS despite the broader deployment options.</p></div>
   </div><div class="section" id="method-and-limitations">
     <div class="section-label">Notes</div>
     <h2><a class="anchor" href="#method-and-limitations">Method and limitations</a></h2>
