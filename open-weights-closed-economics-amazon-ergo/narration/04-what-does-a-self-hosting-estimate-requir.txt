@@ -1,0 +1,15 @@
+What does a self-hosting estimate require?.
+
+The key unknown is not parameter count. It is the sustained aggregate throughput per serving replica while meeting the desired latency target. A single-stream speed figure does not answer that question. Aggregate throughput depends on prompt prefill, concurrent sequences, batching, context lengths, quantization, KV-cache use, software kernels, and the latency SLO.
+
+To avoid pretending this unknown is known, I model several possible throughputs. Each hypothetical replica is one eight-B200 p6-b200.48xlarge instance. AWS lists 1,432 GiB of aggregate GPU memory for this instance and currently lists a US Capacity Blocks rate of $113.666 per instance-hour. At 730 hours, that is about $82,975 per instance for the month. Capacity Blocks are a particular purchase option; this is not a universal on-demand quote, and actual availability, commitments, and other purchasing terms matter. EC2 instance specifications · Capacity Blocks pricing
+
+The estimate assumes 70% target utilization and one spare replica for N+1 redundancy. At an assumed 500 output tokens per second per replica, it needs 29 active replicas plus one spare, about $2.49 million in monthly GPU charges. At 3,000 tokens per second, it needs five active replicas plus one spare, about $497,857. At 10,000 tokens per second, it needs two active replicas plus one spare, about $248,929. Every throughput in this comparison is hypothetical, not a measured Ergo result.
+
+The eight-GPU replica choice matches SGLang's listed minimum NVIDIA footprint for the MXFP4 checkpoint on B200. The estimate still assumes that each replica can sustain the scenario's stated aggregate output throughput, that 70% is a sustainable target after satisfying latency requirements, and that a spare replica is enough redundancy. The runtime guide's topology is not evidence for those throughput assumptions; none of the throughput rows below is a measured Ergo benchmark.
+
+Chart 1. Sensitivity to assumed replica throughput. The horizontal line is the Bedrock token estimate for the same modeled traffic. See the table for exact values.
+
+At the 3,000-token/s scenario, adding a flat 15% planning allowance for non-GPU costs gives about $572,536 per month, or approximately $0.0218 per request. The 15% is only a placeholder, not an AWS estimate, and it is not a substitute for pricing storage, networking, load balancing, logging, support, engineering, and disaster recovery individually. The GPU-only estimate is already about 2.71 times the modeled Bedrock token bill; with that placeholder it is about 3.11 times. Even the most optimistic throughput row shown, 10,000 aggregate output tokens per second per replica, leaves a GPU-only bill of about $249,000 per month. These scenarios do not prove that no one can make self-hosting work; they show that the economics depend on throughput far beyond any result established in this article.
+
+Chart 2. Per-request comparison at the 3,000 output tok/s-per-replica assumption. The self-hosted figures are allocated monthly fleet cost divided by modeled monthly requests; they are not a metered customer price.

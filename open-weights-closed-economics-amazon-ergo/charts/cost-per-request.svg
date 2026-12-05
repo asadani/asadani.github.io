@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="480" viewBox="0 0 1000 480" role="img" aria-labelledby="title desc">
+  <title id="title">Estimated cost per request: managed API versus illustrative self-hosting</title>
+  <desc id="desc">For 4,000 input tokens and 1,000 output tokens per request, Bedrock global token pricing is 0.7 cents. At an assumed 3,000 aggregate output tokens per second per replica, six B200 instances cost 1.895 cents per request for GPUs only, or 2.179 cents with an illustrative 15 percent allowance.</desc>
+  <rect width="1000" height="480" fill="#fbfaf7"/>
+  <text x="55" y="48" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#18211f">Illustrative cost per request</text>
+  <text x="55" y="78" font-family="Arial,sans-serif" font-size="15" fill="#58625f">4,000 input tokens + 1,000 output tokens · 10 RPS · 26.28M requests per 730-hour month</text>
+  <line x1="285" y1="115" x2="285" y2="360" stroke="#d6d8d3"/>
+  <line x1="465" y1="115" x2="465" y2="360" stroke="#e7e8e3"/>
+  <line x1="645" y1="115" x2="645" y2="360" stroke="#e7e8e3"/>
+  <line x1="825" y1="115" x2="825" y2="360" stroke="#e7e8e3"/>
+  <g font-family="Arial,sans-serif" font-size="16" fill="#24302d">
+    <text x="55" y="164">Bedrock global token rates</text><rect x="285" y="137" width="126" height="38" rx="5" fill="#b34f32"/><text x="422" y="163" font-weight="700">$0.0070</text>
+    <text x="55" y="244">Self-host · GPU only</text><rect x="285" y="217" width="341.1" height="38" rx="5" fill="#478579"/><text x="637" y="243" font-weight="700">$0.0189</text>
+    <text x="55" y="324">Self-host · +15% allowance</text><rect x="285" y="297" width="392.2" height="38" rx="5" fill="#254f48"/><text x="688" y="323" font-weight="700">$0.0218</text>
+  </g>
+  <g font-family="Arial,sans-serif" font-size="13" fill="#65706b" text-anchor="middle">
+    <text x="285" y="386">$0.00</text><text x="465" y="386">$0.01</text><text x="645" y="386">$0.02</text><text x="825" y="386">$0.03</text>
+  </g>
+  <text x="55" y="430" font-family="Arial,sans-serif" font-size="13" fill="#65706b">Self-host uses 6× p6-b200.48xlarge at 3,000 assumed aggregate output tok/s/replica, 70% utilization and N+1. 15% is an illustrative allowance, not a quote.</text>
+</svg>

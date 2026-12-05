@@ -1,0 +1,9 @@
+What would a managed Bedrock bill look like?.
+
+The Amazon Bedrock model card lists global cross-region standard rates of $1 per million input tokens and $3 per million output tokens. It lists US cross-region rates of $1.10 and $3.30 respectively. Cache reads are listed separately at $0.03 per million tokens for global cross-region inference. Prices and availability can change, so check the live pricing page before using this estimate for a decision. AWS model card and pricing
+
+At the global rates, without cache discounts or cache-write costs:
+
+The input bill is 105,120 million tokens times one dollar, or $105,120. The output bill is 26,280 million tokens times three dollars, or $78,840. Together that is $183,960 for the modeled month.
+
+That equals $0.007 per request for this exact 4,000-in/1,000-out token mix. This is token-metered service cost only. It omits application infrastructure, networking, observability, taxes, and any other charges. The US cross-region rate pair would make the same token volume $202,356 before other charges.

@@ -1,0 +1,42 @@
+{
+ "00-introduction": {
+  "k": "0fb1a361a1839c6b",
+  "d": 17.1
+ },
+ "01-what-does-open-weights-make-accessible": {
+  "k": "3556e7f185326daa",
+  "d": 174.2
+ },
+ "02-what-workload-are-we-estimating": {
+  "k": "8ac7a5f2972a9d5f",
+  "d": 41.8
+ },
+ "03-what-would-a-managed-bedrock-bill-look-l": {
+  "k": "a1a635dc5193bc6b",
+  "d": 90.6
+ },
+ "04-what-does-a-self-hosting-estimate-requir": {
+  "k": "125aaa81af0595b4",
+  "d": 242.0
+ },
+ "05-what-do-the-estimates-leave-out": {
+  "k": "2d7735d91c1fe3a6",
+  "d": 124.4
+ },
+ "06-who-is-positioned-to-get-practical-value": {
+  "k": "44a2df3b3adf31d3",
+  "d": 216.5
+ },
+ "07-what-should-you-measure-before-committin": {
+  "k": "5bbdb7a33fbfe3b0",
+  "d": 175.1
+ },
+ "08-method-and-limitations": {
+  "k": "582f02eea448e8c7",
+  "d": 48.9
+ },
+ "09-sources": {
+  "k": "b3b2c63f31722fea",
+  "d": 35.1
+ }
+}

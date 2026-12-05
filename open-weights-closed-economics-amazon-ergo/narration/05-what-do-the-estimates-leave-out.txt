@@ -1,0 +1,9 @@
+What do the estimates leave out?.
+
+They leave out the hardest operational questions. Can the chosen runtime load the current Ergo checkpoint in the intended format? Does the model fit with the KV cache and buffers at the target context lengths? Can a replica sustain the assumed aggregate decode rate while meeting time-to-first-token and inter-token latency targets under realistic prompt mixes? How quickly can a replacement instance be provisioned and warmed? These require measurements on the actual stack.
+
+The table also treats a spare replica as if it were always ready. A cold spare could take time to provision and load. Conversely, a shared fleet serving many customers may spread idle capacity and redundancy across tenants, improving economics compared with a dedicated single-tenant deployment. A deployment with strict regional failover or rolling-upgrade requirements may need more than one spare. There is no universal replica count from "10 RPS" alone.
+
+Amazon advertises Ergo at over 400 output tokens per second on Bedrock, served on Trainium3, and describes a 2,200-token/s Turbo mode in limited preview. Those are vendor-published service performance claims, not a B200 self-hosting throughput measurement. They also cannot be multiplied by request count to derive fleet capacity without knowing the measurement conditions and whether the figure is per stream or aggregate. Amazon's performance description
+
+Startup latency matters as well. If a replacement replica takes minutes to acquire, load, initialize, and warm, reactive scaling cannot immediately absorb a sharp traffic spike. That does not make autoscaling useless; it means capacity planning may need warm replicas, predictive scaling, bounded queues, admission control, fallback routes, or scheduled capacity. The actual scale-out time should be measured rather than borrowed from a generic range.

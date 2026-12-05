@@ -1,0 +1,3 @@
+Method and limitations.
+
+Prices were checked on 2026-12-05. The Bedrock comparison uses global cross-region standard token rates and no cache benefit. The self-hosting scenarios use the listed US Capacity Blocks rate for a p6-b200.48xlarge, 730 hours/month, 70% utilization, and one spare instance. Replica throughputs are sensitivity assumptions, not observations. No Ergo self-hosting benchmark was run for this article. Taxes, discounts, support, storage, networking, staffing, and disaster recovery are excluded or represented only by the clearly labeled illustrative allowance.

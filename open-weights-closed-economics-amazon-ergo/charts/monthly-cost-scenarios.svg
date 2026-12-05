@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="620" viewBox="0 0 1000 620" role="img" aria-labelledby="title desc">
+  <title id="title">Illustrative monthly cost scenarios for self-hosting Amazon Ergo</title>
+  <desc id="desc">Horizontal bars show monthly B200 GPU cost at hypothetical aggregate output throughputs of 500, 1,000, 2,000, 3,000, 5,000, and 10,000 tokens per second per replica. Costs range from 2.49 million dollars down to 248,929 dollars. A dashed reference line marks 183,960 dollars for the modeled Bedrock token bill.</desc>
+  <rect width="1000" height="620" fill="#fbfaf7"/>
+  <text x="55" y="48" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#18211f">What does a B200 fleet cost at different assumed throughput?</text>
+  <text x="55" y="78" font-family="Arial,sans-serif" font-size="15" fill="#58625f">Monthly USD · 8×B200 per replica · 70% utilization · N+1 · 730 hours · Capacity Blocks rate</text>
+  <line x1="275" y1="110" x2="275" y2="518" stroke="#d6d8d3"/>
+  <line x1="430" y1="110" x2="430" y2="518" stroke="#e7e8e3"/>
+  <line x1="585" y1="110" x2="585" y2="518" stroke="#e7e8e3"/>
+  <line x1="740" y1="110" x2="740" y2="518" stroke="#e7e8e3"/>
+  <line x1="895" y1="110" x2="895" y2="518" stroke="#e7e8e3"/>
+  <line x1="318.8" y1="105" x2="318.8" y2="520" stroke="#b34f32" stroke-width="2.5" stroke-dasharray="7 6"/>
+  <rect x="299" y="91" width="266" height="30" rx="5" fill="#fff4eb" stroke="#e9c2ae"/>
+  <text x="310" y="111" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#8b3d25">Bedrock token estimate: $183,960</text>
+  <g font-family="Arial,sans-serif" font-size="15" fill="#24302d">
+    <text x="55" y="158">500 tok/s · 30 replicas</text><rect x="275" y="137" width="596.8" height="30" rx="4" fill="#254f48"/><text x="883" y="158" font-weight="700">$2.489M</text>
+    <text x="55" y="222">1,000 tok/s · 16 replicas</text><rect x="275" y="201" width="318.3" height="30" rx="4" fill="#356c61"/><text x="605" y="222" font-weight="700">$1.328M</text>
+    <text x="55" y="286">2,000 tok/s · 9 replicas</text><rect x="275" y="265" width="179.0" height="30" rx="4" fill="#478579"/><text x="466" y="286" font-weight="700">$746,786</text>
+    <text x="55" y="350">3,000 tok/s · 6 replicas</text><rect x="275" y="329" width="119.3" height="30" rx="4" fill="#5a9a8b"/><text x="406" y="350" font-weight="700">$497,857</text>
+    <text x="55" y="414">5,000 tok/s · 4 replicas</text><rect x="275" y="393" width="79.6" height="30" rx="4" fill="#73aa9e"/><text x="366" y="414" font-weight="700">$331,905</text>
+    <text x="55" y="478">10,000 tok/s · 3 replicas</text><rect x="275" y="457" width="59.7" height="30" rx="4" fill="#8bb9ae"/><text x="346" y="478" font-weight="700">$248,929</text>
+  </g>
+  <g font-family="Arial,sans-serif" font-size="13" fill="#65706b" text-anchor="middle">
+    <text x="275" y="545">$0</text><text x="430" y="545">$0.65M</text><text x="585" y="545">$1.30M</text><text x="740" y="545">$1.95M</text><text x="895" y="545">$2.60M</text>
+  </g>
+  <text x="55" y="585" font-family="Arial,sans-serif" font-size="13" fill="#65706b">Throughput values are hypothetical sensitivity inputs, not measured Ergo results. GPU cost only; excludes storage, networking, operations, and taxes.</text>
+</svg>

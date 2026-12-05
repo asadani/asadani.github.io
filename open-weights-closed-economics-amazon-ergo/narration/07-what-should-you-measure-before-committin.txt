@@ -1,0 +1,23 @@
+What should you measure before committing?.
+
+Run a representative benchmark before choosing a fleet size. Record aggregate prefill and decode throughput separately; time to first token; inter-token latency; p50, p95, and p99 request latency; KV-cache occupancy; errors and out-of-memory events; and performance across prompt and output-length buckets. Include concurrent requests and burst traffic, not just a single prompt loop.
+
+Then time a cold start from the storage path you will use, repeat it with local caching, and test scale-out while requests are arriving. Measure the cost of warm idle capacity and the behavior during failure, draining, rolling upgrades, and fallback. Finally, compare the resulting cost per successful task, not only cost per generated token, with the managed API at current region-specific rates.
+
+Open weights reduce a real barrier: the model is not confined to one hosted endpoint. That is valuable, and in Ergo's case the weights and compatible runtimes are available beyond AWS. But practical value depends on who can run it, at what scale, and for what price. For many small businesses and startups, I suspect a smaller open-weight model with strong results on the tasks they actually need would be more useful. For enterprises, the managed Bedrock API may still be the more realistic way to consume Ergo, and that could make the release a strategic win for AWS despite the broader deployment options.
+
+Prices were checked on 2026-12-05. The Bedrock comparison uses global cross-region standard token rates and no cache benefit. The self-hosting scenarios use the listed US Capacity Blocks rate for a p6-b200.48xlarge, 730 hours/month, 70% utilization, and one spare instance. Replica throughputs are sensitivity assumptions, not observations. No Ergo self-hosting benchmark was run for this article. Taxes, discounts, support, storage, networking, staffing, and disaster recovery are excluded or represented only by the clearly labeled illustrative allowance.
+
+Amazon: Introducing Amazon Ergo
+
+AWS: Amazon Ergo model card, features, and pricing
+
+AWS: EC2 accelerated computing instance specifications
+
+AWS: EC2 Capacity Blocks for ML pricing
+
+Hugging Face Transformers: Ergo model documentation
+
+SGLang: Amazon Ergo checkpoint formats and deployment sizing
+
+OpenRouter: current Amazon Ergo inference providers

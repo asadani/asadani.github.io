@@ -1,0 +1,15 @@
+Sources.
+
+Amazon: Introducing Amazon Ergo
+
+AWS: Amazon Ergo model card, features, and pricing
+
+AWS: EC2 accelerated computing instance specifications
+
+AWS: EC2 Capacity Blocks for ML pricing
+
+Hugging Face Transformers: Ergo model documentation
+
+SGLang: Amazon Ergo checkpoint formats and deployment sizing
+
+OpenRouter: current Amazon Ergo inference providers

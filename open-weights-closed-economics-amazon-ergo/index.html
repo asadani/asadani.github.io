@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Open Weights, Closed Economics: What It Might Cost to Self-Host Amazon Ergo — What open weights cost to serve</title>
+<meta name="description" content="A transparent 10 RPS cost model compares Amazon Bedrock pricing with an illustrative B200 self-hosting fleet for Amazon Ergo.">
+<meta name="author" content="Anuj Sadani">
+<link rel="canonical" href="https://tech.anujsadani.in/open-weights-closed-economics-amazon-ergo/">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tech.anujsadani.in/open-weights-closed-economics-amazon-ergo/">
+<meta property="og:site_name" content="Anuj Sadani | Tech">
+<meta property="og:title" content="Open Weights, Closed Economics: What It Might Cost to Self-Host Amazon Ergo">
+<meta property="og:description" content="A transparent 10 RPS cost model compares Amazon Bedrock pricing with an illustrative B200 self-hosting fleet for Amazon Ergo.">
+<meta property="og:image" content="https://tech.anujsadani.in/open-weights-closed-economics-amazon-ergo/assets/amazon-ergo-cover.png">
+<meta property="article:published_time" content="2026-12-05">
+<meta property="article:author" content="Anuj Sadani">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Open Weights, Closed Economics: What It Might Cost to Self-Host Amazon Ergo",
+  "description": "A transparent 10 RPS cost model compares Amazon Bedrock pricing with an illustrative B200 self-hosting fleet for Amazon Ergo.",
+  "datePublished": "2026-12-05",
+  "url": "https://tech.anujsadani.in/open-weights-closed-economics-amazon-ergo/",
+  "mainEntityOfPage": "https://tech.anujsadani.in/open-weights-closed-economics-amazon-ergo/",
+  "inLanguage": "en",
+  "isPartOf": { "@id": "https://tech.anujsadani.in/#blog" },
+  "author": {
+    "@type": "Person",
+    "@id": "https://anujsadani.in/#person",
+    "name": "Anuj Sadani",
+    "url": "https://anujsadani.in/"
+  }
+}
+</script>
+<!-- Set theme before first paint: saved choice wins, else OS preference. No flash. -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,300;1,6..72,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/article.css">
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-brand" href="/">Anuj Sadani | Tech</a>
+  <div class="nav-right">
+    <span>AI Infrastructure</span>
+    <span class="nav-tag">DEC 2026</span><!-- e.g. APR 2026 -->
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <span class="theme-icon-moon" aria-hidden="true">&#9790;</span><!-- ☾ shown in light mode -->
+      <span class="theme-icon-sun" aria-hidden="true">&#9728;</span><!-- ☀ shown in dark mode -->
+    </button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <header class="hero">
+    <div class="hero-eyebrow">AI Inference Economics</div>
+    <h1>Open Weights, Closed Economics: What It Might Cost to Self-Host Amazon Ergo</h1>
+    <p class="hero-deck">Open weights are valuable. But downloading a trillion-parameter model and operating it at production scale are different kinds of access.</p>
+    <div class="hero-meta"><span>Anuj Sadani | Tech</span><span class="hero-meta-sep">/</span><span>December 2026</span><span class="hero-meta-sep">/</span><span>8 min read</span></div>
+  </header>
+    <div class="plain-english">
+    <div class="pe-label">The argument in brief</div>
+    <ul class="pe-list">
+      <li><span class="pe-num">1</span><div><strong>Open weights matter.</strong> They allow download, adaptation, and deployment beyond one managed endpoint.</div></li>
+      <li><span class="pe-num">2</span><div><strong>Operating scale costs money.</strong> In this stated scenario, six B200 instances cost about $498,000 per month before non-GPU costs.</div></li>
+      <li><span class="pe-num">3</span><div><strong>Managed access changes the buyer.</strong> Bedrock's modeled token bill is about $184,000 for the same assumed traffic.</div></li>
+    </ul>
+  </div>
+  <div class="toc" role="navigation" aria-label="Jump to section"><div class="toc-label">Jump to</div><ol class="toc-list"><li><span class="toc-num">01</span><a href="#what-does-open-weights-make-accessible">What does “open weights” make accessible?</a></li>
+<li><span class="toc-num">02</span><a href="#what-workload-are-we-estimating">What workload are we estimating?</a></li>
+<li><span class="toc-num">03</span><a href="#what-would-a-managed-bedrock-bill-look-like">What would a managed Bedrock bill look like?</a></li>
+<li><span class="toc-num">04</span><a href="#what-does-a-self-hosting-estimate-require">What does a self-hosting estimate require?</a></li>
+<li><span class="toc-num">05</span><a href="#what-do-the-estimates-leave-out">What do the estimates leave out?</a></li>
+<li><span class="toc-num">06</span><a href="#who-is-positioned-to-get-practical-value-from-this-model">Who is positioned to get practical value from this model?</a></li>
+<li><span class="toc-num">07</span><a href="#what-should-you-measure-before-committing">What should you measure before committing?</a></li>
+<li><span class="toc-num">08</span><a href="#method-and-limitations">Method and limitations</a></li>
+<li><span class="toc-num">09</span><a href="#sources">Sources</a></li></ol></div>
+  <!-- ARTICLE-AUDIO:BEGIN -->
+<link rel="stylesheet" href="/assets/player.css">
+<div class="ap" id="articleaudio">
+  <div class="ap-hd">
+    <span class="ap-ico" aria-hidden="true">&#9654;</span>
+    <div><span class="ap-kick">Audio edition</span><b>Listen to this article</b><span class="ap-sub">10 parts &middot; 19 min</span></div>
+    <button class="ap-rate" type="button" aria-label="Playback speed">1&#215;</button>
+    <button class="ap-more" type="button" aria-expanded="false">Parts</button>
+  </div>
+  <p class="ap-now"></p>
+  <audio controls preload="none"></audio>
+  <ol class="ap-list" hidden>
+      <li><button type="button" data-src="audio/00-introduction.mp3"><span class="ap-n">1</span><span class="ap-nm">Introduction</span><span class="ap-d">0:17</span></button></li>
+      <li><button type="button" data-src="audio/01-what-does-open-weights-make-accessible.mp3"><span class="ap-n">2</span><span class="ap-nm">What does “open weights” make accessible?</span><span class="ap-d">2:54</span></button></li>
+      <li><button type="button" data-src="audio/02-what-workload-are-we-estimating.mp3"><span class="ap-n">3</span><span class="ap-nm">What workload are we estimating?</span><span class="ap-d">0:42</span></button></li>
+      <li><button type="button" data-src="audio/03-what-would-a-managed-bedrock-bill-look-l.mp3"><span class="ap-n">4</span><span class="ap-nm">What would a managed Bedrock bill look like?</span><span class="ap-d">1:31</span></button></li>
+      <li><button type="button" data-src="audio/04-what-does-a-self-hosting-estimate-requir.mp3"><span class="ap-n">5</span><span class="ap-nm">What does a self-hosting estimate require?</span><span class="ap-d">4:02</span></button></li>
+      <li><button type="button" data-src="audio/05-what-do-the-estimates-leave-out.mp3"><span class="ap-n">6</span><span class="ap-nm">What do the estimates leave out?</span><span class="ap-d">2:04</span></button></li>
+      <li><button type="button" data-src="audio/06-who-is-positioned-to-get-practical-value.mp3"><span class="ap-n">7</span><span class="ap-nm">Who is positioned to get practical value from this model?</span><span class="ap-d">3:36</span></button></li>
+      <li><button type="button" data-src="audio/07-what-should-you-measure-before-committin.mp3"><span class="ap-n">8</span><span class="ap-nm">What should you measure before committing?</span><span class="ap-d">2:55</span></button></li>
+      <li><button type="button" data-src="audio/08-method-and-limitations.mp3"><span class="ap-n">9</span><span class="ap-nm">Method and limitations</span><span class="ap-d">0:49</span></button></li>
+      <li><button type="button" data-src="audio/09-sources.mp3"><span class="ap-n">10</span><span class="ap-nm">Sources</span><span class="ap-d">0:35</span></button></li>
+  </ol>
+</div>
+<div class="ap-mini" id="ap-mini" hidden>
+  <button class="ap-mb" data-act="play" aria-label="Play or pause">&#9654;</button>
+  <button class="ap-mt" data-act="goto" title="Back to the player"></button>
+  <div class="ap-mp" data-act="seek"><div class="ap-mpf"></div></div>
+  <em class="ap-mtime">0:00</em>
+  <button class="ap-mb ghost ap-mr" data-act="rate" aria-label="Playback speed">1&#215;</button>
+  <button class="ap-mb ghost" data-act="next" aria-label="Next part">&#9199;</button>
+</div>
+<script src="/assets/player.js" defer></script>
+<!-- ARTICLE-AUDIO:END -->
+
+<div class="section" id="what-does-open-weights-make-accessible">
+    <div class="section-label">Analysis</div>
+    <h2><a class="anchor" href="#what-does-open-weights-make-accessible">What does “open weights” make accessible?</a></h2>
+    <div class="prose"><p>Amazon describes Ergo as an open-weights mixture-of-experts model. Its announcement lists 1.1 trillion total parameters, 55 billion active parameters per token, a one-million-token context window, and a 128,000-token maximum output. The Hugging Face Transformers documentation shows a loading path for <code>Amazon-FMR/Ergo</code>. These facts establish that the weights are accessible; they do not establish that most organizations can operate the model economically. <a href="https://www.aboutamazon.com/amazon-ergo">Amazon’s model announcement</a> · <a href="https://huggingface.co/docs/transformers/model_doc/ergo">Transformers Ergo documentation</a></p>
+<p>“Open weights” also does not mean “no conditions.” Amazon's FAQ says a separate written agreement is required when a company offers Ergo (or a customized version) as a model-as-a-service API or hosted endpoint and the company plus affiliates exceeds $20 million gross revenue in any consecutive 12-month period. Check the current license and acceptable-use policy before commercial deployment. This is a licensing condition on larger hosted-service operators; it does not make Ergo AWS-exclusive. Also check the checkpoint formats and confirm that the chosen runtime supports the architecture and quantization format you intend to use. <a href="https://aws.amazon.com/products/ergo/">Amazon's license FAQ</a></p>
+<p>Amazon publishes three official checkpoint formats on Hugging Face: MXFP4 at 626 GB, MXFP8 at 1.17 TB, and BF16 at 2.22 TB. For B200 hardware, SGLang's current guide lists eight GPUs for MXFP4 and MXFP8, and sixteen for BF16. It also lists a four-GB300 MXFP4 configuration and two DGX Station systems with host-backed experts. These are checkpoint download sizes and runtime topologies, not an end-to-end memory or cost quote for a production workload. The guide notes that only routed experts are quantized in the MXFP4 and MXFP8 checkpoints, while some other tensors remain in native precision. <a href="https://huggingface.co/Amazon-FMR/Ergo">Amazon’s official checkpoints</a> · <a href="https://docs.sglang.io/cookbook/autoregressive/Amazon/Ergo">SGLang’s Ergo deployment and sizing guide</a></p>
+<p>The published sizes are a better basis than multiplying total parameters by nominal bits per parameter, but they still are not throughput benchmarks. A serving deployment also needs room for KV cache, runtime buffers, activations, and communication. MoE models activate only some experts per token, but a serving system still needs to make the relevant expert weights available. “55B active” therefore should not be read as “only 55B parameters need to be stored.”</p></div>
+  </div><div class="section" id="what-workload-are-we-estimating">
+    <div class="section-label">Analysis</div>
+    <h2><a class="anchor" href="#what-workload-are-we-estimating">What workload are we estimating?</a></h2>
+    <div class="prose"><p>The model uses a steady 10 requests per second. Each request carries 4,000 input tokens and generates 1,000 output tokens on average. This is a workload assumption, not a claim about a typical customer’s traffic.</p>
+<div class="data-table"><table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Derivation</th>
+<th style="text-align: right;">Monthly value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Requests</td>
+<td>10 × 730 hours × 3,600 seconds</td>
+<td style="text-align: right;">26.28 million</td>
+</tr>
+<tr>
+<td>Input tokens</td>
+<td>26.28M × 4,000</td>
+<td style="text-align: right;">105.12 billion</td>
+</tr>
+<tr>
+<td>Output tokens</td>
+<td>26.28M × 1,000</td>
+<td style="text-align: right;">26.28 billion</td>
+</tr>
+<tr>
+<td>Input rate</td>
+<td>10 × 4,000</td>
+<td style="text-align: right;">40,000 tokens/sec</td>
+</tr>
+<tr>
+<td>Output rate</td>
+<td>10 × 1,000</td>
+<td style="text-align: right;">10,000 tokens/sec</td>
+</tr>
+</tbody>
+</table></div>
+<p>The 730-hour month follows the common cost-estimation convention; it is not an exact calendar month. The model treats the output average as including whatever reasoning tokens are billed or generated. Real traffic may have longer prompts, variable output lengths, retries, tool calls, bursts, and cache hits. Those details can move the result substantially.</p></div>
+  </div><div class="section" id="what-would-a-managed-bedrock-bill-look-like">
+    <div class="section-label">Analysis</div>
+    <h2><a class="anchor" href="#what-would-a-managed-bedrock-bill-look-like">What would a managed Bedrock bill look like?</a></h2>
+    <div class="prose"><p>The Amazon Bedrock model card lists global cross-region standard rates of <strong>$1 per million input tokens</strong> and <strong>$3 per million output tokens</strong>. It lists US cross-region rates of $1.10 and $3.30 respectively. Cache reads are listed separately at $0.03 per million tokens for global cross-region inference. Prices and availability can change, so check the live pricing page before using this estimate for a decision. <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html">AWS model card and pricing</a></p>
+<p>At the global rates, without cache discounts or cache-write costs:</p>
+<pre class="text"><code>105,120 million input tokens × $1.00 = $105,120
+ 26,280 million output tokens × $3.00 =  $78,840
+                                      ---------
+                                        $183,960 per 730-hour month</code></pre>
+<p>That equals <strong>$0.007 per request</strong> for this exact 4,000-in/1,000-out token mix. This is token-metered service cost only. It omits application infrastructure, networking, observability, taxes, and any other charges. The US cross-region rate pair would make the same token volume <strong>$202,356</strong> before other charges.</p></div>
+  </div><div class="section" id="what-does-a-self-hosting-estimate-require">
+    <div class="section-label">Analysis</div>
+    <h2><a class="anchor" href="#what-does-a-self-hosting-estimate-require">What does a self-hosting estimate require?</a></h2>
+    <div class="prose"><p>The key unknown is not parameter count. It is the <strong>sustained aggregate throughput per serving replica while meeting the desired latency target</strong>. A single-stream speed figure does not answer that question. Aggregate throughput depends on prompt prefill, concurrent sequences, batching, context lengths, quantization, KV-cache use, software kernels, and the latency SLO.</p>
+<p>To avoid pretending this unknown is known, the table below varies it. Each hypothetical replica is one eight-B200 <code>p6-b200.48xlarge</code> instance. AWS lists 1,432 GiB of aggregate GPU memory for this instance and currently lists a US Capacity Blocks rate of <strong>$113.666 per instance-hour</strong>. The monthly calculation is 730 hours at that rate. Capacity Blocks are a particular purchase option; this is not a universal on-demand quote, and actual availability, commitments, and other purchasing terms matter. <a href="https://docs.aws.amazon.com/ec2/latest/instancetypes/ac.html">EC2 instance specifications</a> · <a href="https://aws.amazon.com/ec2/capacityblocks/pricing/">Capacity Blocks pricing</a></p>
+<p>The estimate assumes 70% target utilization and one spare replica for N+1 redundancy:</p>
+<pre class="text"><code>active replicas = ceil(10,000 output tokens/sec ÷ (replica throughput × 0.70))
+total replicas  = active replicas + 1 spare
+GPU bill        = total replicas × $113.666/hour × 730 hours</code></pre>
+<p>The eight-GPU replica choice matches SGLang's listed minimum NVIDIA footprint for the MXFP4 checkpoint on B200. The estimate still assumes that each replica can sustain the scenario's stated aggregate output throughput, that 70% is a sustainable target after satisfying latency requirements, and that a spare replica is enough redundancy. The runtime guide's topology is not evidence for those throughput assumptions; none of the throughput rows below is a measured Ergo benchmark.</p>
+<p><img src="charts/monthly-cost-scenarios.svg" alt="Estimated monthly B200 Capacity Blocks cost at different assumed aggregate output throughputs per replica, compared with the $183,960 Bedrock token estimate. All throughput values are hypothetical; GPU costs exclude non-GPU infrastructure and staffing." /></p>
+<p><em>Chart 1. Sensitivity to assumed replica throughput. The horizontal line is the Bedrock token estimate for the same modeled traffic. See the table for exact values.</em></p>
+<div class="data-table"><table>
+<thead>
+<tr>
+<th style="text-align: right;">Assumed output tok/s per replica</th>
+<th style="text-align: right;">Active + spare replicas</th>
+<th style="text-align: right;">B200 GPUs</th>
+<th style="text-align: right;">Monthly GPU bill</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">29 + 1 = 30</td>
+<td style="text-align: right;">240</td>
+<td style="text-align: right;">$2,489,285</td>
+</tr>
+<tr>
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">15 + 1 = 16</td>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">$1,327,619</td>
+</tr>
+<tr>
+<td style="text-align: right;">2,000</td>
+<td style="text-align: right;">8 + 1 = 9</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">$746,786</td>
+</tr>
+<tr>
+<td style="text-align: right;">3,000</td>
+<td style="text-align: right;">5 + 1 = 6</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">$497,857</td>
+</tr>
+<tr>
+<td style="text-align: right;">5,000</td>
+<td style="text-align: right;">3 + 1 = 4</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">$331,905</td>
+</tr>
+<tr>
+<td style="text-align: right;">10,000</td>
+<td style="text-align: right;">2 + 1 = 3</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">$248,929</td>
+</tr>
+</tbody>
+</table></div>
+<p>At the 3,000-token/s scenario, adding a flat 15% planning allowance for non-GPU costs gives <strong>about $572,536 per month</strong>, or approximately <strong>$0.0218 per request</strong>. The 15% is only a placeholder—not an AWS estimate—and it is not a substitute for pricing storage, networking, load balancing, logging, support, engineering, and disaster recovery individually. The GPU-only estimate is already about 2.71 times the modeled Bedrock token bill; with that placeholder it is about 3.11 times. Even the most optimistic throughput row shown—10,000 aggregate output tokens per second per replica—leaves a GPU-only bill of about $249,000 per month. These scenarios do not prove that no one can make self-hosting work; they show that the economics depend on throughput far beyond any result established in this article.</p>
+<p><img src="charts/cost-per-request.svg" alt="For the modeled 10 RPS, 4,000-input/1,000-output workload, estimated Bedrock token cost is $0.007 per request. The six-replica self-hosted scenario is about $0.019 per request for GPUs alone and $0.022 with an illustrative 15 percent allowance." /></p>
+<p><em>Chart 2. Per-request comparison at the 3,000 output tok/s-per-replica assumption. The self-hosted figures are allocated monthly fleet cost divided by modeled monthly requests; they are not a metered customer price.</em></p></div>
+  </div><div class="section" id="what-do-the-estimates-leave-out">
+    <div class="section-label">Analysis</div>
+    <h2><a class="anchor" href="#what-do-the-estimates-leave-out">What do the estimates leave out?</a></h2>
+    <div class="prose"><p>They leave out the hardest operational questions. Can the chosen runtime load the current Ergo checkpoint in the intended format? Does the model fit with the KV cache and buffers at the target context lengths? Can a replica sustain the assumed aggregate decode rate while meeting time-to-first-token and inter-token latency targets under realistic prompt mixes? How quickly can a replacement instance be provisioned and warmed? These require measurements on the actual stack.</p>
+<p>The table also treats a spare replica as if it were always ready. A cold spare could take time to provision and load. Conversely, a shared fleet serving many customers may spread idle capacity and redundancy across tenants, improving economics compared with a dedicated single-tenant deployment. A deployment with strict regional failover or rolling-upgrade requirements may need more than one spare. There is no universal replica count from “10 RPS” alone.</p>
+<p>Amazon advertises Ergo at over 400 output tokens per second on Bedrock, served on Trainium3, and describes a 2,200-token/s Turbo mode in limited preview. Those are vendor-published service performance claims, not a B200 self-hosting throughput measurement. They also cannot be multiplied by request count to derive fleet capacity without knowing the measurement conditions and whether the figure is per stream or aggregate. <a href="https://www.aboutamazon.com/amazon-ergo">Amazon’s performance description</a></p>
+<p>Startup latency matters as well. If a replacement replica takes minutes to acquire, load, initialize, and warm, reactive scaling cannot immediately absorb a sharp traffic spike. That does not make autoscaling useless; it means capacity planning may need warm replicas, predictive scaling, bounded queues, admission control, fallback routes, or scheduled capacity. The actual scale-out time should be measured rather than borrowed from a generic range.</p></div>
+  </div><div class="section" id="who-is-positioned-to-get-practical-value-from-this-model">
+    <div class="section-label">Analysis</div>
+    <h2><a class="anchor" href="#who-is-positioned-to-get-practical-value-from-this-model">Who is positioned to get practical value from this model?</a></h2>
+    <div class="prose"><p>For a small business, the obstacle is more than buying accelerators. Someone has to deploy the distributed model, keep it loaded, manage upgrades, monitor latency, handle failures, and pay for capacity that may sit idle. The Bedrock token estimate in this article is far below the modeled cost of keeping the illustrative B200 fleet available. A small business may still use Ergo through Bedrock, but that is access to a managed AWS service rather than an independently operated open-weight model.</p>
+<p>For a startup, the same infrastructure can be difficult to finance before demand is predictable. A startup also needs engineering time for inference operations, capacity planning, and reliability. If the reason to choose an open-weight model is to gain control or lower costs, those benefits have to outweigh the operational burden.</p>
+<p>Large companies can afford more infrastructure, but their requirements are not simply “more of the same.” They may need multi-region availability, failure isolation, compliance controls, large traffic peaks, high concurrency, and consistent latency across services. The single-region, one-spare fleet in this estimate is a simplified starting point, not that kind of production footprint. Larger operators may solve the problem through custom fleets or pooled infrastructure, but doing so is a separate systems and economics challenge.</p>
+<p>This is why a smaller open-weight model that performs very well on one or two relevant benchmarks can be more valuable to many users than a much larger model with broader capability. If it runs on a manageable number of accelerators—or even commodity hardware—then a small business or startup can actually test, adapt, and serve it. Benchmark wins alone are not enough; task quality, license, latency, and total cost still matter. But a model that fits the user's operating budget and deployment skill is useful in a way a downloadable checkpoint may not be.</p>
+<p>Ergo is not available only on AWS. Amazon publishes the weights on Hugging Face, says customers can run or fine-tune them on another cloud or their own infrastructure, and points to SGLang and vLLM support. As of this draft's research date, OpenRouter also lists multiple inference hosts for Ergo alongside Amazon Bedrock. This separates two kinds of availability: the model weights and compatible serving software are available beyond AWS, while Bedrock is Amazon's directly managed API and integrated enterprise offering. <a href="https://aws.amazon.com/products/ergo/">Amazon’s deployment FAQ</a> · <a href="https://huggingface.co/Amazon-FMR/Ergo">Hugging Face model card</a> · <a href="https://openrouter.ai/amazon/ergo-1.0">Current OpenRouter provider listing</a></p>
+<p><img src="charts/access-paths.svg" alt="Diagram comparing the self-hosted path from Hugging Face weights through SGLang or vLLM with the hosted API path through Bedrock or other inference providers." /></p>
+<p><em>Diagram. Open weights create a self-hosting route; hosted APIs trade some control for less infrastructure work.</em></p>
+<p>AWS may still be especially well placed to capture value from Ergo. It can aggregate demand, manage capacity, and expose the model through Bedrock at token prices that are lower than the dedicated-fleet scenario modeled here. That makes the API a more accessible route for customers while keeping this managed path inside AWS. My interpretation is that this could be a win for AWS even though self-hosting and third-party inference are also possible. It is an inference about the business model, not evidence of Amazon’s stated intent.</p></div>
+  </div><div class="section" id="what-should-you-measure-before-committing">
+    <div class="section-label">Analysis</div>
+    <h2><a class="anchor" href="#what-should-you-measure-before-committing">What should you measure before committing?</a></h2>
+    <div class="prose"><p>Run a representative benchmark before choosing a fleet size. Record aggregate prefill and decode throughput separately; time to first token; inter-token latency; p50, p95, and p99 request latency; KV-cache occupancy; errors and out-of-memory events; and performance across prompt and output-length buckets. Include concurrent requests and burst traffic, not just a single prompt loop.</p>
+<p>Then time a cold start from the storage path you will use, repeat it with local caching, and test scale-out while requests are arriving. Measure the cost of warm idle capacity and the behavior during failure, draining, rolling upgrades, and fallback. Finally, compare the resulting cost per successful task—not only cost per generated token—with the managed API at current region-specific rates.</p>
+<p>Open weights reduce a real barrier: the model is not confined to one hosted endpoint. That is valuable, and in Ergo's case the weights and compatible runtimes are available beyond AWS. But practical value depends on who can run it, at what scale, and for what price. For many small businesses and startups, I suspect a smaller open-weight model with strong results on the tasks they actually need would be more useful. For enterprises, the managed Bedrock API may still be the more realistic way to consume Ergo—and that could make the release a strategic win for AWS despite the broader deployment options.</p>
+<hr />
+<h3 id="method-and-limitations">Method and limitations</h3>
+<p>Prices were checked on 2026-12-05. The Bedrock comparison uses global cross-region standard token rates and no cache benefit. The self-hosting scenarios use the listed US Capacity Blocks rate for a p6-b200.48xlarge, 730 hours/month, 70% utilization, and one spare instance. Replica throughputs are sensitivity assumptions, not observations. No Ergo self-hosting benchmark was run for this article. Taxes, discounts, support, storage, networking, staffing, and disaster recovery are excluded or represented only by the clearly labeled illustrative allowance.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://www.aboutamazon.com/amazon-ergo">Amazon: Introducing Amazon Ergo</a></li>
+<li><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html">AWS: Amazon Ergo model card, features, and pricing</a></li>
+<li><a href="https://docs.aws.amazon.com/ec2/latest/instancetypes/ac.html">AWS: EC2 accelerated computing instance specifications</a></li>
+<li><a href="https://aws.amazon.com/ec2/capacityblocks/pricing/">AWS: EC2 Capacity Blocks for ML pricing</a></li>
+<li><a href="https://huggingface.co/docs/transformers/model_doc/ergo">Hugging Face Transformers: Ergo model documentation</a></li>
+<li><a href="https://docs.sglang.io/cookbook/autoregressive/Amazon/Ergo">SGLang: Amazon Ergo checkpoint formats and deployment sizing</a></li>
+<li><a href="https://openrouter.ai/amazon/ergo-1.0">OpenRouter: current Amazon Ergo inference providers</a></li>
+</ul></div>
+  </div><div class="section" id="method-and-limitations">
+    <div class="section-label">Notes</div>
+    <h2><a class="anchor" href="#method-and-limitations">Method and limitations</a></h2>
+    <div class="prose"><p>Prices were checked on 2026-12-05. The Bedrock comparison uses global cross-region standard token rates and no cache benefit. The self-hosting scenarios use the listed US Capacity Blocks rate for a p6-b200.48xlarge, 730 hours/month, 70% utilization, and one spare instance. Replica throughputs are sensitivity assumptions, not observations. No Ergo self-hosting benchmark was run for this article. Taxes, discounts, support, storage, networking, staffing, and disaster recovery are excluded or represented only by the clearly labeled illustrative allowance.</p></div>
+  </div><div class="section" id="sources">
+    <div class="section-label">Notes</div>
+    <h2><a class="anchor" href="#sources">Sources</a></h2>
+    <div class="prose"><ul>
+<li><a href="https://www.aboutamazon.com/amazon-ergo">Amazon: Introducing Amazon Ergo</a></li>
+<li><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html">AWS: Amazon Ergo model card, features, and pricing</a></li>
+<li><a href="https://docs.aws.amazon.com/ec2/latest/instancetypes/ac.html">AWS: EC2 accelerated computing instance specifications</a></li>
+<li><a href="https://aws.amazon.com/ec2/capacityblocks/pricing/">AWS: EC2 Capacity Blocks for ML pricing</a></li>
+<li><a href="https://huggingface.co/docs/transformers/model_doc/ergo">Hugging Face Transformers: Ergo model documentation</a></li>
+<li><a href="https://docs.sglang.io/cookbook/autoregressive/Amazon/Ergo">SGLang: Amazon Ergo checkpoint formats and deployment sizing</a></li>
+<li><a href="https://openrouter.ai/amazon/ergo-1.0">OpenRouter: current Amazon Ergo inference providers</a></li>
+</ul></div>
+  </div>
+</div><!-- /page-wrap -->
+
+<!-- FOOTER -->
+<footer>
+  <span>Anuj Sadani | Tech</span><!-- e.g. site name or published date -->
+  <div class="footer-refs">
+    <a href="https://aws.amazon.com/bedrock/">Amazon Bedrock</a>
+  </div>
+</footer>
+
+<!-- Toggle wiring: flip data-theme on click and remember the choice. -->
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+  })();
+</script>
+
+</body>
+</html>

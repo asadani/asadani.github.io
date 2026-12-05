@@ -1,0 +1,5 @@
+What workload are we estimating?.
+
+The model uses a steady 10 requests per second. Each request carries 4,000 input tokens and generates 1,000 output tokens on average. This is a workload assumption, not a claim about a typical customer's traffic.
+
+The 730-hour month follows the common cost-estimation convention; it is not an exact calendar month. The model treats the output average as including whatever reasoning tokens are billed or generated. Real traffic may have longer prompts, variable output lengths, retries, tool calls, bursts, and cache hits. Those details can move the result substantially.

@@ -1,5 +1,23 @@
 [
   {
+    "slug": "open-weights-closed-economics-amazon-ergo",
+    "title": "Open Weights, Closed Economics: What It Might Cost to Self-Host Amazon Ergo",
+    "tags": [
+      "ai-engineering"
+    ],
+    "flavors": [
+      "models",
+      "inference",
+      "costs"
+    ],
+    "quote": "Open weights reduce a real barrier. They do not make serving free.",
+    "desc": "A transparent 10 RPS cost model compares Amazon Bedrock pricing with an illustrative B200 self-hosting fleet for Amazon Ergo.",
+    "date": "2026-12-05",
+    "dateDisplay": "December 5, 2026",
+    "cta": "Read",
+    "shareUrl": "https://tech.anujsadani.in/open-weights-closed-economics-amazon-ergo/"
+  },
+  {
     "slug": "ai-architecture-diagram-tools",
     "title": "Best Open-Source Tools for AI-Drawn Architecture Diagrams to Know Before 2027",
     "tags": [

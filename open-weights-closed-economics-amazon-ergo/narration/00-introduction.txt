@@ -1,0 +1,5 @@
+Introduction.
+
+Open Weights, Closed Economics: What It Might Cost to Self-Host Amazon Ergo
+
+Open weights are valuable. But downloading a trillion-parameter model and operating it at production scale are different kinds of access.
