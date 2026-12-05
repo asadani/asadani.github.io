@@ -1,0 +1,13 @@
+Separate today’s exposure from long-term migration.
+
+If I were responsible for a service, I would start with an inventory of public-key cryptography. I would find where RSA and elliptic curves are used for TLS key establishment, certificates, digital signatures, code signing, device identity, and firmware trust.
+
+I would prioritize systems where confidentiality must last many years. "Harvest now, decrypt later" describes an attacker recording encrypted traffic today in hopes of decrypting it with a future capability. It makes long-lived sensitive data a sensible priority. It does not mean someone can decrypt that traffic today.
+
+I would also identify the owners of certificates and signing processes, check vendor PQC support, and make crypto agility part of the upgrade plan. Some systems will need software updates. Others may need hardware replacement because firmware trust or hardware roots are difficult to change after deployment.
+
+For an individual, the advice is simpler: keep operating systems, browsers, and messaging software current. Most users will receive cryptographic changes through vendor updates. Manually changing settings without a clear reason is unlikely to help.
+
+The right response is neither "nothing is happening" nor "all 256-bit encryption is broken." Accelerate public-key migration, track the disclosures as technical details become public, and keep claims tied to the algorithms they actually describe.
+
+"256-bit" is a size, not a security category. The public warnings justify faster post-quantum migration, but they do not publicly confirm that all 256-bit cryptography is broken.

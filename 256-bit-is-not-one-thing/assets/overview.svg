@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1500" viewBox="0 0 1200 1500" role="img" aria-labelledby="title desc">
+  <title id="title">Before we panic about 256-bit encryption, which one?</title>
+  <desc id="desc">A comparison of AES-256, SHA-256, elliptic-curve cryptography, and post-quantum cryptography, showing that they have different functions and risk profiles.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8f5ef"/><stop offset="1" stop-color="#eee8dc"/></linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#4a3424" flood-opacity=".08"/></filter>
+    <style>
+      .sans{font-family:Inter,Arial,sans-serif}.serif{font-family:Georgia,'Times New Roman',serif}.mono{font-family:'Courier New',monospace}
+      .ink{fill:#211b16}.muted{fill:#71685e}.small{font-size:22px}.label{font-size:18px;letter-spacing:2px;font-weight:700}
+    </style>
+  </defs>
+  <rect width="1200" height="1500" fill="url(#bg)"/>
+  <circle cx="1080" cy="80" r="210" fill="#e8d7c8" opacity=".42"/>
+  <path d="M0 345h1200" stroke="#d8cbbd" stroke-width="2"/>
+  <text x="82" y="90" class="sans label" fill="#b4552f">A QUICK MAP TO THE 256-BIT HEADLINE</text>
+  <text x="82" y="174" class="serif ink" font-size="58" font-weight="700">Before we panic about</text>
+  <text x="82" y="244" class="serif ink" font-size="58" font-weight="700">256-bit encryption,</text>
+  <text x="82" y="314" class="serif" font-size="58" font-weight="700" fill="#b4552f">which one?</text>
+  <text x="82" y="390" class="sans muted" font-size="25">The same number can name very different cryptographic tools.</text>
+  <g filter="url(#shadow)">
+    <rect x="72" y="442" width="510" height="370" rx="22" fill="#fff"/>
+    <rect x="618" y="442" width="510" height="370" rx="22" fill="#fff"/>
+    <rect x="72" y="842" width="510" height="370" rx="22" fill="#fff"/>
+    <rect x="618" y="842" width="510" height="370" rx="22" fill="#fff"/>
+  </g>
+  <g class="sans">
+    <!-- AES -->
+    <circle cx="130" cy="504" r="29" fill="#eaf4ed"/><path d="M120 506v-8a10 10 0 0 1 20 0v8m-24 0h28v23h-28zm14 7v8" fill="none" stroke="#34754d" stroke-width="4" stroke-linecap="round"/>
+    <text x="178" y="512" class="ink" font-size="32" font-weight="700">AES-256</text>
+    <text x="112" y="580" class="sans label" fill="#34754d">SYMMETRIC ENCRYPTION</text>
+    <text x="112" y="632" class="muted small">One shared secret protects data.</text>
+    <text x="112" y="682" class="ink" font-size="24" font-weight="600">Quantum note</text>
+    <text x="112" y="720" class="muted small">Grover speeds up key search in theory;</text>
+    <text x="112" y="750" class="muted small">this is not Shor’s public-key attack.</text>
+    <text x="112" y="786" class="mono" font-size="17" fill="#34754d">NOT THE SAME FAILURE MODE</text>
+    <!-- SHA -->
+    <circle cx="676" cy="504" r="29" fill="#eaf1fa"/><path d="M665 492h22v24h-22zm5 7h12m-12 6h12m-12 6h8" fill="none" stroke="#3b6da4" stroke-width="3" stroke-linecap="round"/>
+    <text x="724" y="512" class="ink" font-size="32" font-weight="700">SHA-256</text>
+    <text x="658" y="580" class="sans label" fill="#3b6da4">HASH FUNCTION</text>
+    <text x="658" y="632" class="muted small">Creates a fixed-size data fingerprint.</text>
+    <text x="658" y="682" class="ink" font-size="24" font-weight="600">Quantum note</text>
+    <text x="658" y="720" class="muted small">A hash is not encryption or key exchange.</text>
+    <text x="658" y="750" class="muted small">Assess it as a hash construction.</text>
+    <text x="658" y="786" class="mono" font-size="17" fill="#3b6da4">A DIFFERENT JOB</text>
+    <!-- ECC -->
+    <circle cx="130" cy="904" r="29" fill="#faebeb"/><path d="M115 916l15-26 15 26zm15-26v26m-15-13h30" fill="none" stroke="#ae3c3c" stroke-width="3" stroke-linejoin="round"/>
+    <text x="178" y="912" class="ink" font-size="32" font-weight="700">P-256 · X25519 · Ed25519</text>
+    <text x="112" y="980" class="sans label" fill="#ae3c3c">PUBLIC-KEY CRYPTOGRAPHY</text>
+    <text x="112" y="1032" class="muted small">Key agreement and digital signatures.</text>
+    <text x="112" y="1082" class="ink" font-size="24" font-weight="600">Quantum note</text>
+    <text x="112" y="1120" class="muted small">A capable quantum computer threatens</text>
+    <text x="112" y="1150" class="muted small">these mathematical assumptions.</text>
+    <text x="112" y="1186" class="mono" font-size="17" fill="#ae3c3c">PLAN THE MIGRATION</text>
+    <!-- PQC -->
+    <circle cx="676" cy="904" r="29" fill="#fdf1e8"/><path d="M676 886l16 9v18l-16 9-16-9v-18zm-8 20 6 6 12-14" fill="none" stroke="#b4552f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="724" y="912" class="ink" font-size="32" font-weight="700">ML-KEM · ML-DSA</text>
+    <text x="658" y="980" class="sans label" fill="#b4552f">POST-QUANTUM STANDARDS</text>
+    <text x="658" y="1032" class="muted small">Key establishment and signatures.</text>
+    <text x="658" y="1082" class="ink" font-size="24" font-weight="600">Migration note</text>
+    <text x="658" y="1120" class="muted small">Standards exist; deployment takes</text>
+    <text x="658" y="1150" class="muted small">inventory, testing, and vendor work.</text>
+    <text x="658" y="1186" class="mono" font-size="17" fill="#b4552f">MOVE WITH EVIDENCE</text>
+  </g>
+  <rect x="72" y="1260" width="1056" height="150" rx="20" fill="#211b16"/>
+  <text x="112" y="1318" class="sans" fill="#f4eee5" font-size="26" font-weight="700">The public warning is urgent. It is not a public proof of a universal break.</text>
+  <text x="112" y="1365" class="sans" fill="#d8cbbd" font-size="21">Inventory public-key dependencies. Keep each “256-bit” claim tied to its algorithm.</text>
+  <text x="82" y="1460" class="mono" font-size="16" fill="#71685e">ANUJ SADANI · SECURITY &amp; CRYPTOGRAPHY</text>
+</svg>

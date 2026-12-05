@@ -8,6 +8,7 @@ Author profile: https://anujsadani.in
 
 ## Essays
 
+- [The 256-Bit Headline Is Hiding Three Different Problems](https://tech.anujsadani.in/256-bit-is-not-one-thing/): Recent post-quantum warnings call for faster migration, but they do not mean AES-256, SHA-256, and P-256 have all been broken.
 - [Open Weights, Closed Economics: What It Might Cost to Self-Host Amazon Ergo](https://tech.anujsadani.in/open-weights-closed-economics-amazon-ergo/): A transparent 10 RPS cost model compares Amazon Bedrock pricing with an illustrative B200 self-hosting fleet for Amazon Ergo.
 - [Does an Ontology Improve MCP Tool Routing?](https://tech.anujsadani.in/mcp-ontology-routing/): We built an ontology-aware MCP router and compared it with BM25. A small pilot looked promising; a larger taxonomy test did not establish a reliable gain.
 - [Best Open-Source Tools for AI-Drawn Architecture Diagrams to Know Before 2027](https://tech.anujsadani.in/ai-architecture-diagram-tools/): Eight open-source tools that let a coding agent draw your architecture: what each one solves, what it is missing, and when to use it.

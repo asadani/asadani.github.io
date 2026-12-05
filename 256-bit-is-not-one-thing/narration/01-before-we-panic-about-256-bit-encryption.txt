@@ -1,0 +1,11 @@
+Before we panic about 256-bit encryption, let’s ask: which one?
+
+The number 256 appears in AES-256, SHA-256, and elliptic-curve names such as P-256. Those names do not describe the same kind of cryptography.
+
+AES-256 is symmetric encryption. The sender and recipient use a shared secret key. SHA-256 is a hash function that produces a fixed-size digest. Neither is a public-key algorithm.
+
+P-256 is an elliptic curve used in public-key cryptography. X25519 is commonly used for key agreement, while Ed25519 is used for digital signatures. Their security relies on mathematical problems that a sufficiently capable quantum computer could attack with Shor's algorithm.
+
+A quantum computer could use Grover's algorithm to speed up brute-force search against symmetric keys in theory. That is a quadratic speedup, with substantial practical costs. NIST says AES-256 should remain safe for a very long time against known quantum search, assuming no new weakness in AES is found. NIST's PQC FAQ discusses the distinction.
+
+SHA-256 needs its own analysis. It is not encryption, and the "256" in its name does not put it in the same category as a 256-bit elliptic curve.

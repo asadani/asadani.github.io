@@ -1,0 +1,26 @@
+{
+ "00-introduction": {
+  "k": "096fee446701ebf2",
+  "d": 18.3
+ },
+ "01-before-we-panic-about-256-bit-encryption": {
+  "k": "3167ef15d6de6ff7",
+  "d": 101.5
+ },
+ "02-the-warning-is-urgent-the-public-evidenc": {
+  "k": "9ab69cc4bd3f7173",
+  "d": 104.1
+ },
+ "03-chrome-s-p-256-deadline-has-a-specific-s": {
+  "k": "7bc2273df867fb75",
+  "d": 68.0
+ },
+ "04-pqc-migration-is-more-than-a-cipher-swap": {
+  "k": "78dd7891c65a49a6",
+  "d": 108.9
+ },
+ "05-separate-today-s-exposure-from-long-term": {
+  "k": "7ac639e9f2128ee2",
+  "d": 113.0
+ }
+}

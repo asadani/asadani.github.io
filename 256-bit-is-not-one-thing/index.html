@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The 256-Bit Headline Is Hiding Three Different Problems</title>
+<meta name="description" content="The latest cryptography warnings call for faster post-quantum migration, but they do not mean AES-256, SHA-256, and P-256 have all been broken.">
+<meta name="author" content="Anuj Sadani">
+<link rel="canonical" href="https://tech.anujsadani.in/256-bit-is-not-one-thing/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tech.anujsadani.in/256-bit-is-not-one-thing/">
+<meta property="og:site_name" content="Anuj Sadani | Tech">
+<meta property="og:title" content="The 256-Bit Headline Is Hiding Three Different Problems">
+<meta property="og:description" content="The latest cryptography warnings call for faster post-quantum migration, but they do not mean AES-256, SHA-256, and P-256 have all been broken.">
+<meta property="og:image" content="https://tech.anujsadani.in/256-bit-is-not-one-thing/assets/overview.svg">
+<meta property="article:published_time" content="2026-12-05">
+<meta property="article:author" content="Anuj Sadani">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "The 256-Bit Headline Is Hiding Three Different Problems",
+  "description": "The latest cryptography warnings call for faster post-quantum migration, but they do not mean AES-256, SHA-256, and P-256 have all been broken.",
+  "datePublished": "2026-12-05",
+  "url": "https://tech.anujsadani.in/256-bit-is-not-one-thing/",
+  "mainEntityOfPage": "https://tech.anujsadani.in/256-bit-is-not-one-thing/",
+  "inLanguage": "en",
+  "isPartOf": { "@id": "https://tech.anujsadani.in/#blog" },
+  "author": { "@type": "Person", "@id": "https://anujsadani.in/#person", "name": "Anuj Sadani", "url": "https://anujsadani.in/" }
+}
+</script>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,300;1,6..72,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/article.css">
+</head>
+<body>
+<nav>
+  <a class="nav-brand" href="/">Anuj Sadani | Tech</a>
+  <div class="nav-right">
+    <span>Security</span>
+    <span class="nav-tag">DEC 2026</span>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <span class="theme-icon-moon" aria-hidden="true">&#9790;</span>
+      <span class="theme-icon-sun" aria-hidden="true">&#9728;</span>
+    </button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <header class="hero">
+    <div class="hero-eyebrow">Cryptography · Post-Quantum Security</div>
+    <h1>The 256-Bit Headline Is Hiding Three Different Problems</h1>
+    <p class="hero-deck">Recent warnings call for faster post-quantum migration. They do not mean every algorithm with “256” in its name has been broken.</p>
+    <div class="hero-meta"><span>December 5, 2026</span><span class="hero-meta-sep">/</span><span>Security analysis · 7 min read</span></div>
+  </header>
+
+  <div class="banner">
+    <span class="banner-badge">The distinction</span>
+    <p>AES-256, SHA-256, and P-256 share a number. They do different jobs and have different risk profiles.</p>
+  </div>
+
+  <div class="plain-english">
+    <div class="pe-label">In Plain English — Three Points</div>
+    <ul class="pe-list">
+      <li><span class="pe-num">1</span><div><strong>“256-bit” is a size.</strong> It does not name one kind of cryptography or one security guarantee.</div></li>
+      <li><span class="pe-num">2</span><div><strong>The public warnings urge migration.</strong> They do not publicly confirm a universal break of encryption in use.</div></li>
+      <li><span class="pe-num">3</span><div><strong>Start with public-key dependencies.</strong> Inventory key exchange, certificates, signatures, and long-lived data flows.</div></li>
+    </ul>
+  </div>
+
+  <figure style="margin:32px 0 8px">
+    <img src="assets/overview.svg" alt="Comparison of AES-256, SHA-256, elliptic-curve public-key cryptography, and post-quantum standards" style="display:block;width:100%;height:auto;border-radius:16px">
+    <figcaption style="color:var(--text-muted);font-size:14px;margin-top:10px">One number, different cryptographic jobs. <a href="assets/overview.svg">Open the SVG diagram</a>.</figcaption>
+  </figure>
+
+  <div class="toc" role="navigation" aria-label="Jump to section">
+    <div class="toc-label">Jump to</div>
+    <ol class="toc-list">
+      <li><span class="toc-num">01</span><a href="#same-number">The same number, different jobs</a></li>
+      <li><span class="toc-num">02</span><a href="#public-warnings">What the warnings say</a></li>
+      <li><span class="toc-num">03</span><a href="#chrome-deadline">Chrome’s P-256 deadline</a></li>
+      <li><span class="toc-num">04</span><a href="#migration">What PQC migration changes</a></li>
+      <li><span class="toc-num">05</span><a href="#priorities">What to prioritize now</a></li>
+    </ol>
+  </div>
+
+  <!-- ARTICLE-AUDIO:BEGIN -->
+<link rel="stylesheet" href="/assets/player.css">
+<div class="ap" id="articleaudio">
+  <div class="ap-hd">
+    <span class="ap-ico" aria-hidden="true">&#9654;</span>
+    <div><span class="ap-kick">Audio edition</span><b>Listen to this article</b><span class="ap-sub">6 parts &middot; 9 min</span></div>
+    <button class="ap-rate" type="button" aria-label="Playback speed">1&#215;</button>
+    <button class="ap-more" type="button" aria-expanded="false">Parts</button>
+  </div>
+  <p class="ap-now"></p>
+  <audio controls preload="none"></audio>
+  <ol class="ap-list" hidden>
+      <li><button type="button" data-src="audio/00-introduction.mp3"><span class="ap-n">1</span><span class="ap-nm">Introduction</span><span class="ap-d">0:18</span></button></li>
+      <li><button type="button" data-src="audio/01-before-we-panic-about-256-bit-encryption.mp3"><span class="ap-n">2</span><span class="ap-nm">Before we panic about 256-bit encryption, let’s ask: which one?</span><span class="ap-d">1:41</span></button></li>
+      <li><button type="button" data-src="audio/02-the-warning-is-urgent-the-public-evidenc.mp3"><span class="ap-n">3</span><span class="ap-nm">The warning is urgent. The public evidence is narrower</span><span class="ap-d">1:44</span></button></li>
+      <li><button type="button" data-src="audio/03-chrome-s-p-256-deadline-has-a-specific-s.mp3"><span class="ap-n">4</span><span class="ap-nm">Chrome’s P-256 deadline has a specific scope</span><span class="ap-d">1:08</span></button></li>
+      <li><button type="button" data-src="audio/04-pqc-migration-is-more-than-a-cipher-swap.mp3"><span class="ap-n">5</span><span class="ap-nm">PQC migration is more than a cipher swap</span><span class="ap-d">1:49</span></button></li>
+      <li><button type="button" data-src="audio/05-separate-today-s-exposure-from-long-term.mp3"><span class="ap-n">6</span><span class="ap-nm">Separate today’s exposure from long-term migration</span><span class="ap-d">1:53</span></button></li>
+  </ol>
+</div>
+<div class="ap-mini" id="ap-mini" hidden>
+  <button class="ap-mb" data-act="play" aria-label="Play or pause">&#9654;</button>
+  <button class="ap-mt" data-act="goto" title="Back to the player"></button>
+  <div class="ap-mp" data-act="seek"><div class="ap-mpf"></div></div>
+  <em class="ap-mtime">0:00</em>
+  <button class="ap-mb ghost ap-mr" data-act="rate" aria-label="Playback speed">1&#215;</button>
+  <button class="ap-mb ghost" data-act="next" aria-label="Next part">&#9199;</button>
+</div>
+<script src="/assets/player.js" defer></script>
+<!-- ARTICLE-AUDIO:END -->
+
+<div class="section" id="same-number">
+    <div class="section-label">01 · The distinction</div>
+    <h2><a class="anchor" href="#same-number">Before we panic about 256-bit encryption, let’s ask: which one?</a></h2>
+    <div class="prose">
+      <p>The number 256 appears in AES-256, SHA-256, and elliptic-curve names such as P-256. Those names do not describe the same kind of cryptography.</p>
+      <p>AES-256 is symmetric encryption. The sender and recipient use a shared secret key. SHA-256 is a hash function that produces a fixed-size digest. Neither is a public-key algorithm.</p>
+      <p>P-256 is an elliptic curve used in public-key cryptography. X25519 is commonly used for key agreement, while Ed25519 is used for digital signatures. Their security relies on mathematical problems that a sufficiently capable quantum computer could attack with Shor’s algorithm.</p>
+      <p>A quantum computer could use Grover’s algorithm to speed up brute-force search against symmetric keys in theory. That is a quadratic speedup, with substantial practical costs. NIST says AES-256 should remain safe for a very long time against known quantum search, assuming no new weakness in AES is found. <a href="https://csrc.nist.gov/Projects/Post-Quantum-Cryptography/faqs">NIST’s PQC FAQ</a> discusses the distinction.</p>
+      <p>SHA-256 needs its own analysis. It is not encryption, and the “256” in its name does not put it in the same category as a 256-bit elliptic curve.</p>
+      <figure style="margin:24px 0">
+        <img src="assets/aes-256.svg" alt="AES-256 encrypts and decrypts data using one shared secret key" style="display:block;width:100%;height:auto;border-radius:14px">
+        <figcaption style="color:var(--text-muted);font-size:14px;margin-top:8px">AES-256 is symmetric encryption. <a href="assets/aes-256.svg">Open the diagram</a>.</figcaption>
+      </figure>
+      <figure style="margin:24px 0">
+        <img src="assets/sha-256.svg" alt="SHA-256 maps data inputs to fixed-size digests" style="display:block;width:100%;height:auto;border-radius:14px">
+        <figcaption style="color:var(--text-muted);font-size:14px;margin-top:8px">SHA-256 is a hash function. <a href="assets/sha-256.svg">Open the diagram</a>.</figcaption>
+      </figure>
+      <figure style="margin:24px 0">
+        <img src="assets/elliptic-curve-keys.svg" alt="Elliptic-curve private and public keys support key agreement and signatures" style="display:block;width:100%;height:auto;border-radius:14px">
+        <figcaption style="color:var(--text-muted);font-size:14px;margin-top:8px">Elliptic-curve public-key cryptography has a different quantum risk. <a href="assets/elliptic-curve-keys.svg">Open the diagram</a>.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="section" id="public-warnings">
+    <div class="section-label">02 · What is public</div>
+    <h2><a class="anchor" href="#public-warnings">The warning is urgent. The public evidence is narrower.</a></h2>
+    <div class="prose">
+      <p>On December 2, the NSA advised national security system owners, operators, and vendors to accelerate their move to post-quantum cryptography. The agency said frontier AI companies had disclosed discoveries affecting the security of some cryptographic systems in use. <a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/">The NSA announcement</a> calls for inventory, modernization, and vendor readiness.</p>
+      <p>The joint statement from ONCD, NSA, and CISA includes an important qualifier: the government’s current assessment is that recent AI advances do not present an immediate and widespread threat. It does not identify a broken algorithm. <a href="https://www.whitehouse.gov/briefings-statements/2026/12/joint-statement-on-recent-advances-in-cryptographic-and-cybersecurity-capabilities/">Read the joint statement</a>.</p>
+      <p>Eight companies, including Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, and Oracle, backed accelerating migration to NIST’s post-quantum standards. That is a serious signal to modernize. It is not equivalent to a public demonstration that P-256, X25519, Ed25519, RSA, or deployed PQC standards have been practically broken. <a href="https://www.anthropic.com/news/joint-statement-post-quantum-cryptography">The joint company statement</a> endorses migration, not a claim that all cryptography has failed.</p>
+      <p>The ordinary quantum-computing risk and the newly disclosed AI-related findings are also distinct. Shor’s algorithm is already a reason to move away from vulnerable public-key cryptography before a cryptographically relevant quantum computer exists. Public details about the latest disclosures remain limited, so I would not assign them to a specific algorithm without evidence.</p>
+    </div>
+  </div>
+
+  <div class="section" id="chrome-deadline">
+    <div class="section-label">03 · A concrete date</div>
+    <h2><a class="anchor" href="#chrome-deadline">Chrome’s P-256 deadline has a specific scope</a></h2>
+    <div class="prose">
+      <p>Google says that from March 15, 2027, Chrome intends to stop trusting certificate authority keys using ECDSA P-256. Sites whose certificate chains rely on those CA keys will need replacement certificates to remain trusted by default. <a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/">Chrome’s announcement</a> asks site operators to check the full chain and coordinate with their CA or hosting provider.</p>
+      <p>This concerns P-256 keys used by certificate authorities in the chain. It is not a blanket claim that every P-256 key, server certificate, or TLS session will fail on that date. Google separately recommends moving server keys away from P-256 and adopting hybrid ML-KEM key agreement.</p>
+      <p>The practical step is to inspect the complete certificate chain and confirm the issuing CA key types with your provider. A leaf certificate alone does not tell the entire story about the CA keys above it.</p>
+    </div>
+  </div>
+
+  <div class="section" id="migration">
+    <div class="section-label">04 · The migration</div>
+    <h2><a class="anchor" href="#migration">PQC migration is more than a cipher swap</a></h2>
+    <div class="prose">
+      <p>NIST finalized three post-quantum standards in August 2024: ML-KEM for key establishment, ML-DSA for digital signatures, and SLH-DSA for hash-based signatures. <a href="https://csrc.nist.gov/News/2024/postquantum-cryptography-fips-approved/">NIST’s standards announcement</a> explains their distinct roles.</p>
+      <p>Key establishment and encryption are separate steps. ML-KEM helps parties establish a shared secret; symmetric algorithms such as AES then protect data. Signatures help verify who signed a message or software package and whether it changed.</p>
+      <p>A real migration touches TLS handshakes, certificates, signing keys, firmware validation, identity systems, software update pipelines, vendor products, and hardware roots of trust. The NSA’s current advisory asks operators to inventory dependencies, prioritize upgrades, review certificates and signing processes, and plan for systems that cannot yet be updated.</p>
+      <p>Hybrid key agreement combines classical and post-quantum mechanisms during transition. It adds implementation and performance costs, and NIST says the security properties need to be assessed for the application. Follow standards and vendor guidance instead of improvising an algorithm combination.</p>
+      <figure style="margin:24px 0">
+        <img src="assets/pqc-migration.svg" alt="ML-KEM, ML-DSA, and SLH-DSA handle different post-quantum cryptography jobs in a staged migration" style="display:block;width:100%;height:auto;border-radius:14px">
+        <figcaption style="color:var(--text-muted);font-size:14px;margin-top:8px">PQC standards cover different jobs. <a href="assets/pqc-migration.svg">Open the migration diagram</a>.</figcaption>
+      </figure>
+      <p>Cloudflare’s recent analysis says Anthropic’s published lattice results are theoretical and do not affect deployed ML-KEM or ML-DSA, while noting that Cloudflare accelerated its full PQC target from 2029 to 2027. <a href="https://blog.cloudflare.com/pq-is-still-safe/">Cloudflare’s analysis</a> and the <a href="https://www.ncsc.gov.uk/sites/default/files/2026-12/NCSC-statement-on-recent-post-quantum-cryptography-research.pdf">UK NCSC statement</a> describe the research as significant theoretical work without an immediate threat to deployed NIST standards.</p>
+    </div>
+  </div>
+
+  <div class="section" id="priorities">
+    <div class="section-label">05 · What to do</div>
+    <h2><a class="anchor" href="#priorities">Separate today’s exposure from long-term migration</a></h2>
+    <div class="prose">
+      <p>If I were responsible for a service, I would start with an inventory of public-key cryptography. I would find where RSA and elliptic curves are used for TLS key establishment, certificates, digital signatures, code signing, device identity, and firmware trust.</p>
+      <p>I would prioritize systems where confidentiality must last many years. “Harvest now, decrypt later” describes an attacker recording encrypted traffic today in hopes of decrypting it with a future capability. It makes long-lived sensitive data a sensible priority. It does not mean someone can decrypt that traffic today.</p>
+      <p>I would also identify the owners of certificates and signing processes, check vendor PQC support, and make crypto agility part of the upgrade plan. Some systems will need software updates. Others may need hardware replacement because firmware trust or hardware roots are difficult to change after deployment.</p>
+      <p>For an individual, the advice is simpler: keep operating systems, browsers, and messaging software current. Most users will receive cryptographic changes through vendor updates. Manually changing settings without a clear reason is unlikely to help.</p>
+      <p>The right response is neither “nothing is happening” nor “all 256-bit encryption is broken.” Accelerate public-key migration, track the disclosures as technical details become public, and keep claims tied to the algorithms they actually describe.</p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="callout-lbl">The short version</div>
+    <p>“256-bit” is a size, not a security category. The public warnings justify faster post-quantum migration, but they do not publicly confirm that all 256-bit cryptography is broken.</p>
+  </div>
+</div>
+
+<footer>
+  <span>December 5, 2026 · Anuj Sadani</span>
+  <div class="footer-refs"><a href="/">More writing</a></div>
+</footer>
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+  })();
+</script>
+</body>
+</html>

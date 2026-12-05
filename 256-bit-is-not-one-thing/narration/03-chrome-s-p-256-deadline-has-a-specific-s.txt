@@ -1,0 +1,7 @@
+Chrome’s P-256 deadline has a specific scope.
+
+Google says that from March 15, 2027, Chrome intends to stop trusting certificate authority keys using ECDSA P-256. Sites whose certificate chains rely on those CA keys will need replacement certificates to remain trusted by default. Chrome's announcement asks site operators to check the full chain and coordinate with their CA or hosting provider.
+
+This concerns P-256 keys used by certificate authorities in the chain. It is not a blanket claim that every P-256 key, server certificate, or TLS session will fail on that date. Google separately recommends moving server keys away from P-256 and adopting hybrid ML-KEM key agreement.
+
+The practical step is to inspect the complete certificate chain and confirm the issuing CA key types with your provider. A leaf certificate alone does not tell the entire story about the CA keys above it.

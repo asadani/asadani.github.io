@@ -1,0 +1,11 @@
+PQC migration is more than a cipher swap.
+
+NIST finalized three post-quantum standards in August 2024: ML-KEM for key establishment, ML-DSA for digital signatures, and SLH-DSA for hash-based signatures. NIST's standards announcement explains their distinct roles.
+
+Key establishment and encryption are separate steps. ML-KEM helps parties establish a shared secret; symmetric algorithms such as AES then protect data. Signatures help verify who signed a message or software package and whether it changed.
+
+A real migration touches TLS handshakes, certificates, signing keys, firmware validation, identity systems, software update pipelines, vendor products, and hardware roots of trust. The NSA's current advisory asks operators to inventory dependencies, prioritize upgrades, review certificates and signing processes, and plan for systems that cannot yet be updated.
+
+Hybrid key agreement combines classical and post-quantum mechanisms during transition. It adds implementation and performance costs, and NIST says the security properties need to be assessed for the application. Follow standards and vendor guidance instead of improvising an algorithm combination.
+
+Cloudflare's recent analysis says Anthropic's published lattice results are theoretical and do not affect deployed ML-KEM or ML-DSA, while noting that Cloudflare accelerated its full PQC target from 2029 to 2027. Cloudflare's analysis and the UK NCSC statement describe the research as significant theoretical work without an immediate threat to deployed NIST standards.
