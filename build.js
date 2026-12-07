@@ -227,11 +227,15 @@ function injectBlocks(template, blocks){
 }
 
 function build(){
-  const articles = JSON.parse(fs.readFileSync(path.join(ROOT,'data/articles.json'),'utf8'));
+  // Entries marked "unlisted" stay in the sitemap and llms.txt (seo.js reads
+  // the full file) but get no homepage card: series parts are reached from
+  // their hub page instead of crowding the list.
+  const catalog = JSON.parse(fs.readFileSync(path.join(ROOT,'data/articles.json'),'utf8'));
+  const articles = catalog.filter(a => !a.unlisted);
   const pubs = JSON.parse(fs.readFileSync(path.join(ROOT,'data/publications.json'),'utf8'));
   const template = fs.readFileSync(path.join(ROOT,'templates/index.template.html'),'utf8');
   const counts = {
-    writing: articles.length,
+    writing: catalog.length,
     papers: pubs.papers.length,
     booksDigital: pubs.books.length + pubs.digital.length,
   };
