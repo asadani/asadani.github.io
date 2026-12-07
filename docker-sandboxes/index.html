@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Docker Sandboxes — Every Coding Agent Gets Its Own Kernel</title>
+<meta name="description" content="Docker Sandboxes run each coding agent in its own microVM with a private Docker engine, and a host proxy keeps real API keys out of the VM. What it isolates, what it doesn&#x27;t, and how to try it.">
+<meta name="author" content="Anuj Sadani">
+<link rel="canonical" href="https://tech.anujsadani.in/docker-sandboxes/">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tech.anujsadani.in/docker-sandboxes/">
+<meta property="og:site_name" content="Anuj Sadani | Tech">
+<meta property="og:title" content="Docker Sandboxes">
+<meta property="og:description" content="Docker Sandboxes run each coding agent in its own microVM with a private Docker engine, and a host proxy keeps real API keys out of the VM. What it isolates, what it doesn&#x27;t, and how to try it.">
+<meta property="og:image" content="https://tech.anujsadani.in/assets/profile-pic.png">
+<meta property="article:published_time" content="2026-12-06">
+<meta property="article:author" content="Anuj Sadani">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Docker Sandboxes",
+  "description": "Docker Sandboxes run each coding agent in its own microVM with a private Docker engine, and a host proxy keeps real API keys out of the VM. What it isolates, what it doesn't, and how to try it.",
+  "datePublished": "2026-12-06",
+  "url": "https://tech.anujsadani.in/docker-sandboxes/",
+  "mainEntityOfPage": "https://tech.anujsadani.in/docker-sandboxes/",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@id": "https://tech.anujsadani.in/#blog"
+  },
+  "author": {
+    "@type": "Person",
+    "@id": "https://anujsadani.in/#person",
+    "name": "Anuj Sadani",
+    "url": "https://anujsadani.in/"
+  }
+}
+</script>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,300;1,6..72,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/article.css">
+<style>
+  /* Inline diagrams follow the page theme through CSS variables. */
+  .dg { margin: 28px 0 8px; }
+  .dg svg { width: 100%; height: auto; display: block; }
+  .dg .box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+  .dg .box-hi { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 2; }
+  .dg .t { font: 600 15px var(--sans); fill: var(--text); }
+  .dg .s { font: 400 12px var(--mono); fill: var(--text-muted); }
+  .dg .k { font: 500 11px var(--mono); fill: var(--accent); letter-spacing: .06em; }
+  .dg .ar { stroke: var(--text-subtle); stroke-width: 2; fill: none; }
+  .dg .ah { fill: var(--text-subtle); }
+  .dg .bar-a { fill: var(--blue); }
+  .dg .bar-b { fill: var(--accent); }
+  .dg .track { fill: var(--bg-alt); }
+  .dg figcaption, .shot figcaption { color: var(--text-muted); font-size: 14px; margin-top: 8px; }
+  .shot { margin: 28px 0 8px; }
+  .shot img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); }
+  .series { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font: 500 13px var(--sans); margin: 56px 0 0; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  .series a { color: var(--accent); text-decoration: none; }
+  .series .muted { color: var(--text-subtle); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="/">Anuj Sadani | Tech</a>
+  <div class="nav-right">
+    <span>AI Infrastructure</span>
+    <span class="nav-tag">DEC 2026</span>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <span class="theme-icon-moon" aria-hidden="true">&#9790;</span>
+      <span class="theme-icon-sun" aria-hidden="true">&#9728;</span>
+    </button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <header class="hero">
+    <div class="hero-eyebrow">AI infra 2027 · #3 of 20 · Isolation</div>
+    <h1>Docker Sandboxes: Every Coding Agent Gets Its Own Kernel</h1>
+    <p class="hero-deck">The company that made containers normal now says a container is the wrong boundary for an AI agent. The microVM is the headline. The credential proxy is the part worth copying.</p>
+    <div class="hero-meta">
+      <span>December 2026</span>
+      <span class="hero-meta-sep">/</span>
+      <span>Part of <a href="/ai-infra-2027/">20 AI Infrastructure Releases to Know Before 2027</a></span>
+    </div>
+  </header>
+
+  <div class="banner">
+    <span class="banner-badge">24 SEP 2026</span>
+    <p>Local sandboxes arrived earlier in the year as a standalone <code>sbx</code> CLI. Cloud Sandboxes were announced on 24 September as "available now"; Docker's own release notes call the same release experimental.</p>
+  </div>
+
+  <div class="plain-english">
+    <div class="pe-label">In plain English</div>
+    <ul class="pe-list">
+      <li><span class="pe-num">1</span><div><strong>One VM per agent.</strong> Each coding agent runs in a lightweight microVM with its own Linux kernel and its own Docker engine, not in a container on your laptop's kernel.</div></li>
+      <li><span class="pe-num">2</span><div><strong>Keys stay on the host.</strong> The agent sees a placeholder. A proxy on your machine swaps in the real API key after the request leaves the VM.</div></li>
+      <li><span class="pe-num">3</span><div><strong>Network is deny by default.</strong> Outbound traffic goes through that proxy and only reaches domains your policy allows.</div></li>
+    </ul>
+  </div>
+
+  <div class="toc" role="navigation" aria-label="Jump to section">
+    <div class="toc-label">Jump to</div>
+    <ol class="toc-list">
+      <li><span class="toc-num">01</span><a href="#what-shipped">What shipped</a></li>
+      <li><span class="toc-num">02</span><a href="#why-not-container">Why a container is not enough</a></li>
+      <li><span class="toc-num">03</span><a href="#credentials">The credential proxy</a></li>
+      <li><span class="toc-num">04</span><a href="#files">What the agent can see</a></li>
+      <li><span class="toc-num">05</span><a href="#try-it">Try it</a></li>
+      <li><span class="toc-num">06</span><a href="#cloud">Local or cloud</a></li>
+      <li><span class="toc-num">07</span><a href="#caveats">Caveats</a></li>
+      <li><span class="toc-num">08</span><a href="#short">The short version</a></li>
+    </ol>
+  </div>
+
+  <!-- ARTICLE-AUDIO:BEGIN -->
+  <!-- ARTICLE-AUDIO:END -->
+
+  <div class="section" id="what-shipped">
+    <div class="section-label">01 · What shipped</div>
+    <h2><a class="anchor" href="#what-shipped">A separate product, not a Docker Desktop feature</a></h2>
+    <div class="prose">
+      <p>Docker Sandboxes ship as their own CLI, <code>sbx</code>. The install docs are blunt about it: "You don't need Docker Desktop or Docker Engine to use <code>sbx</code>." The CLI and local compute are free, including for commercial work.</p>
+      <p>The docs list ready-made sandboxes for Claude Code, Codex, Copilot, Cursor, Devin, Docker Agent, Droid, Kiro and OpenCode, plus an agent-less "Shell" sandbox for doing it by hand. Docker's launch blog also names Gemini; the current docs list does not, so check before you plan around it.</p>
+      <p>In September Docker added Cloud Sandboxes: the same model on Docker-run machines, so a long agent task keeps going after you close the laptop. Organisation-wide policy sits in a separate paid product, Docker AI Governance.</p>
+    </div>
+    <figure class="shot">
+      <img src="https://docs.docker.com/ai/sandboxes/images/sbx-dashboard.png" alt="The sbx interactive dashboard showing sandbox status, resource usage and network governance controls" loading="lazy">
+      <figcaption>The <code>sbx</code> dashboard: running sandboxes, resource use and network rules. Image: Docker, from the <a href="https://docs.docker.com/ai/sandboxes/">Docker Sandboxes documentation</a>.</figcaption>
+    </figure>
+  </div>
+
+  <div class="section" id="why-not-container">
+    <div class="section-label">02 · The boundary</div>
+    <h2><a class="anchor" href="#why-not-container">Why a container is not enough for an agent</a></h2>
+    <div class="prose">
+      <p>A container is a set of Linux namespaces and cgroups. Every container on a host shares that host's kernel. That was a fine trade for images you built and reviewed. A coding agent runs code it wrote a minute ago, installs packages from the internet, and often wants to run Docker itself to build and test. Giving it the host's Docker socket hands it the host.</p>
+      <p>Docker's answer is a hypervisor boundary. In the security docs' words: "separate kernel per sandbox. No shared memory or processes with the host." Each sandbox also gets its own Docker engine "with no path to the host daemon", so an agent can build and run containers without touching yours.</p>
+    </div>
+    <figure class="dg">
+      <svg viewBox="0 0 720 260" role="img" aria-labelledby="ds1t">
+        <title id="ds1t">Left: agents in containers share the host kernel and the host Docker daemon. Right: each agent runs in its own microVM with its own kernel and Docker engine, and all outbound traffic leaves through a host proxy.</title>
+        <defs><marker id="ds-m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <text class="k" x="10" y="20">CONTAINER PER AGENT</text>
+        <rect class="box" x="10" y="34" width="150" height="56" rx="10"/>
+        <text class="t" x="24" y="58">Agent A</text><text class="s" x="24" y="78">container</text>
+        <rect class="box" x="180" y="34" width="150" height="56" rx="10"/>
+        <text class="t" x="194" y="58">Agent B</text><text class="s" x="194" y="78">container</text>
+        <rect class="box" x="10" y="104" width="320" height="44" rx="10"/>
+        <text class="s" x="24" y="131">host Docker daemon (socket mounted)</text>
+        <rect class="box-hi" x="10" y="160" width="320" height="44" rx="10"/>
+        <text class="t" x="24" y="188">One shared host kernel</text>
+        <text class="s" x="10" y="232">a kernel bug or socket mount reaches the host</text>
+
+        <text class="k" x="390" y="20">MICROVM PER AGENT (sbx)</text>
+        <rect class="box-hi" x="390" y="34" width="150" height="128" rx="10"/>
+        <text class="t" x="404" y="58">Agent A</text>
+        <text class="s" x="404" y="82">own Docker engine</text>
+        <text class="s" x="404" y="102">own filesystem</text>
+        <text class="s" x="404" y="122">own kernel</text>
+        <text class="s" x="404" y="146">sudo inside only</text>
+        <rect class="box-hi" x="560" y="34" width="150" height="128" rx="10"/>
+        <text class="t" x="574" y="58">Agent B</text>
+        <text class="s" x="574" y="82">own Docker engine</text>
+        <text class="s" x="574" y="102">own filesystem</text>
+        <text class="s" x="574" y="122">own kernel</text>
+        <text class="s" x="574" y="146">sudo inside only</text>
+        <rect class="box" x="390" y="182" width="320" height="44" rx="10"/>
+        <text class="t" x="404" y="209">Host: hypervisor + proxy</text>
+        <path class="ar" d="M465,164 L465,178" marker-end="url(#ds-m1)"/>
+        <path class="ar" d="M635,164 L635,178" marker-end="url(#ds-m1)"/>
+        <text class="s" x="390" y="250">every outbound connection passes the proxy</text>
+      </svg>
+      <figcaption>Left: the usual "agent in a container" setup. Right: Docker Sandboxes. The agent can be root inside its VM and still has no route to the host kernel or daemon.</figcaption>
+    </figure>
+    <div class="prose">
+      <p>The practical effect Docker sells is fewer approval prompts. If the boundary is the VM, you can let the agent run unattended inside it, because the worst it can do is wreck a disposable machine.</p>
+    </div>
+  </div>
+
+  <div class="section" id="credentials">
+    <div class="section-label">03 · The idea worth copying</div>
+    <h2><a class="anchor" href="#credentials">Credentials never enter the VM</a></h2>
+    <div class="prose">
+      <p>Isolation does not help much if the agent holds your Anthropic key or GitHub token in an environment variable. A prompt injection that reads <code>env</code> and posts it somewhere defeats any hypervisor.</p>
+      <p>Docker's design keeps the secret on the host. You store a key with <code>sbx secret set</code>. Inside the sandbox the agent gets only a sentinel value. All outbound TCP goes through a proxy on the host, and per the credentials docs that proxy "looks up the matching credential on the host, and overwrites the auth header on HTTPS requests before forwarding." The security page puts it in one line: "The raw credential values never enter the VM."</p>
+    </div>
+    <figure class="dg">
+      <svg viewBox="0 0 720 200" role="img" aria-labelledby="ds2t">
+        <title id="ds2t">The agent sends a request with a sentinel token. The host proxy checks network policy, replaces the sentinel with the real key, and forwards the request to the API. The real key never exists inside the VM.</title>
+        <defs><marker id="ds-m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <rect class="box" x="10" y="40" width="200" height="110" rx="12"/>
+        <text class="k" x="28" y="66">INSIDE THE MICROVM</text>
+        <text class="t" x="28" y="92">Agent request</text>
+        <text class="s" x="28" y="116">x-api-key:</text>
+        <text class="s" x="28" y="134">&lt;sentinel&gt;</text>
+        <rect class="box-hi" x="265" y="25" width="200" height="140" rx="12"/>
+        <text class="k" x="283" y="51">HOST PROXY</text>
+        <text class="s" x="283" y="76">1. domain allowed?</text>
+        <text class="s" x="283" y="98">   deny by default</text>
+        <text class="s" x="283" y="122">2. swap sentinel</text>
+        <text class="s" x="283" y="144">   for real key</text>
+        <rect class="box" x="520" y="40" width="190" height="110" rx="12"/>
+        <text class="k" x="538" y="66">UPSTREAM</text>
+        <text class="t" x="538" y="92">api.anthropic.com</text>
+        <text class="s" x="538" y="116">x-api-key:</text>
+        <text class="s" x="538" y="134">sk-ant-… (real)</text>
+        <path class="ar" d="M214,95 L259,95" marker-end="url(#ds-m2)"/>
+        <path class="ar" d="M469,95 L514,95" marker-end="url(#ds-m2)"/>
+        <text class="s" x="10" y="188">A compromised agent can leak the sentinel. It is useless outside the proxy.</text>
+      </svg>
+      <figcaption>The swap happens after the request has left the VM. Flow from Docker's <a href="https://docs.docker.com/ai/sandboxes/architecture/">architecture page</a>; diagram mine.</figcaption>
+    </figure>
+    <div class="prose">
+      <p>This is the single design idea from the 2026 sandbox launches I'd copy into any agent platform, whether or not it uses Docker. Cloudflare's outbound handlers, Google's Agent Substrate gateways and OpenAI's hosted-sandbox vaults use the same pattern. Two details matter. Substitution happens on HTTPS requests, and Docker's docs advise HTTPS for any endpoint that relies on it. Kits that need credentials ask you to approve both the credential and the domains allowed to receive it.</p>
+    </div>
+  </div>
+
+  <div class="section" id="files">
+    <div class="section-label">04 · Filesystem</div>
+    <h2><a class="anchor" href="#files">What the agent can see on your disk</a></h2>
+    <ul class="dl">
+      <li><strong>Direct mount (default).</strong> Run <code>sbx run</code> in a project folder and that folder is mounted read-write at the same absolute path, with changes visible instantly in both directions. Outside it, "the agent cannot access your host filesystem."</li>
+      <li><strong>Clone mode.</strong> Your repository is mounted read-only at <code>/run/sandbox/source</code> and the agent works on a private clone. This is the mode I'd use for anything I care about.</li>
+      <li><strong>No mount.</strong> From <code>sbx</code> 0.42.0, <code>sbx create</code> can start with no host workspace at all. Files live in <code>/home/agent/workspace</code> and survive stops and restarts.</li>
+    </ul>
+    <div class="prose">
+      <p>The default deserves a second look. A read-write mount means an agent that runs <code>rm -rf</code> in the project deletes your files on the host. The VM protects the rest of the machine, not the folder you shared.</p>
+    </div>
+  </div>
+
+  <div class="section" id="try-it">
+    <div class="section-label">05 · Hands on</div>
+    <h2><a class="anchor" href="#try-it">Try it</a></h2>
+    <div class="code-block">
+      <div class="cb-label">Local sandbox with Claude Code (macOS, Apple silicon)</div>
+<pre><span class="tok-cmt"># Install and sign in</span>
+brew trust docker/tap
+brew install docker/tap/sbx
+sbx login
+
+<span class="tok-cmt"># Pick a network preset: Balanced allows common dev services,</span>
+<span class="tok-cmt"># Locked Down needs an allow rule for every destination</span>
+sbx policy init balanced
+sbx policy allow network registry.npmjs.org
+
+<span class="tok-cmt"># Store the key on the host; the VM only ever sees a sentinel</span>
+sbx secret set anthropic
+
+cd ~/my-project
+sbx run <span class="tok-key">--name</span> my-sandbox claude
+
+<span class="tok-cmt"># Lifecycle</span>
+sbx ls
+sbx stop my-sandbox
+sbx rm my-sandbox</pre>
+    </div>
+    <div class="code-block">
+      <div class="cb-label">Cloud sandbox (needs sbx 0.45.0+ and a Docker Agentic Platform subscription)</div>
+<pre>sbx <span class="tok-key">--cloud</span> secret set anthropic
+sbx <span class="tok-key">--cloud</span> create <span class="tok-key">--name</span> cloud-project <span class="tok-key">--allow-network</span> github.com:443 claude
+sbx <span class="tok-key">--cloud</span> exec cloud-project git clone https://github.com/docker/welcome-to-docker.git /home/agent/workspace/project
+sbx <span class="tok-key">--cloud</span> attach cloud-project
+
+<span class="tok-cmt"># Copy results back, then clean up (cloud sandboxes expire after 1 hour by default)</span>
+sbx <span class="tok-key">--cloud</span> cp cloud-project:/home/agent/workspace/review.md ./review.md
+sbx <span class="tok-key">--cloud</span> rm cloud-project</pre>
+    </div>
+    <div class="prose">
+      <p>Windows uses <code>winget install -h Docker.sbx</code> and needs the Windows Hypervisor Platform feature. Linux support is Ubuntu 24.04 or later with KVM and your user in the <code>kvm</code> group.</p>
+    </div>
+  </div>
+
+  <div class="section" id="cloud">
+    <div class="section-label">06 · Local or cloud</div>
+    <h2><a class="anchor" href="#cloud">Which one I'd use</a></h2>
+    <div class="data-table">
+      <table class="fixed">
+        <colgroup><col style="width:26%"><col style="width:37%"><col style="width:37%"></colgroup>
+        <thead><tr><th></th><th>Local sandbox</th><th>Cloud sandbox</th></tr></thead>
+        <tbody>
+          <tr><td>Runs on</td><td>Your machine's hypervisor</td><td>Docker-managed compute, 1 to 16 vCPUs</td></tr>
+          <tr><td>Workspace</td><td>Mounted, cloned or none</td><td>No host mount; clone inside</td></tr>
+          <tr><td>Cost</td><td>Free</td><td>Pay-as-you-go, billed per second</td></tr>
+          <tr><td>Lifetime</td><td>Until you stop it</td><td>1 hour default, timer 1 to 24 hours</td></tr>
+          <tr><td>Network policy</td><td><code>sbx policy</code></td><td><code>sbx --cloud policy</code> or the console</td></tr>
+          <tr><td>Status</td><td>Shipping</td><td>"Available now" (press) / experimental (release notes)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prose">
+      <p>For day-to-day agent work on my own code, local is the obvious start: free, and the files are already there. Cloud makes sense for a long task you want to leave running, or for a team that wants agents on identical machines. Docker has not published per-unit prices or numeric quotas, so I'd cap the timer and watch the bill for the first month.</p>
+    </div>
+  </div>
+
+  <div class="section" id="caveats">
+    <div class="section-label">07 · Before you rely on it</div>
+    <h2><a class="anchor" href="#caveats">Caveats</a></h2>
+    <ul class="dl">
+      <li><strong>The agent is root in its VM.</strong> It has sudo inside. Anything you mount or allow on the network, assume it can use.</li>
+      <li><strong>Default allowlists are wide.</strong> Docker's docs say the default allowed domains "include broad wildcards." Start from Locked Down for sensitive repositories.</li>
+      <li><strong>HTTP only gets policy, not keys.</strong> Plain HTTP requests are policy-checked but never get host credentials substituted.</li>
+      <li><strong>Platform limits.</strong> macOS needs Apple silicon and Sonoma 14+. GPU passthrough is documented for NVIDIA on Linux hosts only.</li>
+      <li><strong>Org policy costs extra.</strong> Central rules for mounts, MCP servers and audit logs come with Docker AI Governance, a separate subscription.</li>
+    </ul>
+  </div>
+
+  <div class="callout">
+    <div class="callout-lbl">What I left out</div>
+    <p>Some coverage mentions a launch credit for Cloud Sandboxes. I could not find it in Docker's documentation, so it is not in this article.</p>
+  </div>
+
+  <div class="section" id="short">
+    <div class="section-label">08 · The short version</div>
+    <h2><a class="anchor" href="#short">The frame to leave on</a></h2>
+    <div class="prose">
+      <p>Docker Sandboxes move the agent boundary from a shared kernel to a VM per agent, and they keep real credentials on the host. The first change is what makes unattended agents tolerable. The second is what makes a compromised one boring.</p>
+      <p>If you only take one thing from this release into your own platform, take the proxy that swaps a placeholder for the real key. It works with any isolation technology you pick.</p>
+    </div>
+  </div>
+
+  <nav class="series" aria-label="Series navigation">
+    <a href="/gke-agent-substrate/">← #2 Agent Substrate on GKE</a>
+    <a href="/ai-infra-2027/">All 20 releases</a>
+    <a href="/cloudflare-agent-sandboxes/">#4 Cloudflare Sandboxes →</a>
+  </nav>
+
+</div>
+
+<footer>
+  <span>tech.anujsadani.in · December 2026</span>
+  <div class="footer-refs">
+    <a href="https://docs.docker.com/ai/sandboxes/">Docker Sandboxes docs</a>
+    <a href="https://docs.docker.com/ai/sandboxes/architecture/">Architecture</a>
+    <a href="https://docs.docker.com/ai/sandboxes/configuration/credentials/">Credentials</a>
+    <a href="https://www.docker.com/press-release/cloud-sandboxes-extending-secure-ai-agent-isolation-beyond-the-laptop/">Cloud Sandboxes press release</a>
+    <a href="https://docs.docker.com/agentic-platform/release-notes/">Release notes</a>
+    <a href="/ai-infra-2027/">Series</a>
+    <a href="/">← back to index</a>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+  })();
+</script>
+
+</body>
+</html>

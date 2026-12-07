@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS P7-Rubin and Trainium3SR — Hardware Starts Splitting Inference in Two</title>
+<meta name="description" content="AWS made Vera Rubin GPUs generally available as P7 instances and UltraServers, and previewed Trainium3SR, an SRAM chip for the decode phase. What is official, what is keynote, and why the split matters.">
+<meta name="author" content="Anuj Sadani">
+<link rel="canonical" href="https://tech.anujsadani.in/aws-p7-rubin-trainium3sr/">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tech.anujsadani.in/aws-p7-rubin-trainium3sr/">
+<meta property="og:site_name" content="Anuj Sadani | Tech">
+<meta property="og:title" content="AWS EC2 P7-Rubin and Trainium3SR">
+<meta property="og:description" content="AWS made Vera Rubin GPUs generally available as P7 instances and UltraServers, and previewed Trainium3SR, an SRAM chip for the decode phase. What is official, what is keynote, and why the split matters.">
+<meta property="og:image" content="https://tech.anujsadani.in/assets/profile-pic.png">
+<meta property="article:published_time" content="2026-12-06">
+<meta property="article:author" content="Anuj Sadani">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "AWS EC2 P7-Rubin and Trainium3SR",
+  "description": "AWS made Vera Rubin GPUs generally available as P7 instances and UltraServers, and previewed Trainium3SR, an SRAM chip for the decode phase. What is official, what is keynote, and why the split matters.",
+  "datePublished": "2026-12-06",
+  "url": "https://tech.anujsadani.in/aws-p7-rubin-trainium3sr/",
+  "mainEntityOfPage": "https://tech.anujsadani.in/aws-p7-rubin-trainium3sr/",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@id": "https://tech.anujsadani.in/#blog"
+  },
+  "author": {
+    "@type": "Person",
+    "@id": "https://anujsadani.in/#person",
+    "name": "Anuj Sadani",
+    "url": "https://anujsadani.in/"
+  }
+}
+</script>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,300;1,6..72,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/article.css">
+<style>
+  /* Inline diagrams follow the page theme through CSS variables. */
+  .dg { margin: 28px 0 8px; }
+  .dg svg { width: 100%; height: auto; display: block; }
+  .dg .box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+  .dg .box-hi { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 2; }
+  .dg .t { font: 600 15px var(--sans); fill: var(--text); }
+  .dg .s { font: 400 12px var(--mono); fill: var(--text-muted); }
+  .dg .k { font: 500 11px var(--mono); fill: var(--accent); letter-spacing: .06em; }
+  .dg .ar { stroke: var(--text-subtle); stroke-width: 2; fill: none; }
+  .dg .ah { fill: var(--text-subtle); }
+  .dg .bar-a { fill: var(--blue); }
+  .dg .bar-b { fill: var(--accent); }
+  .dg .track { fill: var(--bg-alt); }
+  .dg figcaption, .shot figcaption { color: var(--text-muted); font-size: 14px; margin-top: 8px; }
+  .shot { margin: 28px 0 8px; }
+  .shot img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); }
+  .series { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font: 500 13px var(--sans); margin: 56px 0 0; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  .series a { color: var(--accent); text-decoration: none; }
+  .series .muted { color: var(--text-subtle); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="/">Anuj Sadani | Tech</a>
+  <div class="nav-right">
+    <span>AI Infrastructure</span>
+    <span class="nav-tag">DEC 2026</span>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <span class="theme-icon-moon" aria-hidden="true">&#9790;</span>
+      <span class="theme-icon-sun" aria-hidden="true">&#9728;</span>
+    </button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <header class="hero">
+    <div class="hero-eyebrow">AI infra 2027 · #16 of 20 · Serving</div>
+    <h1>AWS P7-Rubin and Trainium3SR: Hardware Starts Splitting Inference in Two</h1>
+    <p class="hero-deck">One of these launches is a bigger GPU. The other is a chip built for half of inference. The second is the one that tells you where serving is going.</p>
+    <div class="hero-meta">
+      <span>December 2026</span>
+      <span class="hero-meta-sep">/</span>
+      <span>Part of <a href="/ai-infra-2027/">20 AI Infrastructure Releases to Know Before 2027</a></span>
+    </div>
+  </header>
+
+  <div class="banner">
+    <span class="banner-badge">1 DEC 2026</span>
+    <p>P7-VeraRubin UltraServers and P7-Rubin instances are generally available through EC2 Capacity Blocks for ML. Trainium3SR was shown at re:Invent in limited preview; I found no AWS documentation for it yet.</p>
+  </div>
+
+  <div class="plain-english">
+    <div class="pe-label">In plain English</div>
+    <ul class="pe-list">
+      <li><span class="pe-num">1</span><div><strong>P7 is NVIDIA's Vera Rubin on AWS.</strong> 8-GPU instances, and 72-GPU UltraServers with one NVLink domain.</div></li>
+      <li><span class="pe-num">2</span><div><strong>Inference has two phases.</strong> Prefill reads the prompt and is compute-bound. Decode writes tokens one at a time and is memory-bandwidth-bound.</div></li>
+      <li><span class="pe-num">3</span><div><strong>Trainium3SR is for decode.</strong> An SRAM-based chip paired with Trainium3, which keeps prefill.</div></li>
+    </ul>
+  </div>
+
+  <div class="toc" role="navigation" aria-label="Jump to section">
+    <div class="toc-label">Jump to</div>
+    <ol class="toc-list">
+      <li><span class="toc-num">01</span><a href="#p7">P7: the official numbers</a></li>
+      <li><span class="toc-num">02</span><a href="#phases">Prefill and decode</a></li>
+      <li><span class="toc-num">03</span><a href="#sr">Trainium3SR</a></li>
+      <li><span class="toc-num">04</span><a href="#who">Who should care</a></li>
+      <li><span class="toc-num">05</span><a href="#short">The short version</a></li>
+    </ol>
+  </div>
+
+  <!-- ARTICLE-AUDIO:BEGIN -->
+  <!-- ARTICLE-AUDIO:END -->
+
+  <div class="section" id="p7">
+    <div class="section-label">01 · GA</div>
+    <h2><a class="anchor" href="#p7">P7: the official numbers</a></h2>
+    <div class="data-table">
+      <table class="fixed">
+        <colgroup><col style="width:30%"><col style="width:35%"><col style="width:35%"></colgroup>
+        <thead><tr><th></th><th>P7-Rubin instance</th><th>P7-VeraRubin UltraServer</th></tr></thead>
+        <tbody>
+          <tr><td>GPUs</td><td>8 Rubin</td><td>72 Rubin, one NVLink domain</td></tr>
+          <tr><td>GPU memory</td><td>252 GB HBM4 each, 2 TB total</td><td>288 GB HBM4 each, 20.7 TB total</td></tr>
+          <tr><td>FP4 (no sparsity)</td><td>270 PF</td><td>2,520 PF</td></tr>
+          <tr><td>Memory bandwidth</td><td>130 TB/s</td><td>1,400 TB/s</td></tr>
+          <tr><td>RDMA networking</td><td>6.4 Tbps (800 Gbps/GPU)</td><td>EFAv5, 1,600 Gbps/GPU</td></tr>
+          <tr><td>Host CPU</td><td>Intel Xeon 6</td><td>NVIDIA Vera</td></tr>
+          <tr><td>Region at launch</td><td>US West (Oregon)</td><td>US East (N. Virginia)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prose">
+      <p>AWS's product page claims the UltraServers "deliver up to 2.5x the inference performance and up to 1.9x the pretraining performance of P6e-GB300 UltraServers." Note the comparison point is the previous UltraServer, not GB300 in general, and both figures are "up to," with no workload stated. The announcement itself uses safer hardware ratios: 2.3x the GPU compute and 2.4x the memory bandwidth.</p>
+    </div>
+  </div>
+
+  <div class="section" id="phases">
+    <div class="section-label">02 · Why split</div>
+    <h2><a class="anchor" href="#phases">Prefill and decode want different hardware</a></h2>
+    <div class="prose">
+      <p>Prefill processes the whole prompt in parallel; it saturates compute. Decode generates one token per step and, for each step, reads the model weights and the KV cache from memory; it saturates memory bandwidth and leaves compute idle. A GPU is a compromise between the two. Software already splits them across separate GPU pools (<a href="/llm-d-1-0/">llm-d</a> and <a href="/nvidia-dynamo/">Dynamo</a> both do prefill/decode disaggregation). Trainium3SR splits them across different silicon.</p>
+    </div>
+    <figure class="dg">
+      <svg viewBox="0 0 720 220" role="img" aria-labelledby="p71t">
+        <title id="p71t">A request's prompt goes to a compute-heavy chip for prefill, producing a KV cache. The KV cache moves to a bandwidth-heavy SRAM chip that generates output tokens one by one.</title>
+        <defs><marker id="p7-m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <rect class="box" x="10" y="60" width="150" height="90" rx="12"/>
+        <text class="k" x="26" y="86">REQUEST</text>
+        <text class="s" x="26" y="112">long prompt</text>
+        <text class="s" x="26" y="132">(agent context)</text>
+        <rect class="box" x="210" y="40" width="200" height="130" rx="12"/>
+        <text class="k" x="228" y="66">PREFILL · COMPUTE-BOUND</text>
+        <text class="t" x="228" y="94">Trainium3 / GPU</text>
+        <text class="s" x="228" y="118">all prompt tokens</text>
+        <text class="s" x="228" y="138">in parallel → KV cache</text>
+        <rect class="box-hi" x="470" y="40" width="240" height="130" rx="12"/>
+        <text class="k" x="488" y="66">DECODE · BANDWIDTH-BOUND</text>
+        <text class="t" x="488" y="94">SRAM chip (Trn3SR)</text>
+        <text class="s" x="488" y="118">one token per step,</text>
+        <text class="s" x="488" y="138">weights + KV read each step</text>
+        <path class="ar" d="M162,105 L204,105" marker-end="url(#p7-m1)"/>
+        <path class="ar" d="M412,105 L464,105" marker-end="url(#p7-m1)"/>
+        <text class="s" x="420" y="96">KV</text>
+        <text class="s" x="10" y="204">SRAM trades capacity for bandwidth: far less memory per chip, far faster access.</text>
+      </svg>
+      <figcaption>The general idea of disaggregated inference, applied to hardware. Diagram mine.</figcaption>
+    </figure>
+  </div>
+
+  <div class="section" id="sr">
+    <div class="section-label">03 · Preview</div>
+    <h2><a class="anchor" href="#sr">Trainium3SR: what we actually know</a></h2>
+    <div class="prose">
+      <p>Coverage of the keynote agrees on the design: Trainium3SR is an SRAM-based chip that pairs with Trainium3, with Trainium3 doing prefill and the SRAM chip doing decode, in limited preview. Beyond that the figures diverge. Reports attribute 512 GB of SRAM and 41 PB/s per system to AWS on stage; <a href="https://newsletter.semianalysis.com/p/the-everything-store-now-sells-annapurna">SemiAnalysis</a> estimates about 4 GB of SRAM and roughly 400 TB/s per package. AWS demoed its Ergo model at up to 2,200 tokens per second per user on the combined system.</p>
+      <p>I am treating all of those as keynote claims until AWS documents the product. The design direction is the part I'm confident about: SRAM-heavy decode chips are what Groq and Cerebras built their pitch on, and a hyperscaler building one for its own fleet makes it mainstream.</p>
+    </div>
+  </div>
+
+  <div class="section" id="who">
+    <div class="section-label">04 · Fit</div>
+    <h2><a class="anchor" href="#who">Who should care</a></h2>
+    <ul class="dl">
+      <li><strong>Teams renting GPUs for frontier training or very large MoE serving.</strong> P7 matters now. Capacity Blocks mean you reserve time, so plan quarters ahead.</li>
+      <li><strong>Teams serving their own models for agents.</strong> Watch Trainium3SR. Agent loops are decode-heavy and latency-sensitive, exactly the workload it targets.</li>
+      <li><strong>Teams calling model APIs.</strong> Neither changes your architecture. They may change your provider's price per output token and tokens per second.</li>
+    </ul>
+  </div>
+
+  <div class="section" id="short">
+    <div class="section-label">05 · The short version</div>
+    <h2><a class="anchor" href="#short">The frame to leave on</a></h2>
+    <div class="prose">
+      <p>P7 is the expected generation step, GA today, with vendor multipliers to discount. Trainium3SR is the more interesting signal: inference is splitting into prefill and decode in hardware, not just in schedulers.</p>
+      <p>For most teams the action item is in software: if you self-host, adopt a serving stack that already disaggregates, so new decode hardware is a pool you add, not a rewrite.</p>
+    </div>
+  </div>
+
+  <nav class="series" aria-label="Series navigation">
+    <a href="/otel-genai-conventions/">← #15 OTel GenAI conventions</a>
+    <a href="/ai-infra-2027/">All 20 releases</a>
+    <a href="/nvidia-openshell/">#17 NVIDIA OpenShell →</a>
+  </nav>
+
+</div>
+
+<footer>
+  <span>tech.anujsadani.in · December 2026</span>
+  <div class="footer-refs">
+    <a href="https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-ec2-p7-verarubin-rubin-available/">P7 GA announcement</a>
+    <a href="https://aws.amazon.com/ec2/instance-types/p7/">EC2 P7 instances</a>
+    <a href="https://newsletter.semianalysis.com/p/the-everything-store-now-sells-annapurna">SemiAnalysis on Trainium3SR</a>
+    <a href="/ai-infra-2027/">Series</a>
+    <a href="/">← back to index</a>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+  })();
+</script>
+
+</body>
+</html>

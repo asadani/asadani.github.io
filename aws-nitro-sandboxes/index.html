@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS Nitro Sandboxes — A VM per Pod, With One Line of YAML</title>
+<meta name="description" content="AWS Nitro Sandboxes run each EKS pod, ECS task or EC2 workload in its own Firecracker microVM on the Nitro System, at no extra charge. The two modes, how to turn it on, and what breaks.">
+<meta name="author" content="Anuj Sadani">
+<link rel="canonical" href="https://tech.anujsadani.in/aws-nitro-sandboxes/">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tech.anujsadani.in/aws-nitro-sandboxes/">
+<meta property="og:site_name" content="Anuj Sadani | Tech">
+<meta property="og:title" content="AWS Nitro Sandboxes">
+<meta property="og:description" content="AWS Nitro Sandboxes run each EKS pod, ECS task or EC2 workload in its own Firecracker microVM on the Nitro System, at no extra charge. The two modes, how to turn it on, and what breaks.">
+<meta property="og:image" content="https://tech.anujsadani.in/assets/profile-pic.png">
+<meta property="article:published_time" content="2026-12-06">
+<meta property="article:author" content="Anuj Sadani">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "AWS Nitro Sandboxes",
+  "description": "AWS Nitro Sandboxes run each EKS pod, ECS task or EC2 workload in its own Firecracker microVM on the Nitro System, at no extra charge. The two modes, how to turn it on, and what breaks.",
+  "datePublished": "2026-12-06",
+  "url": "https://tech.anujsadani.in/aws-nitro-sandboxes/",
+  "mainEntityOfPage": "https://tech.anujsadani.in/aws-nitro-sandboxes/",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@id": "https://tech.anujsadani.in/#blog"
+  },
+  "author": {
+    "@type": "Person",
+    "@id": "https://anujsadani.in/#person",
+    "name": "Anuj Sadani",
+    "url": "https://anujsadani.in/"
+  }
+}
+</script>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,300;1,6..72,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/article.css">
+<style>
+  /* Inline diagrams follow the page theme through CSS variables. */
+  .dg { margin: 28px 0 8px; }
+  .dg svg { width: 100%; height: auto; display: block; }
+  .dg .box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+  .dg .box-hi { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 2; }
+  .dg .t { font: 600 15px var(--sans); fill: var(--text); }
+  .dg .s { font: 400 12px var(--mono); fill: var(--text-muted); }
+  .dg .k { font: 500 11px var(--mono); fill: var(--accent); letter-spacing: .06em; }
+  .dg .ar { stroke: var(--text-subtle); stroke-width: 2; fill: none; }
+  .dg .ah { fill: var(--text-subtle); }
+  .dg .bar-a { fill: var(--blue); }
+  .dg .bar-b { fill: var(--accent); }
+  .dg .track { fill: var(--bg-alt); }
+  .dg figcaption, .shot figcaption { color: var(--text-muted); font-size: 14px; margin-top: 8px; }
+  .shot { margin: 28px 0 8px; }
+  .shot img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); }
+  .series { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font: 500 13px var(--sans); margin: 56px 0 0; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  .series a { color: var(--accent); text-decoration: none; }
+  .series .muted { color: var(--text-subtle); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="/">Anuj Sadani | Tech</a>
+  <div class="nav-right">
+    <span>AI Infrastructure</span>
+    <span class="nav-tag">DEC 2026</span>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <span class="theme-icon-moon" aria-hidden="true">&#9790;</span>
+      <span class="theme-icon-sun" aria-hidden="true">&#9728;</span>
+    </button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <header class="hero">
+    <div class="hero-eyebrow">AI infra 2027 · #1 of 20 · Isolation</div>
+    <h1>AWS Nitro Sandboxes: A VM per Pod, With One Line of YAML</h1>
+    <p class="hero-deck">AWS took the microVM boundary that agent platforms have been building by hand and made it a pod field. If you run untrusted or model-generated code on EKS, this is now the default I'd reach for.</p>
+    <div class="hero-meta">
+      <span>December 2026</span>
+      <span class="hero-meta-sep">/</span>
+      <span>Part of <a href="/ai-infra-2027/">20 AI Infrastructure Releases to Know Before 2027</a></span>
+    </div>
+  </header>
+
+  <div class="banner">
+    <span class="banner-badge">9 NOV 2026</span>
+    <p>Announced around 9 November for EKS, ECS and EC2. On EKS it needs Kubernetes 1.36 or later and is available in all commercial Regions. AWS charges nothing extra; you pay for the parent instance.</p>
+  </div>
+
+  <div class="plain-english">
+    <div class="pe-label">In plain English</div>
+    <ul class="pe-list">
+      <li><span class="pe-num">1</span><div><strong>Each pod gets its own small VM.</strong> It runs inside a Firecracker microVM on the node, with the Nitro System enforcing the boundary, not a shared Linux kernel.</div></li>
+      <li><span class="pe-num">2</span><div><strong>You opt in per pod.</strong> Set <code>runtimeClassName: isolated-sandbox</code> and that pod is sandboxed; others on the node are unchanged.</div></li>
+      <li><span class="pe-num">3</span><div><strong>Confidential mode hides the pod from the node.</strong> Exec and process listing are denied, and attestation lets KMS release keys only to a measured workload.</div></li>
+    </ul>
+  </div>
+
+  <div class="toc" role="navigation" aria-label="Jump to section">
+    <div class="toc-label">Jump to</div>
+    <ol class="toc-list">
+      <li><span class="toc-num">01</span><a href="#what">What it is</a></li>
+      <li><span class="toc-num">02</span><a href="#modes">Isolated vs confidential</a></li>
+      <li><span class="toc-num">03</span><a href="#try">Turn it on</a></li>
+      <li><span class="toc-num">04</span><a href="#limits">What breaks</a></li>
+      <li><span class="toc-num">05</span><a href="#agents">Why agents care</a></li>
+      <li><span class="toc-num">06</span><a href="#short">The short version</a></li>
+    </ol>
+  </div>
+
+  <!-- ARTICLE-AUDIO:BEGIN -->
+  <!-- ARTICLE-AUDIO:END -->
+
+  <div class="section" id="what">
+    <div class="section-label">01 · What it is</div>
+    <h2><a class="anchor" href="#what">A first-level guest, not nested virtualization</a></h2>
+    <div class="prose">
+      <p>The EKS docs describe each sandbox as "a dedicated hardware-isolated environment backed by the AWS Nitro System," running "as a first-level guest with direct hardware-assisted virtualization, not through emulation or nested virtualization." The EC2 docs add the detail most coverage skipped: "Firecracker is the only VMM that supports Nitro Sandboxes."</p>
+      <p>A sandbox borrows vCPUs and memory from its parent instance. It is a security boundary, not a reservation: vCPUs are time-shared, and the docs allow up to five sandboxes per vCPU and 896 per instance.</p>
+    </div>
+    <figure class="shot">
+      <img src="https://docs.aws.amazon.com/eks/latest/userguide/images/sandboxing-how-it-works.png" alt="EKS node with kubelet and containerd starting a sandbox shim, which runs a Firecracker microVM per pod on the Nitro hypervisor" loading="lazy" style="background:#fff;padding:12px">
+      <figcaption>How a sandboxed pod starts on an EKS node: containerd hands it to a Nitro Sandbox shim, which boots a Firecracker microVM. Image: AWS, from the <a href="https://docs.aws.amazon.com/eks/latest/userguide/sandboxing.html">EKS User Guide</a>.</figcaption>
+    </figure>
+  </div>
+
+  <div class="section" id="modes">
+    <div class="section-label">02 · Two trust models</div>
+    <h2><a class="anchor" href="#modes">Isolated vs confidential</a></h2>
+    <div class="prose">
+      <p>The two runtime classes answer different questions. Isolated protects the node from the pod. Confidential also protects the pod from the node and its administrators.</p>
+    </div>
+    <figure class="dg">
+      <svg viewBox="0 0 720 230" role="img" aria-labelledby="ns1t">
+        <title id="ns1t">Isolated sandbox: the node is trusted and can exec into and inspect the pod. Confidential sandbox: the pod is the trust boundary, exec and process listing are denied, and attestation measurements gate KMS keys.</title>
+        <rect class="box" x="10" y="10" width="340" height="210" rx="12"/>
+        <text class="k" x="28" y="38">runtimeClassName: isolated-sandbox</text>
+        <text class="t" x="28" y="66">Node trusted, pod untrusted</text>
+        <text class="s" x="28" y="96">✓ exec, logs, stats, ps</text>
+        <text class="s" x="28" y="118">✓ overlay unencrypted</text>
+        <text class="s" x="28" y="140">✓ normal debugging</text>
+        <text class="s" x="28" y="178">use for: agent code, CI jobs,</text>
+        <text class="s" x="28" y="198">multi-tenant workloads</text>
+        <rect class="box-hi" x="370" y="10" width="340" height="210" rx="12"/>
+        <text class="k" x="388" y="38">runtimeClassName: confidential-sandbox</text>
+        <text class="t" x="388" y="66">Pod is the trust boundary</text>
+        <text class="s" x="388" y="96">✗ exec, stdin, ps denied</text>
+        <text class="s" x="388" y="118">✓ NSM attestation (PCRs)</text>
+        <text class="s" x="388" y="140">✓ KMS keys gated on PCRs</text>
+        <text class="s" x="388" y="178">use for: secrets the cluster</text>
+        <text class="s" x="388" y="198">admins must not read</text>
+      </svg>
+      <figcaption>Summarised from the <a href="https://docs.aws.amazon.com/eks/latest/userguide/sandboxing.html">EKS docs</a>; diagram mine.</figcaption>
+    </figure>
+    <div class="prose">
+      <p>Confidential mode is honest about its limit: it "limits what users with administrative access to your cluster or worker nodes can do," but "doesn't change the AWS operator access properties of the Nitro System." The docs say to pin <code>kms:RecipientAttestation:PCR17</code> and <code>kms:RecipientAttestation:PCR8:ServiceName</code> on any KMS key that protects the pod's data.</p>
+    </div>
+  </div>
+
+  <div class="section" id="try">
+    <div class="section-label">03 · Hands on</div>
+    <h2><a class="anchor" href="#try">Turn it on</a></h2>
+    <div class="prose">
+      <p>EKS Auto Mode "includes Nitro Sandbox support with no additional setup." Self-managed node groups need a custom AMI with the runtime and <code>EnclaveOptions.Enabled=true</code> in the launch template.</p>
+    </div>
+    <div class="code-block">
+      <div class="cb-label">Cluster and pod (from the EKS docs)</div>
+<pre>eksctl create cluster <span class="tok-key">--name</span> sandbox-demo <span class="tok-key">--region</span> us-west-2 <span class="tok-key">--version</span> 1.37 <span class="tok-key">--enable-auto-mode</span>
+
+<span class="tok-key">apiVersion:</span> v1
+<span class="tok-key">kind:</span> Pod
+<span class="tok-key">metadata:</span>
+  <span class="tok-key">name:</span> my-app
+<span class="tok-key">spec:</span>
+  <span class="tok-key">runtimeClassName:</span> isolated-sandbox     <span class="tok-cmt"># the one line</span>
+  <span class="tok-key">containers:</span>
+  - <span class="tok-key">name:</span> main
+    <span class="tok-key">image:</span> public.ecr.aws/amazonlinux/amazonlinux:2023
+    <span class="tok-key">command:</span> [<span class="tok-str">"sleep"</span>, <span class="tok-str">"3600"</span>]
+    <span class="tok-key">resources:</span>
+      <span class="tok-key">limits:</span>
+        <span class="tok-key">cpu:</span> <span class="tok-str">"1"</span>
+        <span class="tok-key">memory:</span> 512Mi</pre>
+    </div>
+    <div class="prose">
+      <p>For Deployments, put <code>runtimeClassName</code> under <code>spec.template.spec</code>. Set on the Deployment's own metadata, the docs warn it "is accepted and then ignored", which is the kind of silent failure I'd add a policy check for. On ECS the feature is part of ECS Managed Instances; on EC2 the parent must launch with Nitro Enclaves enabled.</p>
+    </div>
+  </div>
+
+  <div class="section" id="limits">
+    <div class="section-label">04 · Before you flip it on</div>
+    <h2><a class="anchor" href="#limits">What breaks</a></h2>
+    <ul class="dl">
+      <li><strong>No GPUs.</strong> "GPU and other device passthrough are not supported at launch." On GPU instances a sandbox runs CPU work only. Inference pods stay on the normal runtime.</li>
+      <li><strong>No host networking.</strong> Pods with <code>hostNetwork: true</code> fail to start. <code>hostPath</code> resolves inside the sandbox, not on the node.</li>
+      <li><strong>Storage.</strong> One EBS volume per pod; use EFS for shared storage. Other in-tree volume types fail.</li>
+      <li><strong>Credentials.</strong> IMDS exposes only placement and partition data. Use EKS Pod Identity.</li>
+      <li><strong>Memory overhead.</strong> At least 256 MiB per sandbox, 16 MiB per unique image, and usable memory about 1–2% below the request for larger pods.</li>
+      <li><strong>No flex instances</strong>, no in-place resize, no huge pages, no live migration or hibernation.</li>
+    </ul>
+  </div>
+
+  <div class="section" id="agents">
+    <div class="section-label">05 · Why it matters here</div>
+    <h2><a class="anchor" href="#agents">Why agent platforms should care</a></h2>
+    <div class="prose">
+      <p>Until now, running agent code on EKS safely meant gVisor, Kata with nested virtualization, or a separate sandbox vendor. Nitro Sandboxes make a VM boundary a scheduling choice on the nodes you already run, priced as the nodes you already pay for.</p>
+      <p>Two features help agent workloads in particular. The annotation <code>sandbox.amazonaws.com/network-isolated: "true"</code> boots a pod with no network device at all, which is the right default for code you only want to compute with. And per-pod limits on outbound connections and DNS queries put a ceiling on what a runaway agent can do to its neighbours.</p>
+      <p>What it does not give you is the credential proxy pattern from <a href="/docker-sandboxes/">Docker Sandboxes</a>. A sandboxed pod with Pod Identity still holds real AWS credentials. Pair it with a scoped role, or with <a href="/aws-iam-for-agents/">IAM for agents</a>.</p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="callout-lbl">What I could not confirm</div>
+    <p>I could not load the launch blog posts' bodies, so the exact announcement date and any GA or preview label come from secondary coverage. Everything technical here is from the EKS, EC2 and ECS documentation.</p>
+  </div>
+
+  <div class="section" id="short">
+    <div class="section-label">06 · The short version</div>
+    <h2><a class="anchor" href="#short">The frame to leave on</a></h2>
+    <div class="prose">
+      <p>Nitro Sandboxes turn "one VM per untrusted workload" from a platform project into a pod field, at no extra charge. Use isolated mode for agent and CI code; use confidential mode when even your cluster admins should not see inside.</p>
+      <p>Plan around the gaps: no GPUs, no host networking, and real credentials still inside the pod unless you design them out.</p>
+    </div>
+  </div>
+
+  <nav class="series" aria-label="Series navigation">
+    <span class="muted"></span>
+    <a href="/ai-infra-2027/">All 20 releases</a>
+    <a href="/gke-agent-substrate/">#2 Agent Substrate on GKE →</a>
+  </nav>
+
+</div>
+
+<footer>
+  <span>tech.anujsadani.in · December 2026</span>
+  <div class="footer-refs">
+    <a href="https://docs.aws.amazon.com/eks/latest/userguide/sandboxing.html">EKS: isolated and confidential pods</a>
+    <a href="https://docs.aws.amazon.com/eks/latest/userguide/sandboxing-limitations.html">EKS limitations</a>
+    <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/amazon-ec2-nitro-sandboxes.html">EC2 Nitro Sandboxes</a>
+    <a href="https://docs.aws.amazon.com/AmazonECS/latest/developerguide/isolated-confidential-tasks.html">ECS isolated tasks</a>
+    <a href="https://aws.amazon.com/blogs/compute/nitro-sandboxes-hardware-isolation-for-every-eks-pod-ecs-task-and-ec2-workload/">AWS Compute Blog</a>
+    <a href="/ai-infra-2027/">Series</a>
+    <a href="/">← back to index</a>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+  })();
+</script>
+
+</body>
+</html>

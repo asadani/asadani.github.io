@@ -1,5 +1,383 @@
 [
   {
+    "slug": "ai-infra-2027",
+    "title": "20 AI Infrastructure Releases to Know Before 2027",
+    "tags": [
+      "infrastructure"
+    ],
+    "flavors": [
+      "agents",
+      "cost-latency",
+      "research"
+    ],
+    "quote": "The model got the headlines.",
+    "desc": "Twenty 2026 AI infrastructure releases across isolation, agent runtimes, governance and serving, filterable by layer and status, each with its own explainer.",
+    "date": "2026-12-06",
+    "dateDisplay": "December 6, 2026",
+    "cta": "Read",
+    "shareUrl": "https://tech.anujsadani.in/ai-infra-2027/"
+  },
+  {
+    "slug": "aws-nitro-sandboxes",
+    "title": "AWS Nitro Sandboxes: A VM per Pod, With One Line of YAML",
+    "tags": [
+      "infrastructure"
+    ],
+    "flavors": [
+      "agents",
+      "research"
+    ],
+    "quote": "AWS took the microVM boundary that agent platforms have been building by hand and made it a pod field.",
+    "desc": "AWS Nitro Sandboxes run each EKS pod, ECS task or EC2 workload in its own Firecracker microVM on the Nitro System, at no extra charge. The two modes, how to turn it on, and what breaks.",
+    "date": "2026-12-06",
+    "dateDisplay": "December 6, 2026",
+    "cta": "Read",
+    "shareUrl": "https://tech.anujsadani.in/aws-nitro-sandboxes/",
+    "unlisted": true
+  },
+  {
+    "slug": "gke-agent-substrate",
+    "title": "Agent Substrate on GKE: Agents That Sleep Without Holding a Machine",
+    "tags": [
+      "infrastructure"
+    ],
+    "flavors": [
+      "agents",
+      "research"
+    ],
+    "quote": "Most agents spend most of their life waiting: for a model, a tool, or a human.",
+    "desc": "Agent Substrate separates an agent's state and identity from the sandbox that runs it, snapshots idle agents and restores them in under a second. What it is, the claims, and the limits.",
+    "date": "2026-12-06",
+    "dateDisplay": "December 6, 2026",
+    "cta": "Read",
+    "shareUrl": "https://tech.anujsadani.in/gke-agent-substrate/",
+    "unlisted": true
+  },
+  {
+    "slug": "docker-sandboxes",
+    "title": "Docker Sandboxes: Every Coding Agent Gets Its Own Kernel",
+    "tags": [
+      "infrastructure"
+    ],
+    "flavors": [
+      "agents",
+      "research"
+    ],
+    "quote": "The company that made containers normal now says a container is the wrong boundary for an AI agent.",
+    "desc": "Docker Sandboxes run each coding agent in its own microVM with a private Docker engine, and a host proxy keeps real API keys out of the VM.",
+    "date": "2026-12-06",
+    "dateDisplay": "December 6, 2026",
+    "cta": "Read",
+    "shareUrl": "https://tech.anujsadani.in/docker-sandboxes/",
+    "unlisted": true
+  },
+  {
+    "slug": "cloudflare-agent-sandboxes",
+    "title": "Cloudflare Sandboxes: The Agent Lives in a Durable Object, the Shell Is Rented",
+    "tags": [
+      "infrastructure"
+    ],
+    "flavors": [
+      "agents",
+      "research"
+    ],
+    "quote": "Every other sandbox in this series puts the agent inside the box.",
+    "desc": "Cloudflare runs the agent loop in a Durable Object and starts a Linux container only when it needs one. Outbound handlers attach secrets the container never sees. How it fits together and what it costs.",
+    "date": "2026-12-06",
+    "dateDisplay": "December 6, 2026",
+    "cta": "Read",
+    "shareUrl": "https://tech.anujsadani.in/cloudflare-agent-sandboxes/",
+    "unlisted": true
+  },
+  {
+    "slug": "gke-agent-sandbox",
+    "title": "GKE Agent Sandbox: Kubernetes Gets a Native Object for Untrusted Code",
+    "tags": [
+      "infrastructure"
+    ],
+    "flavors": [
+      "agents",
+      "research"
+    ],
+    "quote": "Before this, \"run the agent's code in a sandbox\" on Kubernetes meant a pile of conventions: a runtime class, a network policy, a cleanup job.",
+    "desc": "Agent Sandbox is a Kubernetes SIG Apps project with Sandbox, SandboxTemplate, SandboxClaim and SandboxWarmPool resources, supported on GKE with gVisor. How the pieces fit and how to run it.",
+    "date": "2026-12-06",
+    "dateDisplay": "December 6, 2026",
+    "cta": "Read",
+    "shareUrl": "https://tech.anujsadani.in/gke-agent-sandbox/",
+    "unlisted": true
+  },
+  {
+    "slug": "anthropic-terraform-provider",
+    "title": "The Anthropic Terraform Provider: Agents as Infrastructure, Prompts in Your State File",
+    "tags": [
+      "infrastructure"
+    ],
+    "flavors": [
+      "agents",
+      "research"
+    ],
+    "quote": "An agent definition is now a resource you plan and apply, like a bucket or a role.",
+    "desc": "Anthropic's Terraform provider manages workspaces, Managed Agents, vaults, skills and memory stores, and stores system prompts in plain-text state.",
+    "date": "2026-12-06",
+    "dateDisplay": "December 6, 2026",
+    "cta": "Read",
+    "shareUrl": "https://tech.anujsadani.in/anthropic-terraform-provider/",
+    "unlisted": true
+  },
+  {
+    "slug": "claude-managed-agents-bedrock",
+    "title": "Claude Managed Agents on Bedrock: AWS Runs the Loop, Your Account Runs the Tools",
+    "tags": [
+      "infrastructure"
+    ],
+    "flavors": [
+      "agents",
+      "research"
+    ],
+    "quote": "The agent harness used to be code every team wrote.",
+    "desc": "Claude Managed Agents for Amazon Bedrock puts Anthropic's agent harness inside AWS: Bedrock runs the loop, tools run in AgentCore or on your own machines. Where each part runs, the IAM roles, and the real cost.",
+    "date": "2026-12-06",
+    "dateDisplay": "December 6, 2026",
+    "cta": "Read",
+    "shareUrl": "https://tech.anujsadani.in/claude-managed-agents-bedrock/",
+    "unlisted": true
+  },
+  {
+    "slug": "foundry-agent-service",
+    "title": "Foundry Agent Service: Bring Your Own Agent, Microsoft Brings the VM and the Firewall",
+    "tags": [
+      "infrastructure"
+    ],
+    "flavors": [
+      "agents",
+      "research"
+    ],
+    "quote": "Microsoft's answer to managed agents is not a harness.",
+    "desc": "At Ignite 2026 Microsoft made hosted agents in Foundry a container you bring, run in per-session VM sandboxes with GA egress controls and an Entra identity each. What is GA, what is preview, and how to deploy.",
+    "date": "2026-12-06",
+    "dateDisplay": "December 6, 2026",
+    "cta": "Read",
+    "shareUrl": "https://tech.anujsadani.in/foundry-agent-service/",
+    "unlisted": true
+  },
+  {
+    "slug": "agentcore-runtime-v2",
+    "title": "AgentCore Runtime V2: Every Agent Session Starts From a Snapshot",
+    "tags": [
+      "infrastructure"
+    ],
+    "flavors": [
+      "agents",
+      "research"
+    ],
+    "quote": "A per-session microVM is the safe way to run an agent and the slow way to start one.",
+    "desc": "Amazon Bedrock AgentCore Runtime V2 starts each session's microVM from a snapshot taken after your agent initialises. Faster, steadier cold starts, bigger images, and code changes you must make first.",
+    "date": "2026-12-06",
+    "dateDisplay": "December 6, 2026",
+    "cta": "Read",
+    "shareUrl": "https://tech.anujsadani.in/agentcore-runtime-v2/",
+    "unlisted": true
+  },
+  {
+    "slug": "openai-agents-api",
+    "title": "OpenAI Agents API: The Codex Harness as a Service, the Sandbox as Your Choice",
+    "tags": [
+      "infrastructure"
+    ],
+    "flavors": [
+      "agents",
+      "research"
+    ],
+    "quote": "OpenAI split the agent into the part it wants to own, the harness and the loop, and the part you may need to own, the machine the commands run on.",
+    "desc": "OpenAI's Agents API runs the Codex harness for you and lets the agent's commands run in an OpenAI sandbox, a partner's, or your own machines. The object model, where things run, vaults, and costs.",
+    "date": "2026-12-06",
+    "dateDisplay": "December 6, 2026",
+    "cta": "Read",
+    "shareUrl": "https://tech.anujsadani.in/openai-agents-api/",
+    "unlisted": true
+  },
+  {
+    "slug": "hf-container-repos",
+    "title": "Hugging Face Container Repos: A Registry, Not a Runtime",
+    "tags": [
+      "infrastructure"
+    ],
+    "flavors": [
+      "supply-chain",
+      "research"
+    ],
+    "quote": "Hugging Face now hosts container images next to the models they serve.",
+    "desc": "Hugging Face now hosts OCI container images at cr.hf.co. It is a registry, not an agent runtime, and its chunk-level uploads trade bandwidth for storage.",
+    "date": "2026-12-06",
+    "dateDisplay": "December 6, 2026",
+    "cta": "Read",
+    "shareUrl": "https://tech.anujsadani.in/hf-container-repos/",
+    "unlisted": true
+  },
+  {
+    "slug": "aws-iam-for-agents",
+    "title": "AWS IAM for Agents and Greenlight: Knowing Which Agent Did It, and Stopping It Before It Does",
+    "tags": [
+      "infrastructure"
+    ],
+    "flavors": [
+      "agents",
+      "research"
+    ],
+    "quote": "Two preview launches from re:Invent answer the two questions every security review of an agent asks: who made this call, and what stops it from making the wrong one.",
+    "desc": "AWS added agent and workload identity to IAM role sessions and launched Greenlight, which turns business rules into verified Cedar-based policies enforced outside the agent. How both work and how they fit.",
+    "date": "2026-12-06",
+    "dateDisplay": "December 6, 2026",
+    "cta": "Read",
+    "shareUrl": "https://tech.anujsadani.in/aws-iam-for-agents/",
+    "unlisted": true
+  },
+  {
+    "slug": "cncf-modelpack",
+    "title": "CNCF ModelPack: Model Weights Become Ordinary OCI Artifacts",
+    "tags": [
+      "infrastructure"
+    ],
+    "flavors": [
+      "supply-chain",
+      "research"
+    ],
+    "quote": "Every team has its own way of getting weights onto a GPU node: an S3 sync in an init container, a baked image, a shared volume.",
+    "desc": "ModelPack defines OCI media types for model weights, configs and docs, and Docker can now package models in that format. Combined with Kubernetes image volumes, a model mounts like any other image.",
+    "date": "2026-12-06",
+    "dateDisplay": "December 6, 2026",
+    "cta": "Read",
+    "shareUrl": "https://tech.anujsadani.in/cncf-modelpack/",
+    "unlisted": true
+  },
+  {
+    "slug": "mcp-2026-stateless",
+    "title": "MCP 2026: The Protocol Dropped Sessions So Your Servers Can Scale",
+    "tags": [
+      "infrastructure"
+    ],
+    "flavors": [
+      "agents",
+      "research"
+    ],
+    "quote": "This is the only release in the series that is a specification rather than a product, and the only one that breaks things by design.",
+    "desc": "The 2026-07-28 MCP spec removes the initialize handshake and session header. What changed, what breaks, and a migration checklist.",
+    "date": "2026-12-06",
+    "dateDisplay": "December 6, 2026",
+    "cta": "Read",
+    "shareUrl": "https://tech.anujsadani.in/mcp-2026-stateless/",
+    "unlisted": true
+  },
+  {
+    "slug": "otel-genai-conventions",
+    "title": "OpenTelemetry GenAI Conventions: A Shared Vocabulary for Agent Traces, Still Marked Development",
+    "tags": [
+      "infrastructure"
+    ],
+    "flavors": [
+      "agents",
+      "research"
+    ],
+    "quote": "Every agent framework emits traces, and until recently every one named things differently.",
+    "desc": "The OpenTelemetry GenAI semantic conventions moved to their own repository with MCP coverage. The span names and attributes to use, what is stable and what is not, and how I'd adopt them now.",
+    "date": "2026-12-06",
+    "dateDisplay": "December 6, 2026",
+    "cta": "Read",
+    "shareUrl": "https://tech.anujsadani.in/otel-genai-conventions/",
+    "unlisted": true
+  },
+  {
+    "slug": "aws-p7-rubin-trainium3sr",
+    "title": "AWS P7-Rubin and Trainium3SR: Hardware Starts Splitting Inference in Two",
+    "tags": [
+      "infrastructure"
+    ],
+    "flavors": [
+      "cost-latency",
+      "research"
+    ],
+    "quote": "One of these launches is a bigger GPU.",
+    "desc": "AWS made Vera Rubin GPUs generally available as P7 instances and UltraServers, and previewed Trainium3SR, an SRAM chip for the decode phase. What is official, what is keynote, and why the split matters.",
+    "date": "2026-12-06",
+    "dateDisplay": "December 6, 2026",
+    "cta": "Read",
+    "shareUrl": "https://tech.anujsadani.in/aws-p7-rubin-trainium3sr/",
+    "unlisted": true
+  },
+  {
+    "slug": "nvidia-openshell",
+    "title": "NVIDIA OpenShell: Separate Silicon for Thinking, Acting and Policing",
+    "tags": [
+      "infrastructure"
+    ],
+    "flavors": [
+      "cost-latency",
+      "research"
+    ],
+    "quote": "NVIDIA's reference architecture for agents is a hardware argument: the model, the harness and the enforcement should not share a processor.",
+    "desc": "NVIDIA's OpenShell reference architecture puts inference on Vera Rubin, agent harnesses on Vera CPUs and enforcement on BlueField-4 DPUs, around OpenShell, an open-source agent sandbox runtime. What is real today.",
+    "date": "2026-12-06",
+    "dateDisplay": "December 6, 2026",
+    "cta": "Read",
+    "shareUrl": "https://tech.anujsadani.in/nvidia-openshell/",
+    "unlisted": true
+  },
+  {
+    "slug": "llm-d-1-0",
+    "title": "llm-d 1.0: Routing Inference by What the GPU Already Remembers",
+    "tags": [
+      "infrastructure"
+    ],
+    "flavors": [
+      "cost-latency",
+      "research"
+    ],
+    "quote": "Round-robin load balancing assumes every replica is the same.",
+    "desc": "llm-d 1.0 and the Gateway API Inference Extension route each request to the replica that already holds its prompt prefix.",
+    "date": "2026-12-06",
+    "dateDisplay": "December 6, 2026",
+    "cta": "Read",
+    "shareUrl": "https://tech.anujsadani.in/llm-d-1-0/",
+    "unlisted": true
+  },
+  {
+    "slug": "nvidia-dynamo",
+    "title": "NVIDIA Dynamo 1.0: An Operating System for Inference Fleets",
+    "tags": [
+      "infrastructure"
+    ],
+    "flavors": [
+      "cost-latency",
+      "research"
+    ],
+    "quote": "vLLM and SGLang serve a model on a node.",
+    "desc": "Dynamo coordinates vLLM, SGLang and TensorRT-LLM across a fleet with KV-aware routing, disaggregated prefill and decode, SLA-driven autoscaling and fast KV transfer. The parts, the claims, and Dynamo vs llm-d.",
+    "date": "2026-12-06",
+    "dateDisplay": "December 6, 2026",
+    "cta": "Read",
+    "shareUrl": "https://tech.anujsadani.in/nvidia-dynamo/",
+    "unlisted": true
+  },
+  {
+    "slug": "hf-storage-buckets",
+    "title": "Hugging Face Storage Buckets: Mutable, S3-Compatible Storage Next to the Models",
+    "tags": [
+      "infrastructure"
+    ],
+    "flavors": [
+      "cost-latency",
+      "research"
+    ],
+    "quote": "Git-style repositories are right for a released model and wrong for a training run that writes a checkpoint every hour or an agent that writes scratch files every minute.",
+    "desc": "Storage Buckets add non-versioned, S3-compatible object storage to the Hugging Face Hub, backed by Xet deduplication. Built for checkpoints, staging data and agent scratch space. How to use them and what S3 features are missing.",
+    "date": "2026-12-06",
+    "dateDisplay": "December 6, 2026",
+    "cta": "Read",
+    "shareUrl": "https://tech.anujsadani.in/hf-storage-buckets/",
+    "unlisted": true
+  },
+  {
     "slug": "256-bit-is-not-one-thing",
     "title": "The 256-Bit Headline Is Hiding Three Different Problems",
     "tags": [

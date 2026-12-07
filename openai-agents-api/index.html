@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenAI Agents API — The Codex Harness as a Service, the Sandbox as Your Choice</title>
+<meta name="description" content="OpenAI&#x27;s Agents API runs the Codex harness for you and lets the agent&#x27;s commands run in an OpenAI sandbox, a partner&#x27;s, or your own machines. The object model, where things run, vaults, and costs.">
+<meta name="author" content="Anuj Sadani">
+<link rel="canonical" href="https://tech.anujsadani.in/openai-agents-api/">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tech.anujsadani.in/openai-agents-api/">
+<meta property="og:site_name" content="Anuj Sadani | Tech">
+<meta property="og:title" content="OpenAI Agents API">
+<meta property="og:description" content="OpenAI&#x27;s Agents API runs the Codex harness for you and lets the agent&#x27;s commands run in an OpenAI sandbox, a partner&#x27;s, or your own machines. The object model, where things run, vaults, and costs.">
+<meta property="og:image" content="https://tech.anujsadani.in/assets/profile-pic.png">
+<meta property="article:published_time" content="2026-12-06">
+<meta property="article:author" content="Anuj Sadani">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "OpenAI Agents API",
+  "description": "OpenAI's Agents API runs the Codex harness for you and lets the agent's commands run in an OpenAI sandbox, a partner's, or your own machines. The object model, where things run, vaults, and costs.",
+  "datePublished": "2026-12-06",
+  "url": "https://tech.anujsadani.in/openai-agents-api/",
+  "mainEntityOfPage": "https://tech.anujsadani.in/openai-agents-api/",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@id": "https://tech.anujsadani.in/#blog"
+  },
+  "author": {
+    "@type": "Person",
+    "@id": "https://anujsadani.in/#person",
+    "name": "Anuj Sadani",
+    "url": "https://anujsadani.in/"
+  }
+}
+</script>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,300;1,6..72,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/article.css">
+<style>
+  /* Inline diagrams follow the page theme through CSS variables. */
+  .dg { margin: 28px 0 8px; }
+  .dg svg { width: 100%; height: auto; display: block; }
+  .dg .box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+  .dg .box-hi { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 2; }
+  .dg .t { font: 600 15px var(--sans); fill: var(--text); }
+  .dg .s { font: 400 12px var(--mono); fill: var(--text-muted); }
+  .dg .k { font: 500 11px var(--mono); fill: var(--accent); letter-spacing: .06em; }
+  .dg .ar { stroke: var(--text-subtle); stroke-width: 2; fill: none; }
+  .dg .ah { fill: var(--text-subtle); }
+  .dg .bar-a { fill: var(--blue); }
+  .dg .bar-b { fill: var(--accent); }
+  .dg .track { fill: var(--bg-alt); }
+  .dg figcaption, .shot figcaption { color: var(--text-muted); font-size: 14px; margin-top: 8px; }
+  .shot { margin: 28px 0 8px; }
+  .shot img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); }
+  .series { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font: 500 13px var(--sans); margin: 56px 0 0; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  .series a { color: var(--accent); text-decoration: none; }
+  .series .muted { color: var(--text-subtle); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="/">Anuj Sadani | Tech</a>
+  <div class="nav-right">
+    <span>AI Infrastructure</span>
+    <span class="nav-tag">DEC 2026</span>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <span class="theme-icon-moon" aria-hidden="true">&#9790;</span>
+      <span class="theme-icon-sun" aria-hidden="true">&#9728;</span>
+    </button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <header class="hero">
+    <div class="hero-eyebrow">AI infra 2027 · #10 of 20 · Agent runtimes</div>
+    <h1>OpenAI Agents API: The Codex Harness as a Service, the Sandbox as Your Choice</h1>
+    <p class="hero-deck">OpenAI split the agent into the part it wants to own, the harness and the loop, and the part you may need to own, the machine the commands run on. That split is the design to understand.</p>
+    <div class="hero-meta">
+      <span>December 2026</span>
+      <span class="hero-meta-sep">/</span>
+      <span>Part of <a href="/ai-infra-2027/">20 AI Infrastructure Releases to Know Before 2027</a></span>
+    </div>
+  </header>
+
+  <div class="banner">
+    <span class="banner-badge">10 SEP 2026</span>
+    <p>Public beta, available to all developers. "There are no additional fees for using the Agents API," beyond tokens, tools and, for OpenAI-hosted sandboxes, standard container rates.</p>
+  </div>
+
+  <div class="plain-english">
+    <div class="pe-label">In plain English</div>
+    <ul class="pe-list">
+      <li><span class="pe-num">1</span><div><strong>OpenAI runs the loop.</strong> A hosted Codex instance plans, calls tools, compacts context and keeps the session.</div></li>
+      <li><span class="pe-num">2</span><div><strong>You pick where commands run.</strong> An OpenAI sandbox, a partner sandbox, your own infrastructure, or no machine at all.</div></li>
+      <li><span class="pe-num">3</span><div><strong>Secrets via vaults.</strong> In OpenAI-hosted sandboxes, a proxy swaps a placeholder for the real secret on approved hosts.</div></li>
+    </ul>
+  </div>
+
+  <div class="toc" role="navigation" aria-label="Jump to section">
+    <div class="toc-label">Jump to</div>
+    <ol class="toc-list">
+      <li><span class="toc-num">01</span><a href="#objects">Four concepts</a></li>
+      <li><span class="toc-num">02</span><a href="#where">Where things run</a></li>
+      <li><span class="toc-num">03</span><a href="#selfhost">Bring your own machine</a></li>
+      <li><span class="toc-num">04</span><a href="#vaults">Vaults, and their limit</a></li>
+      <li><span class="toc-num">05</span><a href="#caveats">Caveats</a></li>
+      <li><span class="toc-num">06</span><a href="#short">The short version</a></li>
+    </ol>
+  </div>
+
+  <!-- ARTICLE-AUDIO:BEGIN -->
+  <!-- ARTICLE-AUDIO:END -->
+
+  <div class="section" id="objects">
+    <div class="section-label">01 · The API</div>
+    <h2><a class="anchor" href="#objects">Four concepts</a></h2>
+    <ul class="dl">
+      <li><strong>Agent.</strong> "The model, instructions, tools, and MCP servers available to the agent."</li>
+      <li><strong>Environment.</strong> "An optional sandbox or computer where the agent accesses files, loads skills, and runs commands." Type <code>openai_hosted</code>, <code>self_hosted</code> or <code>none</code>.</li>
+      <li><strong>Session.</strong> "A durable instance of an agent that works on tasks and responds to input." Each input starts a turn.</li>
+      <li><strong>Events and items.</strong> What goes in and what comes out, streamed or delivered by webhook.</li>
+    </ul>
+    <div class="prose">
+      <p>Sessions are created at <code>POST /v1/agents/sessions</code> with the <code>OpenAI-Beta: agents=v1</code> header. Subagents are a config flag (<code>multi_agent</code> with <code>max_concurrent_subagents</code>), and the harness "automatically compacts earlier context as a session approaches its context limit."</p>
+    </div>
+  </div>
+
+  <div class="section" id="where">
+    <div class="section-label">02 · Architecture</div>
+    <h2><a class="anchor" href="#where">Where things run</a></h2>
+    <figure class="dg">
+      <svg viewBox="0 0 720 250" role="img" aria-labelledby="oa1t">
+        <title id="oa1t">The OpenAI-hosted harness runs the loop and calls remote MCP servers directly. Shell and file tools run in the environment, which is an OpenAI sandbox or your own machine running codex exec-server over an outbound WebSocket. Function tools run in your application server.</title>
+        <defs><marker id="oa-m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <rect class="box-hi" x="250" y="10" width="220" height="90" rx="12"/>
+        <text class="k" x="268" y="36">HARNESS (OPENAI)</text>
+        <text class="t" x="268" y="62">Codex loop + session</text>
+        <text class="s" x="268" y="84">compaction, subagents</text>
+        <rect class="box" x="10" y="150" width="220" height="90" rx="12"/>
+        <text class="k" x="28" y="176">APPLICATION SERVER (YOU)</text>
+        <text class="s" x="28" y="202">starts sessions, events</text>
+        <text class="s" x="28" y="222">runs function tools</text>
+        <rect class="box" x="250" y="150" width="220" height="90" rx="12"/>
+        <text class="k" x="268" y="176">ENVIRONMENT</text>
+        <text class="s" x="268" y="202">shell, files, local MCP</text>
+        <text class="s" x="268" y="222">OpenAI / partner / yours</text>
+        <rect class="box" x="490" y="150" width="220" height="90" rx="12"/>
+        <text class="k" x="508" y="176">REMOTE MCP SERVERS</text>
+        <text class="s" x="508" y="202">called by the harness</text>
+        <text class="s" x="508" y="222">directly</text>
+        <path class="ar" d="M300,102 L150,144" marker-end="url(#oa-m1)"/>
+        <path class="ar" d="M360,102 L360,144" marker-end="url(#oa-m1)"/>
+        <path class="ar" d="M420,102 L590,144" marker-end="url(#oa-m1)"/>
+      </svg>
+      <figcaption>Diagram mine, from OpenAI's <a href="https://developers.openai.com/api/docs/guides/agents-api/architecture">architecture guide</a>.</figcaption>
+    </figure>
+    <div class="prose">
+      <p>The OpenAI-hosted environment is a Linux workspace in three sizes, from 1 vCPU / 1 GB to 4 vCPU / 16 GB, with network enabled, disabled, or restricted to 1–100 named hosts. Files written to <code>/workspace/outputs</code> become artifacts at the end of a turn. A sandbox idle for an hour "can be deleted," and that timeout is not configurable.</p>
+    </div>
+  </div>
+
+  <div class="section" id="selfhost">
+    <div class="section-label">03 · Self-hosted</div>
+    <h2><a class="anchor" href="#selfhost">Bring your own machine</a></h2>
+    <div class="prose">
+      <p>The self-hosted path is the part enterprises will care about. You run <code>codex exec-server</code> inside your environment; it "runs shell commands, reads and writes files, and uses local MCP servers at the harness's request." All connections are outbound over WebSocket, so no inbound firewall changes.</p>
+    </div>
+    <div class="code-block">
+      <div class="cb-label">Connecting a self-hosted environment (from the docs)</div>
+<pre>npm install -g @openai/codex@alpha
+
+<span class="tok-cmt"># CODEX_API_KEY = an environment key from the Agents dashboard.</span>
+<span class="tok-cmt"># Keep OPENAI_API_KEY outside the sandbox.</span>
+codex exec-server \
+  <span class="tok-key">--remote</span> <span class="tok-str">"&lt;session.environment.remote_url&gt;"</span> \
+  <span class="tok-key">--environment-id</span> <span class="tok-str">"&lt;session.environment.id&gt;"</span></pre>
+    </div>
+    <div class="prose">
+      <p>The docs list partner guides for AWS Lambda MicroVMs, Blaxel, Cloudflare, Databricks Sandbox, Daytona, DigitalOcean, E2B, Modal, Oracle Cloud Infrastructure, Render and Vercel. The announcement's list differs slightly (it includes Runloop, and omits AWS, Databricks and Render), so check the docs page for the current set. The responsibility line is explicit: "You own provisioning, reconnection, shutdown, and any files you need to preserve."</p>
+    </div>
+  </div>
+
+  <div class="section" id="vaults">
+    <div class="section-label">04 · Credentials</div>
+    <h2><a class="anchor" href="#vaults">Vaults, and their limit</a></h2>
+    <div class="prose">
+      <p>Vaults hold credentials "outside your agent's instructions and configuration." For an OpenAI-hosted sandbox, an <code>environment_variable</code> credential gives the sandbox a placeholder, and "the real secret stays outside the sandbox"; a proxy substitutes it on HTTPS requests to approved hosts on ports 443 or 8443. For MCP connections made by the harness, vaults hold bearer tokens or OAuth credentials.</p>
+      <p>The limit matters: vaults do "not supply credentials to self-hosted environments or application-run function tools." Choose self-hosted and you are back to managing secrets on that machine yourself. If that machine is a <a href="/docker-sandboxes/">Docker Sandbox</a> or behind a <a href="/cloudflare-agent-sandboxes/">Cloudflare outbound handler</a>, you can rebuild the same proxy pattern there.</p>
+    </div>
+  </div>
+
+  <div class="section" id="caveats">
+    <div class="section-label">05 · Before you build on it</div>
+    <h2><a class="anchor" href="#caveats">Caveats</a></h2>
+    <ul class="dl">
+      <li><strong>No ZDR.</strong> The Agents API "does not support Zero Data Retention," and choosing a self-hosted sandbox "does not make the Agents API ZDR-eligible." Data residency is US only.</li>
+      <li><strong>Session state lives with OpenAI.</strong> Your sandbox holds files; the conversation and tool history are retained by the API.</li>
+      <li><strong>Container pricing is unclear.</strong> The pricing page lists hosted shell containers per 20-minute session and also mentions per-minute billing with a 5-minute minimum. Test with a small budget.</li>
+      <li><strong>Beta.</strong> No GA date yet.</li>
+    </ul>
+  </div>
+
+  <div class="section" id="short">
+    <div class="section-label">06 · The short version</div>
+    <h2><a class="anchor" href="#short">The frame to leave on</a></h2>
+    <div class="prose">
+      <p>The Agents API makes the harness a service and the sandbox a choice. That is the same split Anthropic made with Managed Agents, and it is becoming the standard contract between model vendors and infrastructure teams.</p>
+      <p>Hosted sandboxes get the credential proxy for free. Self-hosted gives you control and gives you back the secrets problem; plan for it before you pick.</p>
+    </div>
+  </div>
+
+  <nav class="series" aria-label="Series navigation">
+    <a href="/agentcore-runtime-v2/">← #9 AgentCore Runtime V2</a>
+    <a href="/ai-infra-2027/">All 20 releases</a>
+    <a href="/hf-container-repos/">#11 HF Container Repos →</a>
+  </nav>
+
+</div>
+
+<footer>
+  <span>tech.anujsadani.in · December 2026</span>
+  <div class="footer-refs">
+    <a href="https://openai.com/index/introducing-the-agents-api/">OpenAI announcement</a>
+    <a href="https://developers.openai.com/api/docs/guides/agents-api/overview">Agents API overview</a>
+    <a href="https://developers.openai.com/api/docs/guides/agents-api/architecture">Architecture</a>
+    <a href="https://developers.openai.com/api/docs/guides/agents-api/environments/self-hosted">Self-hosted environments</a>
+    <a href="https://developers.openai.com/api/docs/guides/agents-api/tools/vaults">Vaults</a>
+    <a href="/ai-infra-2027/">Series</a>
+    <a href="/">← back to index</a>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NVIDIA Dynamo 1.0 — An Operating System for Inference Fleets</title>
+<meta name="description" content="Dynamo coordinates vLLM, SGLang and TensorRT-LLM across a fleet with KV-aware routing, disaggregated prefill and decode, SLA-driven autoscaling and fast KV transfer. The parts, the claims, and Dynamo vs llm-d.">
+<meta name="author" content="Anuj Sadani">
+<link rel="canonical" href="https://tech.anujsadani.in/nvidia-dynamo/">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tech.anujsadani.in/nvidia-dynamo/">
+<meta property="og:site_name" content="Anuj Sadani | Tech">
+<meta property="og:title" content="NVIDIA Dynamo 1.0">
+<meta property="og:description" content="Dynamo coordinates vLLM, SGLang and TensorRT-LLM across a fleet with KV-aware routing, disaggregated prefill and decode, SLA-driven autoscaling and fast KV transfer. The parts, the claims, and Dynamo vs llm-d.">
+<meta property="og:image" content="https://tech.anujsadani.in/assets/profile-pic.png">
+<meta property="article:published_time" content="2026-12-06">
+<meta property="article:author" content="Anuj Sadani">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "NVIDIA Dynamo 1.0",
+  "description": "Dynamo coordinates vLLM, SGLang and TensorRT-LLM across a fleet with KV-aware routing, disaggregated prefill and decode, SLA-driven autoscaling and fast KV transfer. The parts, the claims, and Dynamo vs llm-d.",
+  "datePublished": "2026-12-06",
+  "url": "https://tech.anujsadani.in/nvidia-dynamo/",
+  "mainEntityOfPage": "https://tech.anujsadani.in/nvidia-dynamo/",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@id": "https://tech.anujsadani.in/#blog"
+  },
+  "author": {
+    "@type": "Person",
+    "@id": "https://anujsadani.in/#person",
+    "name": "Anuj Sadani",
+    "url": "https://anujsadani.in/"
+  }
+}
+</script>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,300;1,6..72,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/article.css">
+<style>
+  /* Inline diagrams follow the page theme through CSS variables. */
+  .dg { margin: 28px 0 8px; }
+  .dg svg { width: 100%; height: auto; display: block; }
+  .dg .box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+  .dg .box-hi { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 2; }
+  .dg .t { font: 600 15px var(--sans); fill: var(--text); }
+  .dg .s { font: 400 12px var(--mono); fill: var(--text-muted); }
+  .dg .k { font: 500 11px var(--mono); fill: var(--accent); letter-spacing: .06em; }
+  .dg .ar { stroke: var(--text-subtle); stroke-width: 2; fill: none; }
+  .dg .ah { fill: var(--text-subtle); }
+  .dg .bar-a { fill: var(--blue); }
+  .dg .bar-b { fill: var(--accent); }
+  .dg .track { fill: var(--bg-alt); }
+  .dg figcaption, .shot figcaption { color: var(--text-muted); font-size: 14px; margin-top: 8px; }
+  .shot { margin: 28px 0 8px; }
+  .shot img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); }
+  .series { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font: 500 13px var(--sans); margin: 56px 0 0; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  .series a { color: var(--accent); text-decoration: none; }
+  .series .muted { color: var(--text-subtle); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="/">Anuj Sadani | Tech</a>
+  <div class="nav-right">
+    <span>AI Infrastructure</span>
+    <span class="nav-tag">DEC 2026</span>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <span class="theme-icon-moon" aria-hidden="true">&#9790;</span>
+      <span class="theme-icon-sun" aria-hidden="true">&#9728;</span>
+    </button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <header class="hero">
+    <div class="hero-eyebrow">AI infra 2027 · #19 of 20 · Serving</div>
+    <h1>NVIDIA Dynamo 1.0: An Operating System for Inference Fleets</h1>
+    <p class="hero-deck">vLLM and SGLang serve a model on a node. Dynamo decides which node, which phase and how many of each. It is one of the oldest releases in this series, and several newer ones reuse its parts.</p>
+    <div class="hero-meta">
+      <span>December 2026</span>
+      <span class="hero-meta-sep">/</span>
+      <span>Part of <a href="/ai-infra-2027/">20 AI Infrastructure Releases to Know Before 2027</a></span>
+    </div>
+  </header>
+
+  <div class="banner">
+    <span class="banner-badge">16 MAR 2026</span>
+    <p>Dynamo 1.0 entered production on 16 March 2026 under Apache-2.0. The repository has moved on quickly since; current docs are at v1.7.1.</p>
+  </div>
+
+  <div class="plain-english">
+    <div class="pe-label">In plain English</div>
+    <ul class="pe-list">
+      <li><span class="pe-num">1</span><div><strong>It sits above the engine.</strong> Dynamo works with vLLM, SGLang and TensorRT-LLM rather than replacing them.</div></li>
+      <li><span class="pe-num">2</span><div><strong>It routes by cache.</strong> Requests go to the worker with the most overlapping KV cache and the least load.</div></li>
+      <li><span class="pe-num">3</span><div><strong>It scales to a target.</strong> You state a latency goal; the planner sizes prefill and decode pools to meet it.</div></li>
+    </ul>
+  </div>
+
+  <div class="toc" role="navigation" aria-label="Jump to section">
+    <div class="toc-label">Jump to</div>
+    <ol class="toc-list">
+      <li><span class="toc-num">01</span><a href="#parts">The parts</a></li>
+      <li><span class="toc-num">02</span><a href="#sla">Deploy by SLA</a></li>
+      <li><span class="toc-num">03</span><a href="#claims">The claims, with conditions</a></li>
+      <li><span class="toc-num">04</span><a href="#vs">Dynamo or llm-d?</a></li>
+      <li><span class="toc-num">05</span><a href="#short">The short version</a></li>
+    </ol>
+  </div>
+
+  <!-- ARTICLE-AUDIO:BEGIN -->
+  <!-- ARTICLE-AUDIO:END -->
+
+  <div class="section" id="parts">
+    <div class="section-label">01 · Components</div>
+    <h2><a class="anchor" href="#parts">The parts</a></h2>
+    <figure class="dg">
+      <svg viewBox="0 0 720 250" role="img" aria-labelledby="dy1t">
+        <title id="dy1t">Requests enter the Dynamo frontend. The KV-aware router picks a worker by load and cache overlap. Prefill and decode workers run on vLLM, SGLang or TensorRT-LLM, exchanging KV cache through NIXL. The planner scales the pools against an SLA, and the KV block manager tiers cache to host memory and storage.</title>
+        <defs><marker id="dy-m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <rect class="box" x="10" y="90" width="120" height="70" rx="12"/>
+        <text class="t" x="24" y="120">Frontend</text><text class="s" x="24" y="142">OpenAI API</text>
+        <rect class="box-hi" x="160" y="90" width="140" height="70" rx="12"/>
+        <text class="t" x="174" y="120">KV router</text><text class="s" x="174" y="142">load + overlap</text>
+        <rect class="box" x="340" y="30" width="170" height="70" rx="12"/>
+        <text class="t" x="354" y="60">Prefill pool</text><text class="s" x="354" y="82">vLLM/SGLang/TRT</text>
+        <rect class="box" x="340" y="150" width="170" height="70" rx="12"/>
+        <text class="t" x="354" y="180">Decode pool</text><text class="s" x="354" y="202">vLLM/SGLang/TRT</text>
+        <rect class="box" x="550" y="30" width="160" height="70" rx="12"/>
+        <text class="t" x="564" y="60">Planner</text><text class="s" x="564" y="82">scales to SLA</text>
+        <rect class="box" x="550" y="150" width="160" height="70" rx="12"/>
+        <text class="t" x="564" y="180">KVBM</text><text class="s" x="564" y="202">GPU→host→storage</text>
+        <path class="ar" d="M132,125 L154,125" marker-end="url(#dy-m1)"/>
+        <path class="ar" d="M302,115 L334,70" marker-end="url(#dy-m1)"/>
+        <path class="ar" d="M302,135 L334,180" marker-end="url(#dy-m1)"/>
+        <path class="ar" d="M425,102 L425,144" marker-end="url(#dy-m1)"/>
+        <text class="s" x="432" y="128">NIXL: KV transfer</text>
+        <path class="ar" d="M548,65 L514,65" marker-end="url(#dy-m1)"/>
+        <path class="ar" d="M548,185 L514,185" marker-end="url(#dy-m1)"/>
+      </svg>
+      <figcaption>Diagram mine, from the <a href="https://github.com/ai-dynamo/dynamo">Dynamo README</a> and <a href="https://docs.nvidia.com/dynamo/design-docs/overall-architecture">architecture docs</a>.</figcaption>
+    </figure>
+    <ul class="dl">
+      <li><strong>KV-aware router.</strong> "Routes requests based on worker load and KV cache overlap." The technical blog says it weighs queue depth and relevant KV cache information.</li>
+      <li><strong>Planner.</strong> An "SLA-driven autoscaler that profiles workloads and right-sizes pools."</li>
+      <li><strong>NIXL.</strong> The NVIDIA Inference Xfer Library moves KV cache between GPUs, now also used by llm-d, vLLM, SGLang and TensorRT-LLM.</li>
+      <li><strong>KVBM and Grove.</strong> KV block management across memory tiers, and what NVIDIA calls simplified scaling. Both, with NIXL, are also available as standalone modules.</li>
+    </ul>
+    <div class="prose">
+      <p>Dynamo also ships an Endpoint Picker plugin for the Gateway API Inference Extension, so it can sit behind the same <code>InferencePool</code> object described in the <a href="/llm-d-1-0/">llm-d article</a>.</p>
+    </div>
+  </div>
+
+  <div class="section" id="sla">
+    <div class="section-label">02 · Hands on</div>
+    <h2><a class="anchor" href="#sla">Deploy by SLA</a></h2>
+    <div class="code-block">
+      <div class="cb-label">DynamoGraphDeploymentRequest (beta; from the current README)</div>
+<pre><span class="tok-cmt"># Zero-config deploy: specify model + SLA, Dynamo handles the rest</span>
+<span class="tok-key">apiVersion:</span> nvidia.com/v1beta1
+<span class="tok-key">kind:</span> DynamoGraphDeploymentRequest
+<span class="tok-key">metadata:</span>
+  <span class="tok-key">name:</span> my-model
+<span class="tok-key">spec:</span>
+  <span class="tok-key">model:</span> Qwen/Qwen3-0.6B
+  <span class="tok-key">backend:</span> vllm
+  <span class="tok-key">sla:</span>
+    <span class="tok-key">ttft:</span> <span class="tok-val">200.0</span>   <span class="tok-cmt"># ms</span>
+    <span class="tok-key">itl:</span> <span class="tok-val">20.0</span>     <span class="tok-cmt"># ms</span>
+  <span class="tok-key">autoApply:</span> <span class="tok-val">true</span></pre>
+    </div>
+    <div class="prose">
+      <p>This is the interface I find most promising: you state time-to-first-token and inter-token latency targets, and the system profiles and sizes the deployment. It is beta and from the current main branch, not 1.0, so check it against the version you install.</p>
+    </div>
+  </div>
+
+  <div class="section" id="claims">
+    <div class="section-label">03 · Evidence</div>
+    <h2><a class="anchor" href="#claims">The claims, with conditions</a></h2>
+    <div class="data-table">
+      <table class="fixed">
+        <colgroup><col style="width:40%"><col style="width:60%"></colgroup>
+        <thead><tr><th>Claim</th><th>Conditions stated</th></tr></thead>
+        <tbody>
+          <tr><td>Up to 7x requests served on Blackwell</td><td>SemiAnalysis InferenceX, DeepSeek R1-0528, FP4, 1k/1k tokens, ~50 tok/s/user, GB200 NVL72 with disaggregation and wide expert parallelism</td></tr>
+          <tr><td>Up to 4x lower TTFT, 1.5x throughput for agents</td><td>NeMo Agent Toolkit, Llama 3.1 on Hopper</td></tr>
+          <tr><td>2x faster TTFT with KV-aware routing</td><td>Qwen3-Coder 480B, Baseten benchmark</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prose">
+      <p>To NVIDIA's credit, these come with more conditions than most numbers in this series. Read them anyway. The 7x pits a GB200 NVL72 with Dynamo against a B200 without it in the README's own phrasing, so the hardware differs too. The routing gain is the one most teams can reproduce.</p>
+    </div>
+  </div>
+
+  <div class="section" id="vs">
+    <div class="section-label">04 · Choosing</div>
+    <h2><a class="anchor" href="#vs">Dynamo or llm-d?</a></h2>
+    <div class="prose">
+      <p>They solve the same problem and increasingly share parts: NIXL is in both, and both plug into <code>InferencePool</code>. The difference is posture. llm-d is a CNCF project built as well-lit paths on Kubernetes, vendor-neutral across GPUs and TPUs. Dynamo is NVIDIA-led, deeper on NVIDIA hardware (TensorRT-LLM, NVL72 topologies, wide expert parallelism), and has a more opinionated SLA-driven planner.</p>
+      <p>If your fleet is all NVIDIA and you serve large MoE models, I'd benchmark Dynamo first. If you run mixed accelerators or want the CNCF governance, start with llm-d. Either way, standardise on <code>InferencePool</code> so switching is a backend change.</p>
+    </div>
+  </div>
+
+  <div class="section" id="short">
+    <div class="section-label">05 · The short version</div>
+    <h2><a class="anchor" href="#short">The frame to leave on</a></h2>
+    <div class="prose">
+      <p>Dynamo turns a set of model servers into a fleet: cache-aware routing, separate prefill and decode pools, and autoscaling against a latency target. Its building blocks now show up across the open-source serving stack.</p>
+      <p>Treat the headline multiplier as a hardware-plus-software number. Measure the routing and disaggregation gains on your own traffic.</p>
+    </div>
+  </div>
+
+  <nav class="series" aria-label="Series navigation">
+    <a href="/llm-d-1-0/">← #18 llm-d 1.0</a>
+    <a href="/ai-infra-2027/">All 20 releases</a>
+    <a href="/hf-storage-buckets/">#20 HF Storage Buckets →</a>
+  </nav>
+
+</div>
+
+<footer>
+  <span>tech.anujsadani.in · December 2026</span>
+  <div class="footer-refs">
+    <a href="https://nvidianews.nvidia.com/news/dynamo-1-0">Dynamo 1.0 announcement</a>
+    <a href="https://developer.nvidia.com/blog/nvidia-dynamo-1-production-ready/">Dynamo 1.0 technical blog</a>
+    <a href="https://github.com/ai-dynamo/dynamo">ai-dynamo/dynamo</a>
+    <a href="https://docs.nvidia.com/dynamo/design-docs/overall-architecture">Architecture</a>
+    <a href="/ai-infra-2027/">Series</a>
+    <a href="/">← back to index</a>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+  })();
+</script>
+
+</body>
+</html>

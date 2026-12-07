@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>llm-d 1.0 — Routing Inference by What the GPU Already Remembers</title>
+<meta name="description" content="llm-d 1.0 and the Gateway API Inference Extension route each request to the replica that already holds its prompt prefix. Why agent loops need that, the Kubernetes objects involved, and who can skip it.">
+<meta name="author" content="Anuj Sadani">
+<link rel="canonical" href="https://tech.anujsadani.in/llm-d-1-0/">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tech.anujsadani.in/llm-d-1-0/">
+<meta property="og:site_name" content="Anuj Sadani | Tech">
+<meta property="og:title" content="llm-d 1.0">
+<meta property="og:description" content="llm-d 1.0 and the Gateway API Inference Extension route each request to the replica that already holds its prompt prefix. Why agent loops need that, the Kubernetes objects involved, and who can skip it.">
+<meta property="og:image" content="https://tech.anujsadani.in/assets/profile-pic.png">
+<meta property="article:published_time" content="2026-12-06">
+<meta property="article:author" content="Anuj Sadani">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "llm-d 1.0",
+  "description": "llm-d 1.0 and the Gateway API Inference Extension route each request to the replica that already holds its prompt prefix. Why agent loops need that, the Kubernetes objects involved, and who can skip it.",
+  "datePublished": "2026-12-06",
+  "url": "https://tech.anujsadani.in/llm-d-1-0/",
+  "mainEntityOfPage": "https://tech.anujsadani.in/llm-d-1-0/",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@id": "https://tech.anujsadani.in/#blog"
+  },
+  "author": {
+    "@type": "Person",
+    "@id": "https://anujsadani.in/#person",
+    "name": "Anuj Sadani",
+    "url": "https://anujsadani.in/"
+  }
+}
+</script>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,300;1,6..72,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/article.css">
+<style>
+  /* Inline diagrams follow the page theme through CSS variables. */
+  .dg { margin: 28px 0 8px; }
+  .dg svg { width: 100%; height: auto; display: block; }
+  .dg .box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+  .dg .box-hi { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 2; }
+  .dg .t { font: 600 15px var(--sans); fill: var(--text); }
+  .dg .s { font: 400 12px var(--mono); fill: var(--text-muted); }
+  .dg .k { font: 500 11px var(--mono); fill: var(--accent); letter-spacing: .06em; }
+  .dg .ar { stroke: var(--text-subtle); stroke-width: 2; fill: none; }
+  .dg .ah { fill: var(--text-subtle); }
+  .dg .bar-a { fill: var(--blue); }
+  .dg .bar-b { fill: var(--accent); }
+  .dg .track { fill: var(--bg-alt); }
+  .dg figcaption, .shot figcaption { color: var(--text-muted); font-size: 14px; margin-top: 8px; }
+  .shot { margin: 28px 0 8px; }
+  .shot img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); }
+  .series { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font: 500 13px var(--sans); margin: 56px 0 0; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  .series a { color: var(--accent); text-decoration: none; }
+  .series .muted { color: var(--text-subtle); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="/">Anuj Sadani | Tech</a>
+  <div class="nav-right">
+    <span>AI Infrastructure</span>
+    <span class="nav-tag">DEC 2026</span>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <span class="theme-icon-moon" aria-hidden="true">&#9790;</span>
+      <span class="theme-icon-sun" aria-hidden="true">&#9728;</span>
+    </button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <header class="hero">
+    <div class="hero-eyebrow">AI infra 2027 · #18 of 20 · Serving</div>
+    <h1>llm-d 1.0: Routing Inference by What the GPU Already Remembers</h1>
+    <p class="hero-deck">Round-robin load balancing assumes every replica is the same. For an agent loop that resends a growing prompt every turn, they are not. llm-d is the open-source answer, and Kubernetes now has an API object for it.</p>
+    <div class="hero-meta">
+      <span>December 2026</span>
+      <span class="hero-meta-sep">/</span>
+      <span>Part of <a href="/ai-infra-2027/">20 AI Infrastructure Releases to Know Before 2027</a></span>
+    </div>
+  </header>
+
+  <div class="banner">
+    <span class="banner-badge">20 OCT 2026</span>
+    <p>llm-d 1.0 shipped on 20 October 2026, about seven months after joining the CNCF as a Sandbox project. It was founded by Red Hat, Google Cloud, IBM Research, CoreWeave and NVIDIA.</p>
+  </div>
+
+  <div class="plain-english">
+    <div class="pe-label">In plain English</div>
+    <ul class="pe-list">
+      <li><span class="pe-num">1</span><div><strong>Model servers remember recent prompts.</strong> vLLM and SGLang keep the computed attention state (the KV cache) for prompts they have seen.</div></li>
+      <li><span class="pe-num">2</span><div><strong>llm-d sends you back to that server.</strong> Its router tracks which replica holds which prefix, and picks the one that can skip the most work.</div></li>
+      <li><span class="pe-num">3</span><div><strong>Kubernetes has an object for it.</strong> The <code>InferencePool</code> resource, now at v1, lets any conforming gateway hand routing decisions to that picker.</div></li>
+    </ul>
+  </div>
+
+  <div class="toc" role="navigation" aria-label="Jump to section">
+    <div class="toc-label">Jump to</div>
+    <ol class="toc-list">
+      <li><span class="toc-num">01</span><a href="#problem">Why agents break round-robin</a></li>
+      <li><span class="toc-num">02</span><a href="#what-shipped">What shipped</a></li>
+      <li><span class="toc-num">03</span><a href="#k8s">The Kubernetes objects</a></li>
+      <li><span class="toc-num">04</span><a href="#yaml">InferencePool in YAML</a></li>
+      <li><span class="toc-num">05</span><a href="#numbers">The numbers, with conditions</a></li>
+      <li><span class="toc-num">06</span><a href="#who">Who needs this</a></li>
+      <li><span class="toc-num">07</span><a href="#caveats">Caveats</a></li>
+      <li><span class="toc-num">08</span><a href="#short">The short version</a></li>
+    </ol>
+  </div>
+
+  <!-- ARTICLE-AUDIO:BEGIN -->
+  <!-- ARTICLE-AUDIO:END -->
+
+  <div class="section" id="problem">
+    <div class="section-label">01 · The problem</div>
+    <h2><a class="anchor" href="#problem">Why agent loops break round-robin</a></h2>
+    <div class="prose">
+      <p>A chat request is mostly new text. An agent turn is mostly old text. Each turn resends the system prompt, the tool definitions, the whole conversation so far and every tool result, then adds a little. By turn 20 the new part may be a few hundred tokens on top of tens of thousands already seen.</p>
+      <p>The expensive phase of inference for that input is prefill: computing the KV cache for every input token. If the replica that served turn 19 still holds that cache, turn 20 only needs prefill for the new tail. If a round-robin balancer sends turn 20 to a different replica, the whole prefix is computed again, and the user waits for it.</p>
+    </div>
+    <figure class="dg">
+      <svg viewBox="0 0 720 280" role="img" aria-labelledby="ld1t">
+        <title id="ld1t">Turn 20 of an agent loop. Replica 2 holds the cached prefix from turn 19. Round-robin sends turn 20 to replica 3, which must recompute the whole prefix. Cache-aware routing sends it to replica 2, which only computes the new tail.</title>
+        <defs><marker id="ld-m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <rect class="box" x="10" y="100" width="150" height="80" rx="12"/>
+        <text class="k" x="24" y="124">AGENT · TURN 20</text>
+        <rect class="track" x="24" y="138" width="122" height="14" rx="3"/>
+        <rect class="bar-a" x="24" y="138" width="110" height="14" rx="3"/>
+        <rect class="bar-b" x="134" y="138" width="12" height="14" rx="3"/>
+        <text class="s" x="24" y="170">old prefix + tail</text>
+        <rect class="box" x="230" y="20" width="200" height="100" rx="12"/>
+        <text class="k" x="246" y="44">ROUND-ROBIN</text>
+        <text class="t" x="246" y="70">→ replica 3</text>
+        <text class="s" x="246" y="92">no cache: prefill</text>
+        <text class="s" x="246" y="108">the whole prefix again</text>
+        <rect class="box-hi" x="230" y="160" width="200" height="100" rx="12"/>
+        <text class="k" x="246" y="184">CACHE-AWARE (EPP)</text>
+        <text class="t" x="246" y="210">→ replica 2</text>
+        <text class="s" x="246" y="232">prefix hit: prefill</text>
+        <text class="s" x="246" y="248">only the new tail</text>
+        <path class="ar" d="M162,125 L224,75" marker-end="url(#ld-m1)"/>
+        <path class="ar" d="M162,155 L224,205" marker-end="url(#ld-m1)"/>
+        <text class="k" x="470" y="44">PREFILL WORK</text>
+        <rect class="track" x="470" y="58" width="240" height="20" rx="4"/>
+        <rect class="bar-a" x="470" y="58" width="240" height="20" rx="4"/>
+        <text class="s" x="470" y="98">full prompt</text>
+        <rect class="track" x="470" y="198" width="240" height="20" rx="4"/>
+        <rect class="bar-b" x="470" y="198" width="24" height="20" rx="4"/>
+        <text class="s" x="470" y="238">tail only</text>
+      </svg>
+      <figcaption>Illustrative proportions, not measurements. The longer the loop runs, the bigger the gap between the two bars. Diagram mine.</figcaption>
+    </figure>
+  </div>
+
+  <div class="section" id="what-shipped">
+    <div class="section-label">02 · What shipped</div>
+    <h2><a class="anchor" href="#what-shipped">A Kubernetes layer over vLLM and SGLang</a></h2>
+    <div class="prose">
+      <p>llm-d does not replace the model server. It sits above vLLM or SGLang and decides where each request goes, how replicas are shaped and when they scale. The 1.0 announcement says it runs "across NVIDIA, AMD, and Intel GPUs and Google TPUs."</p>
+      <p>The project packages its features as "well-lit paths": tested recipes you can deploy one at a time rather than a single monolith.</p>
+    </div>
+    <ul class="dl">
+      <li><strong>Precise prefix-cache-aware routing.</strong> The router "tracks the replicas holding each cached prefix and weighs load and predicted latency." This is the path most agent workloads should start with.</li>
+      <li><strong>Tiered prefix cache.</strong> KV cache spills from GPU memory to host memory, then SSD or a shared file system, through vLLM's OffloadingConnector, Mooncake or SGLang's HiCache.</li>
+      <li><strong>Prefill/decode disaggregation.</strong> Prompt processing and token generation run on separate pools, sized independently.</li>
+      <li><strong>Wide expert parallelism.</strong> For large mixture-of-experts models spread across many accelerators.</li>
+      <li><strong>Flow control and autoscaling.</strong> Priority and fairness between workloads, with KEDA or HPA scaling pools on queue depth, saturation and predicted latency.</li>
+    </ul>
+    <figure class="shot">
+      <img src="https://github.com/llm-d/llm-d/raw/main/docs/assets/images/llm-d-arch.svg" alt="llm-d architecture: an inference gateway with the endpoint picker routing to vLLM model server pools, with prefill and decode separation and KV cache management" loading="lazy" style="background:#fff;padding:12px">
+      <figcaption>llm-d's architecture overview. Image: the llm-d project (Apache-2.0), from the <a href="https://github.com/llm-d/llm-d">llm-d repository</a>.</figcaption>
+    </figure>
+  </div>
+
+  <div class="section" id="k8s">
+    <div class="section-label">03 · The API</div>
+    <h2><a class="anchor" href="#k8s">The Kubernetes objects</a></h2>
+    <div class="prose">
+      <p>The part of this release that outlives llm-d itself is the API. The Gateway API Inference Extension, a Kubernetes SIG project, defines <code>InferencePool</code> at <code>inference.networking.k8s.io/v1</code>. An <code>HTTPRoute</code> points at the pool instead of a Service. The gateway then asks an Endpoint Picker (EPP) which pod should take each request, using metrics from the model servers such as prefix-cache state and LoRA adapter availability.</p>
+      <p>Because the gateway side is standard, the gateway is swappable. The project's conformance list includes Istio (1.28+ recommended), agentgateway, NGINX Gateway Fabric, Higress and Alibaba Cloud ACK.</p>
+    </div>
+    <figure class="shot">
+      <img src="https://gateway-api-inference-extension.sigs.k8s.io/images/request-flow.png" alt="Request flow: client to gateway, gateway consults the endpoint picker extension, request forwarded to the chosen model server pod in the InferencePool" loading="lazy" style="background:#fff;padding:12px">
+      <figcaption>How a request moves through a gateway, the Endpoint Picker and an InferencePool. Image: Kubernetes SIG Network, from the <a href="https://gateway-api-inference-extension.sigs.k8s.io/">Gateway API Inference Extension docs</a>.</figcaption>
+    </figure>
+  </div>
+
+  <div class="section" id="yaml">
+    <div class="section-label">04 · Hands on</div>
+    <h2><a class="anchor" href="#yaml">InferencePool in YAML</a></h2>
+    <div class="prose">
+      <p>The v1 pool spec is small: a label selector for the model-server pods, the ports they listen on, and a reference to the EPP Service. <code>failureMode</code> decides what happens if the picker is down: <code>FailClose</code> (the default) rejects requests, <code>FailOpen</code> lets the gateway route without it.</p>
+    </div>
+    <div class="code-block">
+      <div class="cb-label">InferencePool and the route that targets it (field names from the v1 reference)</div>
+<pre><span class="tok-key">apiVersion:</span> inference.networking.k8s.io/v1
+<span class="tok-key">kind:</span> InferencePool
+<span class="tok-key">metadata:</span>
+  <span class="tok-key">name:</span> coder-pool
+<span class="tok-key">spec:</span>
+  <span class="tok-key">selector:</span>
+    <span class="tok-key">matchLabels:</span>
+      <span class="tok-key">app:</span> vllm-coder          <span class="tok-cmt"># pods in the same namespace</span>
+  <span class="tok-key">targetPorts:</span>
+    - <span class="tok-key">number:</span> <span class="tok-val">8000</span>
+  <span class="tok-key">endpointPickerRef:</span>
+    <span class="tok-key">name:</span> coder-epp           <span class="tok-cmt"># kind defaults to Service</span>
+    <span class="tok-key">port:</span>
+      <span class="tok-key">number:</span> <span class="tok-val">9002</span>            <span class="tok-cmt"># required when the referent is a Service</span>
+    <span class="tok-key">failureMode:</span> FailClose
+---
+<span class="tok-key">apiVersion:</span> gateway.networking.k8s.io/v1
+<span class="tok-key">kind:</span> HTTPRoute
+<span class="tok-key">metadata:</span>
+  <span class="tok-key">name:</span> coder-route
+<span class="tok-key">spec:</span>
+  <span class="tok-key">parentRefs:</span>
+    - <span class="tok-key">name:</span> inference-gateway
+  <span class="tok-key">rules:</span>
+    - <span class="tok-key">backendRefs:</span>
+        - <span class="tok-key">group:</span> inference.networking.k8s.io
+          <span class="tok-key">kind:</span> InferencePool
+          <span class="tok-key">name:</span> coder-pool</pre>
+    </div>
+    <div class="prose">
+      <p>The EPP itself is a Deployment plus Service you install with llm-d's Helm charts (1.0 pins the Inference Extension CRDs and chart at v1.6.2). I'd start from one of llm-d's guides rather than writing the picker's configuration by hand; check the CRD you install before copying any field names, including mine.</p>
+    </div>
+  </div>
+
+  <div class="section" id="numbers">
+    <div class="section-label">05 · Evidence</div>
+    <h2><a class="anchor" href="#numbers">The numbers, with their conditions</a></h2>
+    <div class="prose">
+      <p>Google's launch post gives the headline figure: "On an agentic coding workload on Ironwood TPU (TPU 7x), prefix-aware routing plus host memory offload cut median time-to-first-token (TTFT) by more than 85% and raised total throughput 2.4x versus a plain Kubernetes Service."</p>
+      <p>Read the conditions. The baseline is a plain Service, which is the weakest possible comparison. The win comes from two features together, routing and offload. And the workload is agentic coding, which is close to the best case: long, repeated prefixes. I could not find the model, concurrency or dataset details, because the linked guide was not reachable when I checked.</p>
+      <p>The direction is still right, and it follows from the mechanism in section 1. Your own gain depends on how much of each request is a repeated prefix. Measure that first; it is a log query, not a benchmark.</p>
+    </div>
+  </div>
+
+  <div class="section" id="who">
+    <div class="section-label">06 · Fit</div>
+    <h2><a class="anchor" href="#who">Who needs this, and who can skip it</a></h2>
+    <div class="data-table">
+      <table class="fixed">
+        <colgroup><col style="width:42%"><col style="width:58%"></colgroup>
+        <thead><tr><th>You are…</th><th>My take</th></tr></thead>
+        <tbody>
+          <tr><td>Calling a hosted model API</td><td>Skip. Providers already do prefix caching; structure prompts so the stable part comes first and use their cache controls.</td></tr>
+          <tr><td>Running one or two vLLM replicas</td><td>Probably skip. vLLM's own prefix caching covers you; routing has little to choose between.</td></tr>
+          <tr><td>Running a fleet for agent or multi-turn traffic</td><td>Adopt InferencePool now, even with the simplest picker. It is the standard others will build on.</td></tr>
+          <tr><td>Serving large MoE models at scale</td><td>Look at disaggregation and wide expert parallelism, and benchmark against NVIDIA Dynamo.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section" id="caveats">
+    <div class="section-label">07 · Before you adopt it</div>
+    <h2><a class="anchor" href="#caveats">Caveats</a></h2>
+    <ul class="dl">
+      <li><strong>The picker is in the request path.</strong> With the default <code>FailClose</code>, an EPP outage stops traffic. Run it with replicas and alerts like any gateway component.</li>
+      <li><strong>Gateway support varies.</strong> Not every gateway that can be extended is on the conformance list. Check yours, and the version, before you design around it.</li>
+      <li><strong>Prefix order matters.</strong> Cache-aware routing only helps if the repeated part of the prompt comes first. Put timestamps and per-request IDs at the end of the prompt, not the top.</li>
+      <li><strong>Sandbox stage.</strong> llm-d is a CNCF Sandbox project, the earliest maturity level, even at 1.0.</li>
+    </ul>
+  </div>
+
+  <div class="callout">
+    <div class="callout-lbl">Date note</div>
+    <p>Google's blog post is dated 21 October; llm-d's announcement and the GitHub release are dated 20 October. I've used the project's date.</p>
+  </div>
+
+  <div class="section" id="short">
+    <div class="section-label">08 · The short version</div>
+    <h2><a class="anchor" href="#short">The frame to leave on</a></h2>
+    <div class="prose">
+      <p>Agent loops make every replica different, because each one remembers different prompts. llm-d routes on that memory, and <code>InferencePool</code> makes the idea a standard Kubernetes object any gateway can implement.</p>
+      <p>If you run your own fleet, adopt the API now and the advanced paths when your traffic proves it needs them. If you call a hosted API, the lesson still applies: put the stable part of your prompt first.</p>
+    </div>
+  </div>
+
+  <nav class="series" aria-label="Series navigation">
+    <a href="/nvidia-openshell/">← #17 NVIDIA OpenShell</a>
+    <a href="/ai-infra-2027/">All 20 releases</a>
+    <a href="/nvidia-dynamo/">#19 NVIDIA Dynamo 1.0 →</a>
+  </nav>
+
+</div>
+
+<footer>
+  <span>tech.anujsadani.in · December 2026</span>
+  <div class="footer-refs">
+    <a href="https://llm-d.ai/blog/llm-d-v1.0-state-of-the-art-inference-ready-for-day-2">llm-d 1.0 announcement</a>
+    <a href="https://cloud.google.com/blog/topics/ai-infrastructure/llm-d-1-0-an-open-source-stack-for-distributed-inference">Google Cloud blog</a>
+    <a href="https://github.com/llm-d/llm-d">llm-d on GitHub</a>
+    <a href="https://gateway-api-inference-extension.sigs.k8s.io/">Gateway API Inference Extension</a>
+    <a href="https://gateway-api-inference-extension.sigs.k8s.io/reference/spec/">InferencePool v1 reference</a>
+    <a href="/ai-infra-2027/">Series</a>
+    <a href="/">← back to index</a>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+  })();
+</script>
+
+</body>
+</html>

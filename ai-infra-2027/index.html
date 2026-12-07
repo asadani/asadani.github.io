@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>20 AI Infrastructure Releases to Know Before 2027 — An Interactive Map</title>
+<meta name="description" content="Twenty 2026 AI infrastructure releases across isolation, agent runtimes, governance and serving, filterable by layer and status, each with its own explainer.">
+<meta name="author" content="Anuj Sadani">
+<link rel="canonical" href="https://tech.anujsadani.in/ai-infra-2027/">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tech.anujsadani.in/ai-infra-2027/">
+<meta property="og:site_name" content="Anuj Sadani | Tech">
+<meta property="og:title" content="20 AI Infrastructure Releases to Know Before 2027">
+<meta property="og:description" content="Twenty 2026 AI infrastructure releases across isolation, agent runtimes, governance and serving, filterable by layer and status, each with its own explainer.">
+<meta property="og:image" content="https://tech.anujsadani.in/assets/profile-pic.png">
+<meta property="article:published_time" content="2026-12-06">
+<meta property="article:author" content="Anuj Sadani">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "20 AI Infrastructure Releases to Know Before 2027",
+  "description": "Twenty 2026 AI infrastructure releases across isolation, agent runtimes, governance and serving, filterable by layer and status, each with its own explainer.",
+  "datePublished": "2026-12-06",
+  "url": "https://tech.anujsadani.in/ai-infra-2027/",
+  "mainEntityOfPage": "https://tech.anujsadani.in/ai-infra-2027/",
+  "inLanguage": "en",
+  "isPartOf": { "@id": "https://tech.anujsadani.in/#blog" },
+  "author": {
+    "@type": "Person",
+    "@id": "https://anujsadani.in/#person",
+    "name": "Anuj Sadani",
+    "url": "https://anujsadani.in/"
+  }
+}
+</script>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,300;1,6..72,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/article.css">
+<style>
+  /* Hub-only widgets. Colors come from the site's CSS variables. */
+  .stack { margin: 32px 0 8px; }
+  .stack svg { width: 100%; height: auto; display: block; }
+  .stack .layer rect { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; transition: fill .15s, stroke .15s; }
+  .stack .layer { cursor: pointer; outline: none; }
+  .stack .layer:hover rect, .stack .layer:focus-visible rect { stroke: var(--accent); }
+  .stack .layer.on rect { fill: var(--accent-bg); stroke: var(--accent); }
+  .stack .lt { font: 600 15px var(--sans); fill: var(--text); }
+  .stack .ls { font: 400 12px var(--mono); fill: var(--text-muted); }
+  .stack .ln { font: 500 12px var(--mono); fill: var(--accent); }
+  .stack .side rect { fill: var(--surface-tint); stroke: var(--border); stroke-dasharray: 4 3; }
+  .stack-cap { color: var(--text-muted); font-size: 14px; margin-top: 8px; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 28px 0 12px; }
+  .controls .lbl { font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--text-subtle); margin-right: 4px; }
+  .chip { font: 500 13px var(--sans); color: var(--text-body); background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+  .chip:hover { border-color: var(--accent-border); }
+  .chip[aria-pressed="true"] { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+  .count { font: 400 13px var(--mono); color: var(--text-muted); margin: 4px 0 16px; }
+
+  .items { display: grid; gap: 12px; }
+  .item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; display: grid; grid-template-columns: 44px 1fr; gap: 4px 14px; }
+  .item .num { font: 600 22px var(--serif); color: var(--accent); grid-row: span 3; line-height: 1.1; }
+  .item h3 { font: 600 18px var(--serif); color: var(--text); margin: 0; }
+  .item .meta { display: flex; flex-wrap: wrap; gap: 6px 10px; font: 400 12px var(--mono); color: var(--text-muted); align-items: center; }
+  .badge { font: 500 11px var(--mono); padding: 2px 8px; border-radius: 6px; border: 1px solid; }
+  .b-ga { color: var(--green); background: var(--green-bg); border-color: var(--green-border); }
+  .b-preview { color: var(--blue); background: var(--blue-bg); border-color: var(--blue-border); }
+  .b-other { color: var(--text-muted); background: var(--surface-tint); border-color: var(--border); }
+  .star { color: var(--accent); font-weight: 600; }
+  .item p { margin: 4px 0 0; color: var(--text-body); font-size: 15px; line-height: 1.55; }
+  .item .go { margin-top: 8px; font: 500 13px var(--sans); }
+  .item .go a { color: var(--accent); text-decoration: none; }
+  .item .go a:hover { text-decoration: underline; }
+  .item .go .soon { color: var(--text-subtle); }
+  .group-h { font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin: 24px 0 4px; }
+
+  .timeline { position: relative; margin: 8px 0 0; padding-left: 22px; border-left: 2px solid var(--border); }
+  .timeline .item { margin-bottom: 12px; position: relative; }
+  .timeline .item::before { content: ""; position: absolute; left: -30px; top: 22px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); }
+  @media (max-width: 560px) { .item { grid-template-columns: 1fr; } .item .num { grid-row: auto; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="/">Anuj Sadani | Tech</a>
+  <div class="nav-right">
+    <span>AI Infrastructure</span>
+    <span class="nav-tag">DEC 2026</span>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <span class="theme-icon-moon" aria-hidden="true">&#9790;</span>
+      <span class="theme-icon-sun" aria-hidden="true">&#9728;</span>
+    </button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+
+  <header class="hero">
+    <div class="hero-eyebrow">Series · 20 explainers</div>
+    <h1>20 AI Infrastructure Releases to Know Before 2027</h1>
+    <p class="hero-deck">The model got the headlines. These are the 2026 releases underneath it: where agent code runs, who runs the loop, how software moves, and what the model runs on.</p>
+    <div class="hero-meta">
+      <span>December 2026</span>
+      <span class="hero-meta-sep">/</span>
+      <span>Interactive map · one explainer per release</span>
+    </div>
+  </header>
+
+  <div class="banner">
+    <span class="banner-badge">HOW TO READ</span>
+    <p>Click a layer in the stack or use the filters. <strong>GA</strong> means generally available, <strong>Preview</strong> means beta or gated, and any number marked <em>claim</em> is vendor-reported. The five marked ★ are where I'd start.</p>
+  </div>
+
+  <div class="section" id="why">
+    <div class="section-label">01 · Why this list</div>
+    <h2><a class="anchor" href="#why">The serving layer is catching up with the models</a></h2>
+    <div class="prose">
+      <p>From 2023 to 2025 the leaps lived close to the model: context windows, reasoning, then skills, memory and MCP. The layer underneath was treated as solved. In 2026 that stopped being true. An agent writes code and runs it, holds credentials, and spends most of its life waiting, and the infrastructure built for chat was designed for none of that.</p>
+      <p>My filter for the twenty was simple. A release made the list if it changes a decision a platform team will make in 2027, and its status was clear enough to state. Within each layer the list runs newest first.</p>
+    </div>
+  </div>
+
+  <div class="section" id="map">
+    <div class="section-label">02 · The map</div>
+    <h2><a class="anchor" href="#map">Four layers, twenty releases</a></h2>
+
+    <figure class="stack" aria-label="AI infrastructure stack: click a layer to filter">
+      <svg viewBox="0 0 720 360" role="group">
+        <g class="layer side" data-cat="C" tabindex="0" role="button" aria-label="Filter: packaging, protocols and governance">
+          <rect x="560" y="10" width="150" height="340" rx="12"/>
+          <text class="ln" x="576" y="40">C · 11–15</text>
+          <text class="lt" x="576" y="66">Packaging,</text>
+          <text class="lt" x="576" y="86">protocols,</text>
+          <text class="lt" x="576" y="106">governance</text>
+          <text class="ls" x="576" y="140">registries</text>
+          <text class="ls" x="576" y="160">identity, policy</text>
+          <text class="ls" x="576" y="180">MCP, OTel</text>
+          <text class="ls" x="576" y="320">cuts across</text>
+          <text class="ls" x="576" y="336">every layer</text>
+        </g>
+        <g class="layer" data-cat="B" tabindex="0" role="button" aria-label="Filter: agent runtimes and control">
+          <rect x="10" y="10" width="530" height="104" rx="12"/>
+          <text class="ln" x="30" y="40">B · 6–10</text>
+          <text class="lt" x="30" y="66">Agent runtimes and control</text>
+          <text class="ls" x="30" y="90">who runs the loop · harness, state, memory, IaC</text>
+        </g>
+        <g class="layer" data-cat="A" tabindex="0" role="button" aria-label="Filter: isolation and execution">
+          <rect x="10" y="128" width="530" height="104" rx="12"/>
+          <text class="ln" x="30" y="158">A · 1–5</text>
+          <text class="lt" x="30" y="184">Isolation and execution</text>
+          <text class="ls" x="30" y="208">where agent code runs · microVMs, gVisor, proxies</text>
+        </g>
+        <g class="layer" data-cat="D" tabindex="0" role="button" aria-label="Filter: serving, compute and data">
+          <rect x="10" y="246" width="530" height="104" rx="12"/>
+          <text class="ln" x="30" y="276">D · 16–20</text>
+          <text class="lt" x="30" y="302">Serving, compute and data</text>
+          <text class="ls" x="30" y="326">what the model runs on · KV-aware routing, silicon</text>
+        </g>
+      </svg>
+      <figcaption class="stack-cap">Arrows of dependence run downward: runtimes sit on isolation, isolation sits on compute. Governance and packaging cut across all three. Click a layer to filter the list; click again to clear.</figcaption>
+    </figure>
+
+    <div class="controls" role="toolbar" aria-label="Filters">
+      <span class="lbl">Layer</span>
+      <button class="chip" data-f="cat" data-v="all" aria-pressed="true">All</button>
+      <button class="chip" data-f="cat" data-v="A" aria-pressed="false">Isolation</button>
+      <button class="chip" data-f="cat" data-v="B" aria-pressed="false">Runtimes</button>
+      <button class="chip" data-f="cat" data-v="C" aria-pressed="false">Governance</button>
+      <button class="chip" data-f="cat" data-v="D" aria-pressed="false">Serving</button>
+    </div>
+    <div class="controls" role="toolbar" aria-label="More filters">
+      <span class="lbl">Status</span>
+      <button class="chip" data-f="status" data-v="all" aria-pressed="true">Any</button>
+      <button class="chip" data-f="status" data-v="ga" aria-pressed="false">GA</button>
+      <button class="chip" data-f="status" data-v="preview" aria-pressed="false">Preview</button>
+      <span class="lbl" style="margin-left:12px">Show</span>
+      <button class="chip" data-f="top" data-v="1" aria-pressed="false">★ Top 5 only</button>
+      <span class="lbl" style="margin-left:12px">View</span>
+      <button class="chip" data-f="view" data-v="layer" aria-pressed="true">By layer</button>
+      <button class="chip" data-f="view" data-v="time" aria-pressed="false">Timeline</button>
+    </div>
+    <div class="count" id="count" aria-live="polite"></div>
+    <div id="list"></div>
+  </div>
+
+  <div class="section" id="skip">
+    <div class="section-label">03 · What I'd skip for now</div>
+    <h2><a class="anchor" href="#skip">Worth knowing about, not worth reading closely yet</a></h2>
+    <ul class="dl">
+      <li>Governance platforms still in gated preview. Until pricing and availability are public, they are hard to plan around.</li>
+      <li>Disaggregated serving deep dives, unless you run your own accelerators. API consumers already get provider-side prefix caching.</li>
+      <li>Any headline multiplier without a workload description next to it.</li>
+    </ul>
+  </div>
+
+  <div class="section" id="short">
+    <div class="section-label">04 · The short version</div>
+    <h2><a class="anchor" href="#short">The frame to leave on</a></h2>
+    <div class="prose">
+      <p>The model breakthroughs made agents possible. These twenty releases make them safe to run and affordable to leave running. Start with the five starred ones, and treat every multiplier as a claim until you measure it on your own workload.</p>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <span>tech.anujsadani.in · December 2026</span>
+  <div class="footer-refs">
+    <a href="/">← back to index</a>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+  })();
+</script>
+
+<script>
+(function () {
+  // status: ga | preview | other. iso drives the timeline sort. live: explainer published.
+  var CATS = { A: 'Isolation and execution', B: 'Agent runtimes and control', C: 'Packaging, protocols and governance', D: 'Serving, compute and data' };
+  var ITEMS = [
+    { n: 1,  cat: 'A', slug: 'aws-nitro-sandboxes', live: true, title: 'AWS Nitro Sandboxes', date: '9 Nov', iso: '2026-11-09', status: 'other', statusText: 'All commercial Regions', text: 'A Firecracker microVM per EKS pod, ECS task or EC2 workload on the Nitro System; one pod field, no extra charge.' },
+    { n: 2,  cat: 'A', slug: 'gke-agent-substrate', live: true, title: 'Agent Substrate on GKE', date: '6 Nov', iso: '2026-11-06', status: 'ga', statusText: 'GA · CNCF Sandbox', text: 'Separates agent state and identity from compute; idle agents are snapshotted and restored in under a second.' },
+    { n: 3,  cat: 'A', slug: 'docker-sandboxes', live: true, title: 'Docker Sandboxes and Cloud Sandboxes', date: '24 Sep', iso: '2026-09-24', status: 'ga', statusText: 'Local free · cloud pay-as-you-go', top: true, text: 'MicroVM per coding agent with a private Docker engine; a host proxy keeps real credentials out of the VM.' },
+    { n: 4,  cat: 'A', slug: 'cloudflare-agent-sandboxes', live: true, title: 'Cloudflare Sandboxes and Durable Object containers', date: '2026', iso: '2026-04-15', status: 'other', statusText: 'Workers Paid', text: 'The agent loop lives in a Durable Object; a Linux container starts only when needed, and outbound handlers hold the secrets.' },
+    { n: 5,  cat: 'A', slug: 'gke-agent-sandbox', live: true, title: 'GKE Agent Sandbox', date: 'v1.0', iso: '2026-05-20', status: 'other', statusText: 'v1.0 · SIG Apps', text: 'Sandbox, template, claim and warm-pool objects on gVisor; default-deny network policy and TTL cleanup.' },
+    { n: 6,  cat: 'B', slug: 'anthropic-terraform-provider', live: true, title: 'Anthropic Terraform provider', date: '3 Dec', iso: '2026-12-03', status: 'preview', statusText: 'Public beta v0.1.0', top: true, text: 'Workspaces, identities, vaults, environments, versioned skills and memory stores. Prompts land in plain-text state.' },
+    { n: 7,  cat: 'B', slug: 'claude-managed-agents-bedrock', live: true, title: 'Claude Managed Agents on Amazon Bedrock', date: '2 Dec', iso: '2026-12-02', status: 'preview', statusText: 'Public preview · 14 Regions', text: 'AWS runs the loop, tools run in your account; no feature fee in preview, AWS resource charges still apply.' },
+    { n: 8,  cat: 'B', slug: 'foundry-agent-service', live: true, title: 'Microsoft Foundry Agent Service', date: '17–20 Nov', iso: '2026-11-17', status: 'other', statusText: 'GA + preview', text: 'Bring-your-own-framework hosted agents in per-session VMs, GA fail-closed egress controls, an Entra ID per agent.' },
+    { n: 9,  cat: 'B', slug: 'agentcore-runtime-v2', live: true, title: 'AWS AgentCore Runtime V2', date: 'Nov', iso: '2026-11-12', status: 'other', statusText: 'Opt-in (V1 default)', text: 'Each session microVM restores from a snapshot taken after init; steadier cold starts, 10 GB images.' },
+    { n: 10, cat: 'B', slug: 'openai-agents-api', live: true, title: 'OpenAI Agents API', date: '10 Sep', iso: '2026-09-10', status: 'preview', statusText: 'Public beta', text: 'Managed Codex harness; run tools on OpenAI, your own infrastructure, or a partner sandbox.' },
+    { n: 11, cat: 'C', slug: 'hf-container-repos', live: true, title: 'Hugging Face Container Repos', date: '4 Dec', iso: '2026-12-04', status: 'other', statusText: 'Opt-in from settings', top: true, text: 'A registry at cr.hf.co next to models and datasets. Chunk-level uploads, at the cost of uncompressed storage. Distribution, not agent runtime.' },
+    { n: 12, cat: 'C', slug: 'aws-iam-for-agents', live: true, title: 'AWS IAM for agents and Greenlight', date: '1–5 Dec', iso: '2026-12-01', status: 'preview', statusText: 'Preview', text: 'Verifiable identity per agent and sub-agent; policy enforced outside the agent’s harness.' },
+    { n: 13, cat: 'C', slug: 'cncf-modelpack', live: true, title: 'Docker and CNCF ModelPack', date: 'Aug', iso: '2026-08-12', status: 'other', statusText: 'Active', text: 'Vendor-neutral OCI media types for models; Docker packages them, Kubernetes mounts them as image volumes.' },
+    { n: 14, cat: 'C', slug: 'mcp-2026-stateless', live: true, title: 'MCP 2026 spec', date: '28 Jul', iso: '2026-07-28', status: 'other', statusText: 'Spec', top: true, text: 'Stateless core: no initialize handshake, no required session ID. Session-based servers must change.' },
+    { n: 15, cat: 'C', slug: 'otel-genai-conventions', live: true, title: 'OpenTelemetry GenAI conventions', date: '2026', iso: '2026-06-12', status: 'other', statusText: 'Development', text: 'Moved to their own repo with MCP conventions. Not stable yet: pin a version.' },
+    { n: 16, cat: 'D', slug: 'aws-p7-rubin-trainium3sr', live: true, title: 'AWS EC2 P7-Rubin and Trainium 3SR', date: '1–5 Dec', iso: '2026-12-02', status: 'other', statusText: 'P7 GA · Trn3SR preview', text: 'Vera Rubin GPUs, up to 2.5x inference vs P6e-GB300 (claim); an SRAM chip for the decode phase.' },
+    { n: 17, cat: 'D', slug: 'nvidia-openshell', live: true, title: 'NVIDIA OpenShell Reference Architecture', date: '21 Oct', iso: '2026-10-21', status: 'other', statusText: 'Published', text: 'Separate silicon for inference, agent harnesses and enforcement on BlueField-4 DPUs. Sentry due early 2027; 30x per MW (claim).' },
+    { n: 18, cat: 'D', slug: 'llm-d-1-0', live: true, title: 'llm-d 1.0 and Gateway API Inference Extension v1', date: '20 Oct', iso: '2026-10-20', status: 'ga', statusText: 'GA · CNCF Sandbox', top: true, text: 'Prefix-cache-aware routing, prefill/decode split and KV offload over vLLM and SGLang.' },
+    { n: 19, cat: 'D', slug: 'nvidia-dynamo', live: true, title: 'NVIDIA Dynamo 1.0', date: '16 Mar', iso: '2026-03-16', status: 'ga', statusText: 'GA · Apache-2.0', text: 'Distributed inference coordination over vLLM, SGLang and TensorRT-LLM.' },
+    { n: 20, cat: 'D', slug: 'hf-storage-buckets', live: true, title: 'Hugging Face Storage Buckets', date: '10 Mar', iso: '2026-03-10', status: 'ga', statusText: 'Available', text: 'Mutable, S3-compatible storage with chunk dedup for checkpoints, agent traces and memory.' }
+  ];
+
+  var state = { cat: 'all', status: 'all', top: false, view: 'layer' };
+  var list = document.getElementById('list');
+  var count = document.getElementById('count');
+
+  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  function badge(it) {
+    var cls = it.status === 'ga' ? 'b-ga' : it.status === 'preview' ? 'b-preview' : 'b-other';
+    return '<span class="badge ' + cls + '">' + esc(it.statusText) + '</span>';
+  }
+  function card(it) {
+    var go = it.live
+      ? '<a href="/' + it.slug + '/">Read the explainer &rarr;</a>'
+      : '<span class="soon">Explainer coming soon</span>';
+    return '<article class="item">' +
+      '<div class="num">' + it.n + '</div>' +
+      '<h3>' + (it.top ? '<span class="star" title="Top 5">★ </span>' : '') + esc(it.title) + '</h3>' +
+      '<div class="meta"><span>' + esc(it.date) + '</span>' + badge(it) + '<span>' + esc(CATS[it.cat]) + '</span></div>' +
+      '<p>' + esc(it.text) + '</p>' +
+      '<div class="go">' + go + '</div>' +
+      '</article>';
+  }
+  function render() {
+    var rows = ITEMS.filter(function (it) {
+      return (state.cat === 'all' || it.cat === state.cat) &&
+             (state.status === 'all' || it.status === state.status) &&
+             (!state.top || it.top);
+    });
+    count.textContent = rows.length + ' of 20 shown';
+    if (!rows.length) { list.innerHTML = '<p class="count">Nothing matches these filters.</p>'; return; }
+    if (state.view === 'time') {
+      rows = rows.slice().sort(function (a, b) { return b.iso.localeCompare(a.iso); });
+      list.innerHTML = '<div class="timeline">' + rows.map(card).join('') + '</div>';
+    } else {
+      var html = '';
+      ['A', 'B', 'C', 'D'].forEach(function (c) {
+        var g = rows.filter(function (it) { return it.cat === c; });
+        if (g.length) html += '<div class="group-h">' + CATS[c] + '</div><div class="items">' + g.map(card).join('') + '</div>';
+      });
+      list.innerHTML = html;
+    }
+    document.querySelectorAll('.stack .layer').forEach(function (g) {
+      g.classList.toggle('on', state.cat === g.getAttribute('data-cat'));
+      g.setAttribute('aria-pressed', state.cat === g.getAttribute('data-cat') ? 'true' : 'false');
+    });
+    document.querySelectorAll('.chip').forEach(function (b) {
+      var f = b.getAttribute('data-f'), v = b.getAttribute('data-v');
+      var on = f === 'top' ? state.top : String(state[f]) === v;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  document.querySelectorAll('.chip').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var f = b.getAttribute('data-f'), v = b.getAttribute('data-v');
+      if (f === 'top') state.top = !state.top; else state[f] = v;
+      render();
+    });
+  });
+  document.querySelectorAll('.stack .layer').forEach(function (g) {
+    function pick() { var c = g.getAttribute('data-cat'); state.cat = state.cat === c ? 'all' : c; render(); }
+    g.addEventListener('click', pick);
+    g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+  });
+  render();
+})();
+</script>
+
+</body>
+</html>

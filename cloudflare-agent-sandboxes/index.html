@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloudflare Sandboxes — The Agent Lives in a Durable Object, the Shell Is Rented</title>
+<meta name="description" content="Cloudflare runs the agent loop in a Durable Object and starts a Linux container only when it needs one. Outbound handlers attach secrets the container never sees. How it fits together and what it costs.">
+<meta name="author" content="Anuj Sadani">
+<link rel="canonical" href="https://tech.anujsadani.in/cloudflare-agent-sandboxes/">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tech.anujsadani.in/cloudflare-agent-sandboxes/">
+<meta property="og:site_name" content="Anuj Sadani | Tech">
+<meta property="og:title" content="Cloudflare Sandboxes">
+<meta property="og:description" content="Cloudflare runs the agent loop in a Durable Object and starts a Linux container only when it needs one. Outbound handlers attach secrets the container never sees. How it fits together and what it costs.">
+<meta property="og:image" content="https://tech.anujsadani.in/assets/profile-pic.png">
+<meta property="article:published_time" content="2026-12-06">
+<meta property="article:author" content="Anuj Sadani">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Cloudflare Sandboxes",
+  "description": "Cloudflare runs the agent loop in a Durable Object and starts a Linux container only when it needs one. Outbound handlers attach secrets the container never sees. How it fits together and what it costs.",
+  "datePublished": "2026-12-06",
+  "url": "https://tech.anujsadani.in/cloudflare-agent-sandboxes/",
+  "mainEntityOfPage": "https://tech.anujsadani.in/cloudflare-agent-sandboxes/",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@id": "https://tech.anujsadani.in/#blog"
+  },
+  "author": {
+    "@type": "Person",
+    "@id": "https://anujsadani.in/#person",
+    "name": "Anuj Sadani",
+    "url": "https://anujsadani.in/"
+  }
+}
+</script>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,300;1,6..72,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/article.css">
+<style>
+  /* Inline diagrams follow the page theme through CSS variables. */
+  .dg { margin: 28px 0 8px; }
+  .dg svg { width: 100%; height: auto; display: block; }
+  .dg .box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+  .dg .box-hi { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 2; }
+  .dg .t { font: 600 15px var(--sans); fill: var(--text); }
+  .dg .s { font: 400 12px var(--mono); fill: var(--text-muted); }
+  .dg .k { font: 500 11px var(--mono); fill: var(--accent); letter-spacing: .06em; }
+  .dg .ar { stroke: var(--text-subtle); stroke-width: 2; fill: none; }
+  .dg .ah { fill: var(--text-subtle); }
+  .dg .bar-a { fill: var(--blue); }
+  .dg .bar-b { fill: var(--accent); }
+  .dg .track { fill: var(--bg-alt); }
+  .dg figcaption, .shot figcaption { color: var(--text-muted); font-size: 14px; margin-top: 8px; }
+  .shot { margin: 28px 0 8px; }
+  .shot img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); }
+  .series { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font: 500 13px var(--sans); margin: 56px 0 0; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  .series a { color: var(--accent); text-decoration: none; }
+  .series .muted { color: var(--text-subtle); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="/">Anuj Sadani | Tech</a>
+  <div class="nav-right">
+    <span>AI Infrastructure</span>
+    <span class="nav-tag">DEC 2026</span>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <span class="theme-icon-moon" aria-hidden="true">&#9790;</span>
+      <span class="theme-icon-sun" aria-hidden="true">&#9728;</span>
+    </button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <header class="hero">
+    <div class="hero-eyebrow">AI infra 2027 · #4 of 20 · Isolation</div>
+    <h1>Cloudflare Sandboxes: The Agent Lives in a Durable Object, the Shell Is Rented</h1>
+    <p class="hero-deck">Every other sandbox in this series puts the agent inside the box. Cloudflare keeps the agent outside, in a small stateful object, and starts a Linux container only when it needs a shell.</p>
+    <div class="hero-meta">
+      <span>December 2026</span>
+      <span class="hero-meta-sep">/</span>
+      <span>Part of <a href="/ai-infra-2027/">20 AI Infrastructure Releases to Know Before 2027</a></span>
+    </div>
+  </header>
+
+  <div class="banner">
+    <span class="banner-badge">2026</span>
+    <p>Sandboxes run on Cloudflare Containers and require the Workers Paid plan. The docs were reorganised in 2026 around the Durable Object container API, with a migration guide from Sandbox SDK 0.x.</p>
+  </div>
+
+  <div class="plain-english">
+    <div class="pe-label">In plain English</div>
+    <ul class="pe-list">
+      <li><span class="pe-num">1</span><div><strong>The agent is a Durable Object.</strong> A small, stateful, single-threaded object that holds the agent loop and its memory, and costs almost nothing while idle.</div></li>
+      <li><span class="pe-num">2</span><div><strong>Linux is on demand.</strong> When the agent needs to run code, its Durable Object starts a container, and it stops after an inactivity timeout.</div></li>
+      <li><span class="pe-num">3</span><div><strong>Secrets stay in your Worker.</strong> Outbound handlers intercept the container's requests and attach credentials it never sees.</div></li>
+    </ul>
+  </div>
+
+  <div class="toc" role="navigation" aria-label="Jump to section">
+    <div class="toc-label">Jump to</div>
+    <ol class="toc-list">
+      <li><span class="toc-num">01</span><a href="#shape">The shape</a></li>
+      <li><span class="toc-num">02</span><a href="#outbound">Outbound handlers</a></li>
+      <li><span class="toc-num">03</span><a href="#code">In code</a></li>
+      <li><span class="toc-num">04</span><a href="#cost">What idle costs</a></li>
+      <li><span class="toc-num">05</span><a href="#limits">Limits</a></li>
+      <li><span class="toc-num">06</span><a href="#short">The short version</a></li>
+    </ol>
+  </div>
+
+  <!-- ARTICLE-AUDIO:BEGIN -->
+  <!-- ARTICLE-AUDIO:END -->
+
+  <div class="section" id="shape">
+    <div class="section-label">01 · The shape</div>
+    <h2><a class="anchor" href="#shape">Agent outside the box, shell inside</a></h2>
+    <div class="prose">
+      <p>Cloudflare's Agents docs say "Each agent is a Durable Object," and the harness "is the capability that runs the agent loop." A Durable Object is a named, stateful instance with its own storage, addressed by ID, that wakes on a request and hibernates afterward.</p>
+      <p>When the agent needs Linux, its Durable Object calls <code>this.ctx.container.start()</code>. The container keeps running while the object is active and then for an inactivity timeout you set, up to six hours. Many agent turns never need a shell at all, and those never pay for one.</p>
+    </div>
+    <figure class="dg">
+      <svg viewBox="0 0 720 230" role="img" aria-labelledby="cf1t">
+        <title id="cf1t">The agent loop runs in a Durable Object. It starts a Linux container only when needed. All container egress goes through outbound handlers in the Worker, which attach secrets before forwarding to the internet.</title>
+        <defs><marker id="cf-m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <rect class="box-hi" x="10" y="40" width="200" height="140" rx="12"/>
+        <text class="k" x="28" y="66">DURABLE OBJECT</text>
+        <text class="t" x="28" y="92">Agent loop + memory</text>
+        <text class="s" x="28" y="116">always addressable</text>
+        <text class="s" x="28" y="136">hibernates when idle</text>
+        <text class="s" x="28" y="160">container.start() on need</text>
+        <rect class="box" x="265" y="40" width="190" height="140" rx="12"/>
+        <text class="k" x="283" y="66">CONTAINER (on demand)</text>
+        <text class="t" x="283" y="92">Linux shell</text>
+        <text class="s" x="283" y="116">enableInternet: false</text>
+        <text class="s" x="283" y="136">stops after timeout</text>
+        <text class="s" x="283" y="160">no secrets inside</text>
+        <rect class="box" x="510" y="40" width="200" height="140" rx="12"/>
+        <text class="k" x="528" y="66">OUTBOUND HANDLER</text>
+        <text class="t" x="528" y="92">WorkerEntrypoint</text>
+        <text class="s" x="528" y="116">checks host + protocol</text>
+        <text class="s" x="528" y="136">adds the token</text>
+        <text class="s" x="528" y="160">→ github.com, APIs</text>
+        <path class="ar" d="M212,110 L259,110" marker-end="url(#cf-m1)"/>
+        <path class="ar" d="M457,110 L504,110" marker-end="url(#cf-m1)"/>
+        <text class="s" x="10" y="214">The handler runs on the same machine as the container and has every Workers binding.</text>
+      </svg>
+      <figcaption>Diagram mine, based on Cloudflare's <a href="https://developers.cloudflare.com/sandbox/concepts/lifetime/">lifetime</a> and <a href="https://developers.cloudflare.com/containers/configuration/outbound-traffic/">outbound traffic</a> docs.</figcaption>
+    </figure>
+  </div>
+
+  <div class="section" id="outbound">
+    <div class="section-label">02 · Credentials</div>
+    <h2><a class="anchor" href="#outbound">Outbound handlers</a></h2>
+    <div class="prose">
+      <p>The docs describe outbound handlers as "WorkerEntrypoint classes that act as programmable egress proxies," and the key line is that "they can hold secrets that the container itself never sees." The container makes a plain request; your handler decides whether it is allowed and attaches the credential.</p>
+      <p>Because the handler is ordinary Worker code, it can do more than inject a header: log every request, enforce per-agent quotas, or rewrite URLs to an internal mirror. Starting the container with <code>enableInternet: false</code> blocks everything that is not intercepted.</p>
+    </div>
+  </div>
+
+  <div class="section" id="code">
+    <div class="section-label">03 · Hands on</div>
+    <h2><a class="anchor" href="#code">In code</a></h2>
+    <div class="code-block">
+      <div class="cb-label">Outbound handler that adds a GitHub token (adapted from Cloudflare's docs)</div>
+<pre><span class="tok-key">export class</span> GitHubAuth <span class="tok-key">extends</span> WorkerEntrypoint&lt;Env&gt; {
+  fetch(request: Request): Promise&lt;Response&gt; | Response {
+    <span class="tok-cmt">// For HTTPS, the intercept matches the TLS server name.</span>
+    <span class="tok-key">const</span> url = <span class="tok-key">new</span> URL(request.url);
+    <span class="tok-key">if</span> (url.protocol !== <span class="tok-str">"https:"</span> || url.hostname !== <span class="tok-str">"github.com"</span>) {
+      <span class="tok-key">return new</span> Response(<span class="tok-str">"Forbidden"</span>, { status: <span class="tok-val">403</span> });
+    }
+    <span class="tok-key">const</span> requestWithAuth = <span class="tok-key">new</span> Request(url, request);
+    requestWithAuth.headers.set(<span class="tok-str">"x-auth-token"</span>, <span class="tok-key">this</span>.env.SECRET);
+    <span class="tok-key">return</span> fetch(requestWithAuth, { redirect: <span class="tok-str">"manual"</span> });
+  }
+}
+
+<span class="tok-cmt">// In the Durable Object, before starting the container</span>
+<span class="tok-key">await this</span>.ctx.container!.interceptOutboundHttps(<span class="tok-str">"github.com"</span>, <span class="tok-key">this</span>.ctx.exports.GitHubAuth);
+
+container.start({ image: <span class="tok-str">"cloudflare/debian-trixie"</span>, entrypoint: [<span class="tok-str">"sleep"</span>, <span class="tok-str">"infinity"</span>], enableInternet: <span class="tok-val">false</span> });
+<span class="tok-key">const</span> proc = <span class="tok-key">await</span> container.exec([<span class="tok-str">"uname"</span>, <span class="tok-str">"-a"</span>]);</pre>
+    </div>
+    <div class="prose">
+      <p>Two details from the docs worth copying anywhere. Check host and protocol before attaching a credential. And use <code>redirect: "manual"</code>, so a redirect cannot carry the token to a host you did not approve. Note that <code>interceptOutboundHttp()</code> does not catch HTTPS; use the HTTPS variant for anything that carries a secret.</p>
+    </div>
+  </div>
+
+  <div class="section" id="cost">
+    <div class="section-label">04 · Money</div>
+    <h2><a class="anchor" href="#cost">What idle costs</a></h2>
+    <div class="prose">
+      <p>Precision matters here, because "zero idle cost" gets repeated loosely. The lifetime page says: "While an instance runs, Containers bill its memory and disk, whether or not anything inside it does work. After the instance stops, it is not billed." CPU is billed on active use, memory and disk on what is provisioned, in 10 ms increments.</p>
+      <p>So the idle cost is near zero for the agent (a hibernated Durable Object) and zero for the container only once it has stopped. The inactivity timeout is the setting that decides your bill. I'd start short, a few minutes, and lengthen only if container start time hurts.</p>
+    </div>
+    <div class="data-table">
+      <table class="fixed">
+        <colgroup><col style="width:30%"><col style="width:35%"><col style="width:35%"></colgroup>
+        <thead><tr><th>Instance type</th><th>vCPU / memory</th><th>Disk</th></tr></thead>
+        <tbody>
+          <tr><td>lite</td><td>1/16 vCPU · 256 MiB</td><td>2 GB</td></tr>
+          <tr><td>basic</td><td>1/4 vCPU · 1 GiB</td><td>4 GB</td></tr>
+          <tr><td>standard-1</td><td>1/2 vCPU · 4 GiB</td><td>8 GB</td></tr>
+          <tr><td>standard-4</td><td>4 vCPU · 12 GiB</td><td>20 GB</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section" id="limits">
+    <div class="section-label">05 · Before you build on it</div>
+    <h2><a class="anchor" href="#limits">Limits</a></h2>
+    <ul class="dl">
+      <li><strong>Disk is ephemeral.</strong> Snapshots (public beta, free during beta) save the root filesystem only, up to 20 GB, and expire after 30 days. For durable files, mount an R2 bucket.</li>
+      <li><strong>Small instances.</strong> The default ceiling is 4 vCPU and 12 GiB per instance. Heavy builds may not fit.</li>
+      <li><strong>128 intercept entries</strong> per container.</li>
+      <li><strong>Workers model.</strong> The agent is written in the Workers runtime. Moving an existing Python agent loop here is a rewrite, not a deploy.</li>
+    </ul>
+  </div>
+
+  <div class="callout">
+    <div class="callout-lbl">Dates</div>
+    <p>My research notes put Sandboxes' GA in April 2026. I could not find that date in Cloudflare's current docs, so I've left it out of the banner.</p>
+  </div>
+
+  <div class="section" id="short">
+    <div class="section-label">06 · The short version</div>
+    <h2><a class="anchor" href="#short">The frame to leave on</a></h2>
+    <div class="prose">
+      <p>Cloudflare inverts the usual sandbox design: a cheap, always-addressable agent outside, and a container rented only for the turns that need a shell. Outbound handlers make the credential proxy something you write, not something you configure.</p>
+      <p>If your agents mostly think and occasionally execute, this shape is cheaper than a VM per session. Set the inactivity timeout deliberately; it is the line between those two bills.</p>
+    </div>
+  </div>
+
+  <nav class="series" aria-label="Series navigation">
+    <a href="/docker-sandboxes/">← #3 Docker Sandboxes</a>
+    <a href="/ai-infra-2027/">All 20 releases</a>
+    <a href="/gke-agent-sandbox/">#5 GKE Agent Sandbox →</a>
+  </nav>
+
+</div>
+
+<footer>
+  <span>tech.anujsadani.in · December 2026</span>
+  <div class="footer-refs">
+    <a href="https://developers.cloudflare.com/sandbox/">Cloudflare Sandbox docs</a>
+    <a href="https://developers.cloudflare.com/sandbox/concepts/lifetime/">Container lifetime</a>
+    <a href="https://developers.cloudflare.com/containers/configuration/outbound-traffic/">Outbound traffic</a>
+    <a href="https://developers.cloudflare.com/containers/platform/pricing/">Containers pricing</a>
+    <a href="https://developers.cloudflare.com/agents/">Agents</a>
+    <a href="/ai-infra-2027/">Series</a>
+    <a href="/">← back to index</a>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+  })();
+</script>
+
+</body>
+</html>

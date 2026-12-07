@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Managed Agents on Bedrock — AWS Runs the Loop, Your Account Runs the Tools</title>
+<meta name="description" content="Claude Managed Agents for Amazon Bedrock puts Anthropic&#x27;s agent harness inside AWS: Bedrock runs the loop, tools run in AgentCore or on your own machines. Where each part runs, the IAM roles, and the real cost.">
+<meta name="author" content="Anuj Sadani">
+<link rel="canonical" href="https://tech.anujsadani.in/claude-managed-agents-bedrock/">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tech.anujsadani.in/claude-managed-agents-bedrock/">
+<meta property="og:site_name" content="Anuj Sadani | Tech">
+<meta property="og:title" content="Claude Managed Agents on Bedrock">
+<meta property="og:description" content="Claude Managed Agents for Amazon Bedrock puts Anthropic&#x27;s agent harness inside AWS: Bedrock runs the loop, tools run in AgentCore or on your own machines. Where each part runs, the IAM roles, and the real cost.">
+<meta property="og:image" content="https://tech.anujsadani.in/assets/profile-pic.png">
+<meta property="article:published_time" content="2026-12-06">
+<meta property="article:author" content="Anuj Sadani">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Claude Managed Agents on Bedrock",
+  "description": "Claude Managed Agents for Amazon Bedrock puts Anthropic's agent harness inside AWS: Bedrock runs the loop, tools run in AgentCore or on your own machines. Where each part runs, the IAM roles, and the real cost.",
+  "datePublished": "2026-12-06",
+  "url": "https://tech.anujsadani.in/claude-managed-agents-bedrock/",
+  "mainEntityOfPage": "https://tech.anujsadani.in/claude-managed-agents-bedrock/",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@id": "https://tech.anujsadani.in/#blog"
+  },
+  "author": {
+    "@type": "Person",
+    "@id": "https://anujsadani.in/#person",
+    "name": "Anuj Sadani",
+    "url": "https://anujsadani.in/"
+  }
+}
+</script>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,300;1,6..72,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/article.css">
+<style>
+  /* Inline diagrams follow the page theme through CSS variables. */
+  .dg { margin: 28px 0 8px; }
+  .dg svg { width: 100%; height: auto; display: block; }
+  .dg .box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+  .dg .box-hi { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 2; }
+  .dg .t { font: 600 15px var(--sans); fill: var(--text); }
+  .dg .s { font: 400 12px var(--mono); fill: var(--text-muted); }
+  .dg .k { font: 500 11px var(--mono); fill: var(--accent); letter-spacing: .06em; }
+  .dg .ar { stroke: var(--text-subtle); stroke-width: 2; fill: none; }
+  .dg .ah { fill: var(--text-subtle); }
+  .dg .bar-a { fill: var(--blue); }
+  .dg .bar-b { fill: var(--accent); }
+  .dg .track { fill: var(--bg-alt); }
+  .dg figcaption, .shot figcaption { color: var(--text-muted); font-size: 14px; margin-top: 8px; }
+  .shot { margin: 28px 0 8px; }
+  .shot img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); }
+  .series { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font: 500 13px var(--sans); margin: 56px 0 0; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  .series a { color: var(--accent); text-decoration: none; }
+  .series .muted { color: var(--text-subtle); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="/">Anuj Sadani | Tech</a>
+  <div class="nav-right">
+    <span>AI Infrastructure</span>
+    <span class="nav-tag">DEC 2026</span>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <span class="theme-icon-moon" aria-hidden="true">&#9790;</span>
+      <span class="theme-icon-sun" aria-hidden="true">&#9728;</span>
+    </button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <header class="hero">
+    <div class="hero-eyebrow">AI infra 2027 · #7 of 20 · Agent runtimes</div>
+    <h1>Claude Managed Agents on Bedrock: AWS Runs the Loop, Your Account Runs the Tools</h1>
+    <p class="hero-deck">The agent harness used to be code every team wrote. Here it is a managed service inside the cloud account you already govern, and the interesting design work is in where each piece runs.</p>
+    <div class="hero-meta">
+      <span>December 2026</span>
+      <span class="hero-meta-sep">/</span>
+      <span>Part of <a href="/ai-infra-2027/">20 AI Infrastructure Releases to Know Before 2027</a></span>
+    </div>
+  </header>
+
+  <div class="banner">
+    <span class="banner-badge">2 DEC 2026</span>
+    <p>Public preview (Anthropic's docs label it beta) in 14 AWS Regions. AWS operates it and treats it as a "Beta Service": its "API, IAM action names, and endpoints can change before general availability."</p>
+  </div>
+
+  <div class="plain-english">
+    <div class="pe-label">In plain English</div>
+    <ul class="pe-list">
+      <li><span class="pe-num">1</span><div><strong>Same harness, different operator.</strong> Anthropic's Managed Agents loop, run by AWS inside Bedrock, billed by AWS.</div></li>
+      <li><span class="pe-num">2</span><div><strong>Tools run in your account.</strong> Bash and file tools run in an AgentCore Runtime container or on your own machine, which only dials out.</div></li>
+      <li><span class="pe-num">3</span><div><strong>IAM roles everywhere.</strong> Separate roles for the caller, the session and the tool runner; no IAM user keys.</div></li>
+    </ul>
+  </div>
+
+  <div class="toc" role="navigation" aria-label="Jump to section">
+    <div class="toc-label">Jump to</div>
+    <ol class="toc-list">
+      <li><span class="toc-num">01</span><a href="#where">Where each part runs</a></li>
+      <li><span class="toc-num">02</span><a href="#iam">Three roles</a></li>
+      <li><span class="toc-num">03</span><a href="#cost">What it costs</a></li>
+      <li><span class="toc-num">04</span><a href="#vs">Bedrock or Claude API?</a></li>
+      <li><span class="toc-num">05</span><a href="#caveats">Caveats</a></li>
+      <li><span class="toc-num">06</span><a href="#short">The short version</a></li>
+    </ol>
+  </div>
+
+  <!-- ARTICLE-AUDIO:BEGIN -->
+  <!-- ARTICLE-AUDIO:END -->
+
+  <div class="section" id="where">
+    <div class="section-label">01 · Architecture</div>
+    <h2><a class="anchor" href="#where">Where each part runs</a></h2>
+    <div class="prose">
+      <p>AWS's docs have a section titled "Where each part runs," and it is the most useful page on the product. The loop and session history live in Bedrock. The tools that touch your systems live in your account.</p>
+    </div>
+    <figure class="dg">
+      <svg viewBox="0 0 720 270" role="img" aria-labelledby="mb1t">
+        <title id="mb1t">Amazon Bedrock runs the agent API, the loop, session history and model inference. In the customer account, a tool runner in AgentCore Runtime or on a self-hosted machine runs bash and file tools and connects outbound only. MCP tools go through AgentCore Gateway. Custom tools run in the customer's application.</title>
+        <defs><marker id="mb-m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <rect class="box-hi" x="10" y="20" width="260" height="230" rx="12"/>
+        <text class="k" x="28" y="46">AMAZON BEDROCK (AWS-OPERATED)</text>
+        <text class="t" x="28" y="76">Agent API + loop</text>
+        <text class="s" x="28" y="102">session history</text>
+        <text class="s" x="28" y="124">memory stores</text>
+        <text class="s" x="28" y="146">model inference</text>
+        <text class="s" x="28" y="168">  (as the session role)</text>
+        <rect class="box" x="330" y="20" width="380" height="230" rx="12"/>
+        <text class="k" x="348" y="46">YOUR AWS ACCOUNT</text>
+        <rect class="box" x="348" y="62" width="170" height="80" rx="10"/>
+        <text class="t" x="362" y="86">Tool runner</text>
+        <text class="s" x="362" y="108">AgentCore Runtime</text>
+        <text class="s" x="362" y="126">or self-hosted</text>
+        <rect class="box" x="530" y="62" width="165" height="80" rx="10"/>
+        <text class="t" x="544" y="86">AgentCore</text>
+        <text class="s" x="544" y="108">Gateway → MCP</text>
+        <text class="s" x="544" y="126">tools</text>
+        <rect class="box" x="348" y="156" width="347" height="80" rx="10"/>
+        <text class="t" x="362" y="180">Your application</text>
+        <text class="s" x="362" y="202">custom tools, starts sessions,</text>
+        <text class="s" x="362" y="220">reads events</text>
+        <path class="ar" d="M344,100 L276,100" marker-end="url(#mb-m1)"/>
+        <text class="s" x="282" y="92">out</text>
+        <path class="ar" d="M272,140 L524,110" marker-end="url(#mb-m1)" stroke-dasharray="5 5"/>
+      </svg>
+      <figcaption>Solid arrow: the tool runner "connects out to the service over TLS and accepts no inbound connections." Dashed: MCP calls go to your AgentCore Gateway as the session role. Diagram mine, from the <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/claude-managed-agents-bedrock.html">AWS docs</a>.</figcaption>
+    </figure>
+    <div class="prose">
+      <p>There is no environments API. An environment is just an identifier: the ARN of an AgentCore Runtime (one container per session), or your project ARN with <code>/anthropic-self-hosted</code> for machines you run yourself. Skills are files baked into that image or present on that machine.</p>
+    </div>
+  </div>
+
+  <div class="section" id="iam">
+    <div class="section-label">02 · Permissions</div>
+    <h2><a class="anchor" href="#iam">Three roles</a></h2>
+    <ul class="dl">
+      <li><strong>Caller.</strong> Your application's role. Allowed the Anthropic actions on the project, explicitly denied <code>CreateAnthropicSessionConnection</code>, so a caller can never pretend to be a tool runner.</li>
+      <li><strong>Session role.</strong> Assumed by Bedrock for each session. Invokes the model, invokes your AgentCore runtime and gateway. It must carry the tag <code>ManagedAgentsExecutionRole=enabled</code>.</li>
+      <li><strong>Tool runner role.</strong> What the container runs as: ECR pull, logs, and the right to connect a session.</li>
+    </ul>
+    <div class="prose">
+      <p>The docs carry a warning I'd print on the wall: "The tool runner runs each bash command as the tool runner's operating-system user, with no sandbox around the command." Any command the model runs can use the tool runner role's credentials. Scope that role as if the model will try everything it allows, because over enough sessions it will.</p>
+    </div>
+  </div>
+
+  <div class="section" id="cost">
+    <div class="section-label">03 · Money</div>
+    <h2><a class="anchor" href="#cost">What it costs</a></h2>
+    <div class="prose">
+      <p>The short summaries say "no separate charge." The AWS docs are more careful: "During preview, there's no additional charge for Claude Managed Agents for Amazon Bedrock." You still pay Bedrock model rates, AgentCore Runtime for session time, S3 for files, plus ECR and CloudWatch Logs storage even when idle. Tool calls under the auto-approval policy also use model tokens. Pricing is "subject to change at general availability."</p>
+      <p>On the Claude API, Managed Agents bill $0.08 per session-hour of running time on top of tokens. Anthropic's pricing page says those rates do not apply on Bedrock; AWS bills there instead.</p>
+    </div>
+  </div>
+
+  <div class="section" id="vs">
+    <div class="section-label">04 · Choosing</div>
+    <h2><a class="anchor" href="#vs">Bedrock or the Claude API?</a></h2>
+    <div class="data-table">
+      <table class="fixed">
+        <colgroup><col style="width:30%"><col style="width:35%"><col style="width:35%"></colgroup>
+        <thead><tr><th></th><th>Claude API</th><th>Bedrock</th></tr></thead>
+        <tbody>
+          <tr><td>Operator</td><td>Anthropic</td><td>AWS</td></tr>
+          <tr><td>Sandboxes</td><td>Anthropic cloud or self-hosted providers</td><td>AgentCore Runtime or self-hosted</td></tr>
+          <tr><td>MCP</td><td>Remote servers; MCP tunnels (research preview)</td><td>Through AgentCore Gateway</td></tr>
+          <tr><td>Identity</td><td>Workspace API keys, federation</td><td>IAM roles only</td></tr>
+          <tr><td>Billing</td><td>Tokens + $0.08/session-hour</td><td>AWS bill; no feature fee in preview</td></tr>
+          <tr><td>Terraform</td><td><code>anthropic_beta_agent</code> etc.</td><td><code>platform = "bedrock"</code>, <code>anthropic_beta_bedrock_*</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prose">
+      <p>If your data, tools and auditors already live in AWS, Bedrock is the obvious fit: IAM, CloudTrail and CloudWatch apply without adding a vendor. If you want the newest Managed Agents features first, the Claude API gets them first; MCP tunnels, for example, are Claude API only.</p>
+    </div>
+  </div>
+
+  <div class="section" id="caveats">
+    <div class="section-label">05 · Before you build on it</div>
+    <h2><a class="anchor" href="#caveats">Caveats</a></h2>
+    <ul class="dl">
+      <li><strong>IAM roles only.</strong> Requests signed with IAM user or root credentials get HTTP 403.</li>
+      <li><strong>Geography-prefixed model IDs.</strong> Use <code>us.anthropic.claude-sonnet-5-5</code>, not a bare model name.</li>
+      <li><strong>Different endpoint from the Messages API on Bedrock.</strong> Managed Agents use <code>bedrock.{region}.amazonaws.com/anthropic</code>; don't mix them up with the Bedrock Messages endpoint.</li>
+      <li><strong>Preview churn.</strong> Action names and endpoints may change. Keep IAM policies in code so a rename is one change.</li>
+    </ul>
+  </div>
+
+  <div class="section" id="short">
+    <div class="section-label">06 · The short version</div>
+    <h2><a class="anchor" href="#short">The frame to leave on</a></h2>
+    <div class="prose">
+      <p>Managed Agents on Bedrock split the agent cleanly: the loop is AWS's problem, the tools are yours, and IAM sits on every edge. That split is the right one for regulated teams.</p>
+      <p>The part that still needs your design is the tool runner. It runs model-chosen commands with its role's permissions and no inner sandbox, so its role is your real blast radius.</p>
+    </div>
+  </div>
+
+  <nav class="series" aria-label="Series navigation">
+    <a href="/anthropic-terraform-provider/">← #6 Anthropic Terraform provider</a>
+    <a href="/ai-infra-2027/">All 20 releases</a>
+    <a href="/foundry-agent-service/">#8 Foundry Agent Service →</a>
+  </nav>
+
+</div>
+
+<footer>
+  <span>tech.anujsadani.in · December 2026</span>
+  <div class="footer-refs">
+    <a href="https://claude.com/resources/articles/claude-managed-agents-for-amazon-bedrock">Anthropic announcement</a>
+    <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/claude-managed-agents-bedrock.html">AWS docs</a>
+    <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/claude-managed-agents-bedrock-account-setup.md">AWS account setup</a>
+    <a href="https://platform.claude.com/docs/en/managed-agents/amazon-bedrock">Claude docs: Bedrock</a>
+    <a href="https://platform.claude.com/docs/en/managed-agents/overview">Managed Agents overview</a>
+    <a href="/ai-infra-2027/">Series</a>
+    <a href="/">← back to index</a>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+  })();
+</script>
+
+</body>
+</html>

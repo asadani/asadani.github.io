@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenTelemetry GenAI Conventions — A Shared Vocabulary for Agent Traces, Still Marked Development</title>
+<meta name="description" content="The OpenTelemetry GenAI semantic conventions moved to their own repository with MCP coverage. The span names and attributes to use, what is stable and what is not, and how I&#x27;d adopt them now.">
+<meta name="author" content="Anuj Sadani">
+<link rel="canonical" href="https://tech.anujsadani.in/otel-genai-conventions/">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tech.anujsadani.in/otel-genai-conventions/">
+<meta property="og:site_name" content="Anuj Sadani | Tech">
+<meta property="og:title" content="OpenTelemetry GenAI conventions">
+<meta property="og:description" content="The OpenTelemetry GenAI semantic conventions moved to their own repository with MCP coverage. The span names and attributes to use, what is stable and what is not, and how I&#x27;d adopt them now.">
+<meta property="og:image" content="https://tech.anujsadani.in/assets/profile-pic.png">
+<meta property="article:published_time" content="2026-12-06">
+<meta property="article:author" content="Anuj Sadani">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "OpenTelemetry GenAI conventions",
+  "description": "The OpenTelemetry GenAI semantic conventions moved to their own repository with MCP coverage. The span names and attributes to use, what is stable and what is not, and how I'd adopt them now.",
+  "datePublished": "2026-12-06",
+  "url": "https://tech.anujsadani.in/otel-genai-conventions/",
+  "mainEntityOfPage": "https://tech.anujsadani.in/otel-genai-conventions/",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@id": "https://tech.anujsadani.in/#blog"
+  },
+  "author": {
+    "@type": "Person",
+    "@id": "https://anujsadani.in/#person",
+    "name": "Anuj Sadani",
+    "url": "https://anujsadani.in/"
+  }
+}
+</script>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,300;1,6..72,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/article.css">
+<style>
+  /* Inline diagrams follow the page theme through CSS variables. */
+  .dg { margin: 28px 0 8px; }
+  .dg svg { width: 100%; height: auto; display: block; }
+  .dg .box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+  .dg .box-hi { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 2; }
+  .dg .t { font: 600 15px var(--sans); fill: var(--text); }
+  .dg .s { font: 400 12px var(--mono); fill: var(--text-muted); }
+  .dg .k { font: 500 11px var(--mono); fill: var(--accent); letter-spacing: .06em; }
+  .dg .ar { stroke: var(--text-subtle); stroke-width: 2; fill: none; }
+  .dg .ah { fill: var(--text-subtle); }
+  .dg .bar-a { fill: var(--blue); }
+  .dg .bar-b { fill: var(--accent); }
+  .dg .track { fill: var(--bg-alt); }
+  .dg figcaption, .shot figcaption { color: var(--text-muted); font-size: 14px; margin-top: 8px; }
+  .shot { margin: 28px 0 8px; }
+  .shot img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); }
+  .series { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font: 500 13px var(--sans); margin: 56px 0 0; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  .series a { color: var(--accent); text-decoration: none; }
+  .series .muted { color: var(--text-subtle); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="/">Anuj Sadani | Tech</a>
+  <div class="nav-right">
+    <span>AI Infrastructure</span>
+    <span class="nav-tag">DEC 2026</span>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <span class="theme-icon-moon" aria-hidden="true">&#9790;</span>
+      <span class="theme-icon-sun" aria-hidden="true">&#9728;</span>
+    </button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <header class="hero">
+    <div class="hero-eyebrow">AI infra 2027 · #15 of 20 · Governance</div>
+    <h1>OpenTelemetry GenAI Conventions: A Shared Vocabulary for Agent Traces, Still Marked Development</h1>
+    <p class="hero-deck">Every agent framework emits traces, and until recently every one named things differently. The GenAI conventions are the fix. They are good enough to adopt and not stable enough to trust blindly.</p>
+    <div class="hero-meta">
+      <span>December 2026</span>
+      <span class="hero-meta-sep">/</span>
+      <span>Part of <a href="/ai-infra-2027/">20 AI Infrastructure Releases to Know Before 2027</a></span>
+    </div>
+  </header>
+
+  <div class="banner">
+    <span class="banner-badge">2026</span>
+    <p>The conventions now live in <code>open-telemetry/semantic-conventions-genai</code>, covering client spans, metrics, events and MCP. Documents carry "Status: Development." Some shared attributes are stable; the GenAI-specific ones are not.</p>
+  </div>
+
+  <div class="plain-english">
+    <div class="pe-label">In plain English</div>
+    <ul class="pe-list">
+      <li><span class="pe-num">1</span><div><strong>Common names for common things.</strong> A model call, a tool call and an agent invocation each get a standard span name and attributes.</div></li>
+      <li><span class="pe-num">2</span><div><strong>MCP is covered.</strong> MCP client calls have their own conventions, so tool traffic can be traced across vendors.</div></li>
+      <li><span class="pe-num">3</span><div><strong>Not stable.</strong> Names can still change. Pin the version you implement against.</div></li>
+    </ul>
+  </div>
+
+  <div class="toc" role="navigation" aria-label="Jump to section">
+    <div class="toc-label">Jump to</div>
+    <ol class="toc-list">
+      <li><span class="toc-num">01</span><a href="#why">Why it matters for agents</a></li>
+      <li><span class="toc-num">02</span><a href="#trace">An agent turn as a trace</a></li>
+      <li><span class="toc-num">03</span><a href="#attrs">The attributes to know</a></li>
+      <li><span class="toc-num">04</span><a href="#status">Stable vs development</a></li>
+      <li><span class="toc-num">05</span><a href="#adopt">How I'd adopt it</a></li>
+      <li><span class="toc-num">06</span><a href="#short">The short version</a></li>
+    </ol>
+  </div>
+
+  <!-- ARTICLE-AUDIO:BEGIN -->
+  <!-- ARTICLE-AUDIO:END -->
+
+  <div class="section" id="why">
+    <div class="section-label">01 · The problem</div>
+    <h2><a class="anchor" href="#why">Why it matters for agents</a></h2>
+    <div class="prose">
+      <p>A single agent turn can touch a model provider, three MCP servers, a sandbox and a sub-agent, each instrumented by a different library. Without shared names, your tracing backend sees five dialects and cannot answer simple questions: which tool is slowest, which model costs most per session, where did the error start.</p>
+      <p>Several runtimes in this series already lean on these conventions. Foundry registers external agents by an OpenTelemetry agent ID, and Anthropic's Terraform provider manages telemetry destinations. The vocabulary is becoming the integration point.</p>
+    </div>
+  </div>
+
+  <div class="section" id="trace">
+    <div class="section-label">02 · Shape</div>
+    <h2><a class="anchor" href="#trace">An agent turn as a trace</a></h2>
+    <figure class="dg">
+      <svg viewBox="0 0 720 240" role="img" aria-labelledby="ot1t">
+        <title id="ot1t">A trace for one agent turn: an invoke_agent span contains a chat span for the model call, an execute_tool span for a local tool, and an MCP tools/call span for a remote tool, each with standard attributes.</title>
+        <rect class="box-hi" x="10" y="20" width="700" height="40" rx="8"/>
+        <text class="t" x="24" y="46">invoke_agent support-agent</text>
+        <text class="s" x="420" y="46">gen_ai.operation.name=invoke_agent</text>
+        <rect class="box" x="40" y="76" width="300" height="40" rx="8"/>
+        <text class="t" x="54" y="102">chat claude-sonnet-5-5</text>
+        <text class="s" x="360" y="102">gen_ai.usage.input_tokens, output_tokens</text>
+        <rect class="box" x="200" y="132" width="250" height="40" rx="8"/>
+        <text class="t" x="214" y="158">execute_tool lookup_order</text>
+        <text class="s" x="470" y="158">gen_ai.tool.name, tool.call.id</text>
+        <rect class="box" x="330" y="188" width="280" height="40" rx="8"/>
+        <text class="t" x="344" y="214">tools/call refund_order</text>
+        <text class="s" x="620" y="214">mcp.*</text>
+      </svg>
+      <figcaption>Span names follow the conventions' patterns: <code>invoke_agent {agent}</code>, <code>{operation} {model}</code>, <code>execute_tool {tool}</code>, <code>{mcp.method.name} {tool}</code>. Bars show nesting and rough timing. Diagram mine.</figcaption>
+    </figure>
+  </div>
+
+  <div class="section" id="attrs">
+    <div class="section-label">03 · Reference</div>
+    <h2><a class="anchor" href="#attrs">The attributes to know</a></h2>
+    <div class="data-table">
+      <table class="fixed">
+        <colgroup><col style="width:44%"><col style="width:56%"></colgroup>
+        <thead><tr><th>Attribute</th><th>What it holds</th></tr></thead>
+        <tbody>
+          <tr><td class="td-mono">gen_ai.operation.name</td><td>Required. <code>chat</code>, <code>execute_tool</code>, <code>invoke_agent</code>, <code>embeddings</code>, <code>create_agent</code>…</td></tr>
+          <tr><td class="td-mono">gen_ai.provider.name</td><td>Required. <code>anthropic</code>, <code>openai</code>, <code>aws.bedrock</code>, <code>gcp.gen_ai</code>…</td></tr>
+          <tr><td class="td-mono">gen_ai.request.model</td><td>Model asked for; <code>gen_ai.response.model</code> is what answered</td></tr>
+          <tr><td class="td-mono">gen_ai.usage.input_tokens / output_tokens</td><td>Token counts; also <code>cache_read.input_tokens</code> and <code>reasoning.output_tokens</code></td></tr>
+          <tr><td class="td-mono">gen_ai.conversation.id</td><td>Ties spans from one session together</td></tr>
+          <tr><td class="td-mono">gen_ai.tool.name / tool.call.id</td><td>Required on tool spans; arguments and results are opt-in</td></tr>
+          <tr><td class="td-mono">mcp.method.name</td><td>Required on MCP spans; plus <code>mcp.protocol.version</code>, <code>mcp.session.id</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prose">
+      <p>Two details I'd act on. The cache-read token attribute is how you measure whether prompt caching is working, which matters for the cost argument in <a href="/llm-d-1-0/">llm-d</a>. And tool arguments and results are opt-in for a reason: they carry user data. Leave them off by default and turn them on per environment.</p>
+    </div>
+  </div>
+
+  <div class="section" id="status">
+    <div class="section-label">04 · Maturity</div>
+    <h2><a class="anchor" href="#status">Stable vs development</a></h2>
+    <div class="prose">
+      <p>Popular write-ups call the GenAI conventions stable. The repository says otherwise: documents are marked "Status: Development." Shared attributes such as <code>error.type</code>, <code>server.address</code> and <code>server.port</code> are stable; the <code>gen_ai.*</code> and <code>mcp.*</code> attributes are development. Development means names can change between versions without a deprecation path.</p>
+      <p>One more moving part: <code>mcp.session.id</code> exists in the MCP conventions, while the <a href="/mcp-2026-stateless/">2026-07-28 MCP spec</a> removed protocol sessions. Expect the MCP conventions to change to match.</p>
+    </div>
+  </div>
+
+  <div class="section" id="adopt">
+    <div class="section-label">05 · Practice</div>
+    <h2><a class="anchor" href="#adopt">How I'd adopt it now</a></h2>
+    <ul class="dl">
+      <li><strong>Use the names.</strong> Emit the convention's span names and attributes rather than inventing your own. Renaming later is cheaper from a standard than from a dialect.</li>
+      <li><strong>Pin a version.</strong> Record which conventions version each service implements, as a resource attribute or in your instrumentation config.</li>
+      <li><strong>Normalise at the collector.</strong> Put attribute renames in the OpenTelemetry Collector's transform processor, so a convention change is one config edit, not a redeploy of every agent.</li>
+      <li><strong>Dashboards on stable fields first.</strong> Alert on <code>error.type</code> and latency; treat token and tool dashboards as likely to need edits.</li>
+    </ul>
+  </div>
+
+  <div class="callout">
+    <div class="callout-lbl">Dates and versions</div>
+    <p>My notes said the move happened on 12 June 2026 at v1.42.0. I could not confirm either from the repository, which currently links to upstream conventions at v1.45.0, so the banner gives neither.</p>
+  </div>
+
+  <div class="section" id="short">
+    <div class="section-label">06 · The short version</div>
+    <h2><a class="anchor" href="#short">The frame to leave on</a></h2>
+    <div class="prose">
+      <p>The GenAI conventions give agent traces a shared vocabulary across model calls, tools and MCP. That is the only way to debug an agent stack built from five vendors.</p>
+      <p>Adopt the names now, pin the version, and keep renames in the collector. "Development" is a warning about change, not a reason to wait.</p>
+    </div>
+  </div>
+
+  <nav class="series" aria-label="Series navigation">
+    <a href="/mcp-2026-stateless/">← #14 MCP 2026 spec</a>
+    <a href="/ai-infra-2027/">All 20 releases</a>
+    <a href="/aws-p7-rubin-trainium3sr/">#16 P7-Rubin and Trainium 3SR →</a>
+  </nav>
+
+</div>
+
+<footer>
+  <span>tech.anujsadani.in · December 2026</span>
+  <div class="footer-refs">
+    <a href="https://github.com/open-telemetry/semantic-conventions-genai">semantic-conventions-genai</a>
+    <a href="https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-spans.md">GenAI spans</a>
+    <a href="https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/execute-tool.md">Tool execution spans</a>
+    <a href="https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/mcp.md">MCP conventions</a>
+    <a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/">Old location</a>
+    <a href="/ai-infra-2027/">Series</a>
+    <a href="/">← back to index</a>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hugging Face Container Repos — A Registry, Not a Runtime</title>
+<meta name="description" content="Hugging Face now hosts OCI container images at cr.hf.co. It is a registry, not an agent runtime, and its chunk-level uploads trade bandwidth for storage.">
+<meta name="author" content="Anuj Sadani">
+<link rel="canonical" href="https://tech.anujsadani.in/hf-container-repos/">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tech.anujsadani.in/hf-container-repos/">
+<meta property="og:site_name" content="Anuj Sadani | Tech">
+<meta property="og:title" content="Hugging Face Container Repos">
+<meta property="og:description" content="Hugging Face now hosts OCI container images at cr.hf.co. It is a registry, not an agent runtime, and its chunk-level uploads trade bandwidth for storage.">
+<meta property="og:image" content="https://tech.anujsadani.in/assets/profile-pic.png">
+<meta property="article:published_time" content="2026-12-06">
+<meta property="article:author" content="Anuj Sadani">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Hugging Face Container Repos",
+  "description": "Hugging Face now hosts OCI container images at cr.hf.co. It is a registry, not an agent runtime, and its chunk-level uploads trade bandwidth for storage.",
+  "datePublished": "2026-12-06",
+  "url": "https://tech.anujsadani.in/hf-container-repos/",
+  "mainEntityOfPage": "https://tech.anujsadani.in/hf-container-repos/",
+  "inLanguage": "en",
+  "isPartOf": { "@id": "https://tech.anujsadani.in/#blog" },
+  "author": {
+    "@type": "Person",
+    "@id": "https://anujsadani.in/#person",
+    "name": "Anuj Sadani",
+    "url": "https://anujsadani.in/"
+  }
+}
+</script>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,300;1,6..72,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/article.css">
+<style>
+  /* Inline diagrams follow the page theme through CSS variables. */
+  .dg { margin: 28px 0 8px; }
+  .dg svg { width: 100%; height: auto; display: block; }
+  .dg .box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+  .dg .box-hi { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 2; }
+  .dg .t { font: 600 15px var(--sans); fill: var(--text); }
+  .dg .s { font: 400 12px var(--mono); fill: var(--text-muted); }
+  .dg .k { font: 500 11px var(--mono); fill: var(--accent); letter-spacing: .06em; }
+  .dg .ar { stroke: var(--text-subtle); stroke-width: 2; fill: none; }
+  .dg .ah { fill: var(--text-subtle); }
+  .dg .bar-a { fill: var(--blue); }
+  .dg .bar-b { fill: var(--accent); }
+  .dg .track { fill: var(--bg-alt); }
+  .dg figcaption, .shot figcaption { color: var(--text-muted); font-size: 14px; margin-top: 8px; }
+  .shot { margin: 28px 0 8px; }
+  .shot img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); }
+  .series { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font: 500 13px var(--sans); margin: 56px 0 0; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  .series a { color: var(--accent); text-decoration: none; }
+  .series .muted { color: var(--text-subtle); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="/">Anuj Sadani | Tech</a>
+  <div class="nav-right">
+    <span>AI Infrastructure</span>
+    <span class="nav-tag">DEC 2026</span>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <span class="theme-icon-moon" aria-hidden="true">&#9790;</span>
+      <span class="theme-icon-sun" aria-hidden="true">&#9728;</span>
+    </button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+
+  <header class="hero">
+    <div class="hero-eyebrow">AI infra 2027 · #11 of 20 · Packaging</div>
+    <h1>Hugging Face Container Repos: A Registry, Not a Runtime</h1>
+    <p class="hero-deck">Hugging Face now hosts container images next to the models they serve. The interesting part is not the hosting. It is a storage trade most teams will miss.</p>
+    <div class="hero-meta">
+      <span>December 2026</span>
+      <span class="hero-meta-sep">/</span>
+      <span>Part of <a href="/ai-infra-2027/">20 AI Infrastructure Releases to Know Before 2027</a></span>
+    </div>
+  </header>
+
+  <div class="banner">
+    <span class="banner-badge">4 DEC 2026</span>
+    <p>Container Repos are opt-in: turn them on in your account or organization settings. Hugging Face does not label the feature GA or beta on the announcement or the docs.</p>
+  </div>
+
+  <div class="plain-english">
+    <div class="pe-label">In plain English</div>
+    <ul class="pe-list">
+      <li><span class="pe-num">1</span><div><strong>It is a registry.</strong> You push and pull ordinary Docker/OCI images at <code>cr.hf.co</code>. It competes with Docker Hub and ECR, not with Docker's runtime.</div></li>
+      <li><span class="pe-num">2</span><div><strong>Its own client uploads less.</strong> <code>hf containers</code> sends only the chunks of a layer that changed since the last push.</div></li>
+      <li><span class="pe-num">3</span><div><strong>It stores more.</strong> To make that work, layers are kept uncompressed and billed at that size. Bandwidth goes down, storage goes up.</div></li>
+    </ul>
+  </div>
+
+  <div class="toc" role="navigation" aria-label="Jump to section">
+    <div class="toc-label">Jump to</div>
+    <ol class="toc-list">
+      <li><span class="toc-num">01</span><a href="#what-shipped">What shipped</a></li>
+      <li><span class="toc-num">02</span><a href="#registry-not-runtime">A registry, not a runtime</a></li>
+      <li><span class="toc-num">03</span><a href="#upload">How the upload saving works</a></li>
+      <li><span class="toc-num">04</span><a href="#storage">The storage bill</a></li>
+      <li><span class="toc-num">05</span><a href="#try-it">Try it</a></li>
+      <li><span class="toc-num">06</span><a href="#where-it-fits">Where it fits</a></li>
+      <li><span class="toc-num">07</span><a href="#caveats">Caveats</a></li>
+      <li><span class="toc-num">08</span><a href="#short">The short version</a></li>
+    </ol>
+  </div>
+
+  <!-- ARTICLE-AUDIO:BEGIN -->
+  <!-- ARTICLE-AUDIO:END -->
+
+  <div class="section" id="what-shipped">
+    <div class="section-label">01 · What shipped</div>
+    <h2><a class="anchor" href="#what-shipped">Images now live next to weights and datasets</a></h2>
+    <div class="prose">
+      <p>On 4 December 2026, Hugging Face added Container Repos to the Hub. Once you switch them on, you can create a repository that holds Docker and OCI images, served from <code>cr.hf.co/&lt;namespace&gt;/&lt;name&gt;</code>, beside the models, datasets and Spaces your organization already keeps there. Members, roles, visibility and access tokens are the ones you already have.</p>
+      <p>The tooling list is broad. Per the <a href="https://huggingface.co/docs/hub/container-repos">documentation</a>, Docker, Podman, containerd and Kubernetes, crane, skopeo, ORAS, Helm and cosign "work as they are", with multi-arch images and referrers. Layers can be up to 100 GB and manifests up to 4 MiB.</p>
+    </div>
+    <figure class="shot">
+      <img src="https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/hub/containers/vllm-container-repo-light.png" alt="The vLLM container repository on the Hugging Face Hub, showing image tags, supported architectures and a Docker pull command" loading="lazy">
+      <figcaption>A container repository on the Hub: tags, architectures and the pull command. Image: Hugging Face, from the <a href="https://huggingface.co/docs/hub/container-repos">Container Repos documentation</a>.</figcaption>
+    </figure>
+  </div>
+
+  <div class="section" id="registry-not-runtime">
+    <div class="section-label">02 · The distinction</div>
+    <h2><a class="anchor" href="#registry-not-runtime">A registry, not a runtime</a></h2>
+    <div class="prose">
+      <p>This release landed in the same weeks as a run of agent sandbox launches, and it is easy to file it under the same heading. It does not belong there. The announcement never mentions agents or harnesses. Container Repos solve distribution: getting a built image from where it was made to where it runs. Docker Sandboxes, AWS Nitro Sandboxes and GKE Agent Sandbox solve runtime isolation: what happens once it is running.</p>
+      <p>A team can need one without the other. If you ship a 20 GB vLLM image every week, distribution is your problem. If an agent runs code it wrote, isolation is.</p>
+    </div>
+    <figure class="dg">
+      <svg viewBox="0 0 720 210" role="img" aria-labelledby="dg1t">
+        <title id="dg1t">Image lifecycle: build, then registry, then runtime. Container Repos sit in the registry stage; agent sandboxes sit in the runtime stage.</title>
+        <defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <rect class="box" x="10" y="50" width="190" height="110" rx="12"/>
+        <text class="k" x="28" y="78">BUILD</text>
+        <text class="t" x="28" y="104">Dockerfile, CI</text>
+        <text class="s" x="28" y="128">vLLM, PyTorch,</text>
+        <text class="s" x="28" y="146">CUDA base layers</text>
+        <rect class="box-hi" x="265" y="30" width="190" height="150" rx="12"/>
+        <text class="k" x="283" y="58">DISTRIBUTE · REGISTRY</text>
+        <text class="t" x="283" y="84">HF Container Repos</text>
+        <text class="s" x="283" y="108">Docker Hub · GHCR</text>
+        <text class="s" x="283" y="126">ECR · Artifact Registry</text>
+        <text class="s" x="283" y="144">ACR · NGC · Harbor</text>
+        <text class="s" x="283" y="166">this release lives here</text>
+        <rect class="box" x="520" y="50" width="190" height="110" rx="12"/>
+        <text class="k" x="538" y="78">RUN · RUNTIME</text>
+        <text class="t" x="538" y="104">Kubernetes, VMs</text>
+        <text class="s" x="538" y="128">Agent sandboxes:</text>
+        <text class="s" x="538" y="146">Docker, Nitro, GKE</text>
+        <path class="ar" d="M204,105 L259,105" marker-end="url(#m1)"/>
+        <path class="ar" d="M459,105 L514,105" marker-end="url(#m1)"/>
+      </svg>
+      <figcaption>Arrows show the order an image moves in. Container Repos change the middle box. The agent-isolation releases in this series change the right-hand box.</figcaption>
+    </figure>
+  </div>
+
+  <div class="section" id="upload">
+    <div class="section-label">03 · The mechanism</div>
+    <h2><a class="anchor" href="#upload">How the upload saving works</a></h2>
+    <div class="prose">
+      <p>A standard registry thinks in whole layers. Change one dependency inside a 2 GB layer and the layer gets a new digest, so <code>docker push</code> uploads all 2 GB again.</p>
+      <p>Hugging Face's client, <code>hf containers</code>, stores layers <em>uncompressed</em> on Xet, the chunk-level deduplicating storage the Hub already uses for models and its Storage Buckets. Because the bytes are not compressed, unchanged regions of a rebuilt layer still look identical, and Xet can skip them. The docs' own example: rebuild a 2 GB layer after updating 100 MB of dependencies, and if Xet can reuse the other 1.9 GB, you upload roughly 100 MB.</p>
+      <p>Pulls benefit too. The docs say a pull "downloads layers over many connections and unpacks them as they arrive, with nothing to decompress." Hugging Face gives no number for the speed-up, so I won't either.</p>
+    </div>
+  </div>
+
+  <div class="section" id="storage">
+    <div class="section-label">04 · The trade-off</div>
+    <h2><a class="anchor" href="#storage">The storage bill goes the other way</a></h2>
+    <div class="prose">
+      <p>Here is the part I'd want every platform team to read before switching clients. Each repository counts a layer once, at the size it was pushed: compressed with <code>docker push</code>, uncompressed with <code>hf containers</code>. The 2 GB rebuilt layer in the example above still counts as 2 GB, even though you only sent 100 MB.</p>
+      <p>Hugging Face's docs work through a realistic case. Twelve releases of a vLLM image, each about 9 GB compressed and 21 GB uncompressed, use 110 GB of storage pushed with <code>docker push</code> and 250 GB pushed with <code>hf containers</code>.</p>
+    </div>
+    <figure class="dg">
+      <svg viewBox="0 0 720 250" role="img" aria-labelledby="dg2t">
+        <title id="dg2t">Upload per rebuild: docker push about 2 GB, hf containers about 100 MB. Storage for 12 vLLM releases: docker push 110 GB, hf containers 250 GB.</title>
+        <text class="k" x="10" y="24">UPLOAD PER REBUILD · 2 GB LAYER, 100 MB CHANGED</text>
+        <text class="s" x="10" y="56">docker push</text>
+        <rect class="track" x="150" y="42" width="500" height="20" rx="4"/>
+        <rect class="bar-a" x="150" y="42" width="500" height="20" rx="4"/>
+        <text class="s" x="658" y="57">~2 GB</text>
+        <text class="s" x="10" y="92">hf containers</text>
+        <rect class="track" x="150" y="78" width="500" height="20" rx="4"/>
+        <rect class="bar-b" x="150" y="78" width="25" height="20" rx="4"/>
+        <text class="s" x="183" y="93">~100 MB</text>
+        <text class="k" x="10" y="150">STORAGE · 12 vLLM RELEASES (~9 GB COMPRESSED, ~21 GB UNCOMPRESSED EACH)</text>
+        <text class="s" x="10" y="182">docker push</text>
+        <rect class="track" x="150" y="168" width="500" height="20" rx="4"/>
+        <rect class="bar-a" x="150" y="168" width="220" height="20" rx="4"/>
+        <text class="s" x="378" y="183">110 GB</text>
+        <text class="s" x="10" y="218">hf containers</text>
+        <rect class="track" x="150" y="204" width="500" height="20" rx="4"/>
+        <rect class="bar-b" x="150" y="204" width="500" height="20" rx="4"/>
+        <text class="s" x="658" y="219">250 GB</text>
+      </svg>
+      <figcaption>Same image, two clients. Bars are to scale within each panel. Figures from Hugging Face's <a href="https://huggingface.co/docs/hub/container-repos">Container Repos documentation</a>.</figcaption>
+    </figure>
+    <div class="data-table">
+      <table class="fixed">
+        <colgroup><col style="width:34%"><col style="width:33%"><col style="width:33%"></colgroup>
+        <thead><tr><th>Plan</th><th>Private storage included</th><th>Beyond it</th></tr></thead>
+        <tbody>
+          <tr><td>Free organization</td><td>100 GB</td><td>Upgrade required</td></tr>
+          <tr><td>Team / Enterprise</td><td>1 TB per seat</td><td class="td-mono">$18 per TB per month</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prose">
+      <p>Images share that storage with the organization's models, datasets and buckets, and images that no tag points to are garbage-collected automatically. At the docs' own numbers, even the <code>docker push</code> figure of 110 GB is over a free organization's 100 GB, and the <code>hf containers</code> figure is two and a half times that. For heavy images, the choice of client is a billing decision, not just a speed one.</p>
+    </div>
+  </div>
+
+  <div class="section" id="try-it">
+    <div class="section-label">05 · Hands on</div>
+    <h2><a class="anchor" href="#try-it">Try it</a></h2>
+    <div class="prose">
+      <p>Create the repository first. A push to a repository that does not exist fails with <code>NAME_UNKNOWN</code>. You can create it at <a href="https://huggingface.co/new-container">huggingface.co/new-container</a>, through the API, or with the CLI.</p>
+    </div>
+    <div class="code-block">
+      <div class="cb-label">Standard OCI clients</div>
+<pre><span class="tok-cmt"># Log in with a User Access Token (read to pull, write to push)</span>
+echo <span class="tok-val">$HF_TOKEN</span> | docker login cr.hf.co -u <span class="tok-str">&lt;username&gt;</span> --password-stdin
+
+docker tag vllm-coder:latest cr.hf.co/my-org/vllm-coder:v1
+docker push cr.hf.co/my-org/vllm-coder:v1
+
+<span class="tok-cmt"># Helm charts too (the repo must exist first)</span>
+helm push mychart-0.1.0.tgz oci://cr.hf.co/my-org</pre>
+    </div>
+    <div class="code-block">
+      <div class="cb-label">Hugging Face's client: chunk-level uploads</div>
+<pre><span class="tok-cmt"># Needs Docker with the containerd image store, on Linux or macOS</span>
+hf extensions install hf-containers
+hf containers create my-org/vllm-coder <span class="tok-key">--private</span>
+hf containers build -t cr.hf.co/my-org/vllm-coder:v2 .
+hf containers push cr.hf.co/my-org/vllm-coder:v2
+
+<span class="tok-cmt"># Keep docker-push digests for cosign signatures or digest-pinned deploys.</span>
+<span class="tok-cmt"># Slower: changed layers upload in full, as with docker push.</span>
+hf containers push <span class="tok-key">--preserve-digests</span> cr.hf.co/my-org/vllm-coder:v2</pre>
+    </div>
+  </div>
+
+  <div class="section" id="where-it-fits">
+    <div class="section-label">06 · Where it fits</div>
+    <h2><a class="anchor" href="#where-it-fits">Who it competes with, and where I'd use it</a></h2>
+    <div class="data-table">
+      <table class="fixed">
+        <colgroup><col style="width:30%"><col style="width:70%"></colgroup>
+        <thead><tr><th>Registry</th><th>When I'd reach for it</th></tr></thead>
+        <tbody>
+          <tr><td>HF Container Repos</td><td>Serving images built around Hub models, where the image and the weights should share one org, one set of roles and one token</td></tr>
+          <tr><td>Docker Hub, GHCR</td><td>General images and open-source distribution; GHCR when permissions should follow the source repo</td></tr>
+          <tr><td>ECR, Artifact Registry, ACR</td><td>Anything deployed by a managed cloud service that expects its own registry</td></tr>
+          <tr><td>NVIDIA NGC</td><td>Vendor-curated GPU base images</td></tr>
+          <tr><td>JFrog, Harbor</td><td>Self-hosted or enterprise mirrors with their own policy and scanning</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prose">
+      <p>The case where it helps most is the heaviest images in an AI stack: vLLM, PyTorch and CUDA serving images that weigh several gigabytes and change a little on every release. The case where it won't help yet is a managed deploy target that only pulls from its own cloud's registry. SageMaker is the obvious example; I'd expect to keep a copy in ECR there.</p>
+    </div>
+  </div>
+
+  <div class="section" id="caveats">
+    <div class="section-label">07 · Before you switch</div>
+    <h2><a class="anchor" href="#caveats">Caveats from the docs</a></h2>
+    <ul class="dl">
+      <li><strong>Different digests.</strong> Images pushed with <code>hf containers</code> get different digests from <code>docker push</code>. Anything pinned by digest, including cosign signatures, needs <code>--preserve-digests</code>.</li>
+      <li><strong>Untagged images disappear.</strong> Garbage collection deletes untagged images a few hours after the last tag moves. To keep pulling by digest, keep a tag on it.</li>
+      <li><strong>Tags take a moment.</strong> Tag lists can take a few seconds to show a new tag, which matters for CI steps that push and immediately list.</li>
+      <li><strong>Rate limits.</strong> Pulls count as resolver requests. A pull secret moves them from your cluster's IP address to your account's limits.</li>
+      <li><strong>Status.</strong> The feature is opt-in and unlabelled. I'd pilot it on one image before moving a release pipeline.</li>
+    </ul>
+  </div>
+
+  <div class="callout">
+    <div class="callout-lbl">On speed claims</div>
+    <p>If you have seen a "4x faster pulls" figure for this registry, I could not find it on Hugging Face's announcement or documentation, so it is not in this article.</p>
+  </div>
+
+  <div class="section" id="short">
+    <div class="section-label">08 · The short version</div>
+    <h2><a class="anchor" href="#short">The frame to leave on</a></h2>
+    <div class="prose">
+      <p>Container Repos put AI software next to the models it serves, on the same OCI standard everyone else uses. That is good for distribution and says nothing about agent safety.</p>
+      <p>The client you push with is the real decision: <code>docker push</code> for smaller storage and stable digests, <code>hf containers</code> for smaller uploads. For a multi-gigabyte image that changes every week, measure both before you pick.</p>
+    </div>
+  </div>
+
+  <nav class="series" aria-label="Series navigation">
+    <a href="/openai-agents-api/">← #10 OpenAI Agents API</a>
+    <a href="/ai-infra-2027/">All 20 releases</a>
+    <a href="/aws-iam-for-agents/">#12 AWS IAM for agents →</a>
+  </nav>
+
+</div>
+
+<footer>
+  <span>tech.anujsadani.in · December 2026</span>
+  <div class="footer-refs">
+    <a href="https://huggingface.co/changelog/enable-container-repos">HF announcement</a>
+    <a href="https://huggingface.co/docs/hub/container-repos">HF docs</a>
+    <a href="/ai-infra-2027/">Series</a>
+    <a href="/">← back to index</a>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+  })();
+</script>
+
+</body>
+</html>

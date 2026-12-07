@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Substrate on GKE — Agents That Sleep Without Holding a Machine</title>
+<meta name="description" content="Agent Substrate separates an agent&#x27;s state and identity from the sandbox that runs it, snapshots idle agents and restores them in under a second. What it is, the claims, and the limits.">
+<meta name="author" content="Anuj Sadani">
+<link rel="canonical" href="https://tech.anujsadani.in/gke-agent-substrate/">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tech.anujsadani.in/gke-agent-substrate/">
+<meta property="og:site_name" content="Anuj Sadani | Tech">
+<meta property="og:title" content="Agent Substrate on GKE">
+<meta property="og:description" content="Agent Substrate separates an agent&#x27;s state and identity from the sandbox that runs it, snapshots idle agents and restores them in under a second. What it is, the claims, and the limits.">
+<meta property="og:image" content="https://tech.anujsadani.in/assets/profile-pic.png">
+<meta property="article:published_time" content="2026-12-06">
+<meta property="article:author" content="Anuj Sadani">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Agent Substrate on GKE",
+  "description": "Agent Substrate separates an agent's state and identity from the sandbox that runs it, snapshots idle agents and restores them in under a second. What it is, the claims, and the limits.",
+  "datePublished": "2026-12-06",
+  "url": "https://tech.anujsadani.in/gke-agent-substrate/",
+  "mainEntityOfPage": "https://tech.anujsadani.in/gke-agent-substrate/",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@id": "https://tech.anujsadani.in/#blog"
+  },
+  "author": {
+    "@type": "Person",
+    "@id": "https://anujsadani.in/#person",
+    "name": "Anuj Sadani",
+    "url": "https://anujsadani.in/"
+  }
+}
+</script>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,300;1,6..72,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/article.css">
+<style>
+  /* Inline diagrams follow the page theme through CSS variables. */
+  .dg { margin: 28px 0 8px; }
+  .dg svg { width: 100%; height: auto; display: block; }
+  .dg .box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+  .dg .box-hi { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 2; }
+  .dg .t { font: 600 15px var(--sans); fill: var(--text); }
+  .dg .s { font: 400 12px var(--mono); fill: var(--text-muted); }
+  .dg .k { font: 500 11px var(--mono); fill: var(--accent); letter-spacing: .06em; }
+  .dg .ar { stroke: var(--text-subtle); stroke-width: 2; fill: none; }
+  .dg .ah { fill: var(--text-subtle); }
+  .dg .bar-a { fill: var(--blue); }
+  .dg .bar-b { fill: var(--accent); }
+  .dg .track { fill: var(--bg-alt); }
+  .dg figcaption, .shot figcaption { color: var(--text-muted); font-size: 14px; margin-top: 8px; }
+  .shot { margin: 28px 0 8px; }
+  .shot img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); }
+  .series { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font: 500 13px var(--sans); margin: 56px 0 0; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  .series a { color: var(--accent); text-decoration: none; }
+  .series .muted { color: var(--text-subtle); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="/">Anuj Sadani | Tech</a>
+  <div class="nav-right">
+    <span>AI Infrastructure</span>
+    <span class="nav-tag">DEC 2026</span>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <span class="theme-icon-moon" aria-hidden="true">&#9790;</span>
+      <span class="theme-icon-sun" aria-hidden="true">&#9728;</span>
+    </button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <header class="hero">
+    <div class="hero-eyebrow">AI infra 2027 · #2 of 20 · Isolation</div>
+    <h1>Agent Substrate on GKE: Agents That Sleep Without Holding a Machine</h1>
+    <p class="hero-deck">Most agents spend most of their life waiting: for a model, a tool, or a human. Agent Substrate is built on that fact. It keeps the agent and throws away the machine while it waits.</p>
+    <div class="hero-meta">
+      <span>December 2026</span>
+      <span class="hero-meta-sep">/</span>
+      <span>Part of <a href="/ai-infra-2027/">20 AI Infrastructure Releases to Know Before 2027</a></span>
+    </div>
+  </header>
+
+  <div class="banner">
+    <span class="banner-badge">6 NOV 2026</span>
+    <p>Available on GKE for non-production use from 16 September; 1.0 and general availability announced 6 November, alongside its acceptance into the CNCF Sandbox with gVisor and OpenRL.</p>
+  </div>
+
+  <div class="plain-english">
+    <div class="pe-label">In plain English</div>
+    <ul class="pe-list">
+      <li><span class="pe-num">1</span><div><strong>The agent is not the pod.</strong> An agent's memory, files and identity live in an "Actor". The compute it runs on is a reusable "Worker" from a warm pool.</div></li>
+      <li><span class="pe-num">2</span><div><strong>Idle agents are snapshotted.</strong> When an agent waits, its state goes to storage and the Worker goes back to the pool.</div></li>
+      <li><span class="pe-num">3</span><div><strong>Policy sits in front.</strong> Gateways control what each Actor can reach and inject its secrets from outside the sandbox.</div></li>
+    </ul>
+  </div>
+
+  <div class="toc" role="navigation" aria-label="Jump to section">
+    <div class="toc-label">Jump to</div>
+    <ol class="toc-list">
+      <li><span class="toc-num">01</span><a href="#idea">The idea</a></li>
+      <li><span class="toc-num">02</span><a href="#parts">Actors, Workers, Gateways</a></li>
+      <li><span class="toc-num">03</span><a href="#claims">The claims</a></li>
+      <li><span class="toc-num">04</span><a href="#limits">Requirements and limits</a></li>
+      <li><span class="toc-num">05</span><a href="#vs">Substrate or Agent Sandbox?</a></li>
+      <li><span class="toc-num">06</span><a href="#short">The short version</a></li>
+    </ol>
+  </div>
+
+  <!-- ARTICLE-AUDIO:BEGIN -->
+  <!-- ARTICLE-AUDIO:END -->
+
+  <div class="section" id="idea">
+    <div class="section-label">01 · The idea</div>
+    <h2><a class="anchor" href="#idea">Decouple the agent from the compute</a></h2>
+    <div class="prose">
+      <p>The usual way to host an agent is one pod or VM per session, alive for as long as the session is. That is simple and wasteful: an agent waiting forty seconds for a model response, or two days for an approval, holds CPU and memory the whole time.</p>
+      <p>Agent Substrate treats a session the way an operating system treats a sleeping process. Google's 1.0 post puts the design in one line: it "decouples stateful Actors and policy Gateways from a warm pool of Kubernetes Workers." When an agent goes idle, its memory and files are snapshotted to local disk and Cloud Storage. When work arrives, the state is restored onto whichever Worker is free.</p>
+    </div>
+    <figure class="dg">
+      <svg viewBox="0 0 720 250" role="img" aria-labelledby="as1t">
+        <title id="as1t">Actors hold each agent's state and identity. Idle actors are snapshotted to storage. When work arrives, the actor is restored onto a free worker from a warm pool. Gateways sit in front, enforcing access and injecting secrets.</title>
+        <defs><marker id="as-m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <rect class="box-hi" x="10" y="20" width="200" height="200" rx="12"/>
+        <text class="k" x="28" y="46">ACTORS (state + identity)</text>
+        <text class="s" x="28" y="76">agent-a  ● running</text>
+        <text class="s" x="28" y="100">agent-b  ○ snapshotted</text>
+        <text class="s" x="28" y="124">agent-c  ○ snapshotted</text>
+        <text class="s" x="28" y="148">agent-d  ● running</text>
+        <text class="s" x="28" y="172">… thousands idle</text>
+        <text class="s" x="28" y="204">memory, files, identity</text>
+        <rect class="box" x="260" y="20" width="180" height="90" rx="12"/>
+        <text class="k" x="278" y="46">GATEWAYS</text>
+        <text class="s" x="278" y="72">egress deny by default</text>
+        <text class="s" x="278" y="94">secrets by Actor identity</text>
+        <rect class="box" x="260" y="130" width="180" height="90" rx="12"/>
+        <text class="k" x="278" y="156">SNAPSHOT STORE</text>
+        <text class="s" x="278" y="182">local disk + GCS</text>
+        <text class="s" x="278" y="204">restore &lt; 1 s (docs)</text>
+        <rect class="box" x="490" y="20" width="220" height="200" rx="12"/>
+        <text class="k" x="508" y="46">WARM WORKER POOL</text>
+        <rect class="box-hi" x="508" y="62" width="85" height="40" rx="8"/><text class="s" x="516" y="87">agent-a</text>
+        <rect class="box-hi" x="607" y="62" width="85" height="40" rx="8"/><text class="s" x="615" y="87">agent-d</text>
+        <rect class="box" x="508" y="114" width="85" height="40" rx="8"/><text class="s" x="516" y="139">free</text>
+        <rect class="box" x="607" y="114" width="85" height="40" rx="8"/><text class="s" x="615" y="139">free</text>
+        <text class="s" x="508" y="182">microVM or gVisor</text>
+        <text class="s" x="508" y="204">reused across agents</text>
+        <path class="ar" d="M212,120 L254,165" marker-end="url(#as-m1)"/>
+        <path class="ar" d="M442,175 L502,135" marker-end="url(#as-m1)"/>
+        <path class="ar" d="M212,70 L254,65" marker-end="url(#as-m1)"/>
+      </svg>
+      <figcaption>Many Actors share a few Workers; only running agents hold compute. Diagram mine, based on Google's <a href="https://cloud.google.com/blog/products/containers-kubernetes/open-infrastructure-for-autonomous-agents-comes-to-cncf">1.0 announcement</a> and the <a href="https://docs.cloud.google.com/kubernetes-engine/ai-ml/about-agent-substrate">GKE docs</a>.</figcaption>
+    </figure>
+  </div>
+
+  <div class="section" id="parts">
+    <div class="section-label">02 · The objects</div>
+    <h2><a class="anchor" href="#parts">Actors, Workers, Gateways</a></h2>
+    <ul class="dl">
+      <li><strong>Actor.</strong> "Actors hold each agent's memory, files, and discrete identity." Defined by an <code>ActorTemplate</code>; the docs also list an <code>Atespace</code> object.</li>
+      <li><strong>Worker and WorkerPool.</strong> "Reusable execution sandboxes drawn from a warm Kubernetes pool." You choose Cloud Hypervisor microVMs or gVisor as the boundary.</li>
+      <li><strong>Gateway, AccessPolicy, EgressPolicy.</strong> Inbound and outbound control per Actor. <code>EgressPolicy</code> blocks all outbound traffic by default, and secrets are injected "based on Actor identity," so the sandbox never holds them.</li>
+    </ul>
+    <div class="prose">
+      <p>The last point is the same credential pattern as <a href="/docker-sandboxes/">Docker Sandboxes</a>, applied per agent identity rather than per machine. That is the version I'd want in a multi-tenant platform.</p>
+    </div>
+  </div>
+
+  <div class="section" id="claims">
+    <div class="section-label">03 · Numbers</div>
+    <h2><a class="anchor" href="#claims">The claims, and what's behind them</a></h2>
+    <div class="data-table">
+      <table class="fixed">
+        <colgroup><col style="width:40%"><col style="width:30%"><col style="width:30%"></colgroup>
+        <thead><tr><th>Claim</th><th>Source</th><th>Conditions given</th></tr></thead>
+        <tbody>
+          <tr><td>Restore idle agents "in under 500 milliseconds"</td><td>Google blog</td><td>None</td></tr>
+          <tr><td>Restore "in under a second"</td><td>GKE docs</td><td>None</td></tr>
+          <tr><td>"10x the density of standard container runtimes"</td><td>Google blog</td><td>None</td></tr>
+          <tr><td>"More than 500 suspend and resume activations per second"</td><td>Google blog</td><td>None</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prose">
+      <p>The blog and the docs disagree on restore time, and none of the numbers comes with a benchmark setup. I'd plan with the docs' "under a second." The density claim makes sense for the workload it targets: if most agents are idle most of the time, packing only the active ones onto compute is where the multiple comes from. For agents that are busy most of the time, expect much less.</p>
+    </div>
+  </div>
+
+  <div class="section" id="limits">
+    <div class="section-label">04 · Before you adopt it</div>
+    <h2><a class="anchor" href="#limits">Requirements and limits</a></h2>
+    <ul class="dl">
+      <li><strong>GKE Standard 1.37+ only.</strong> No Autopilot, no Extended release channel. Workload Identity Federation must be on.</li>
+      <li><strong>microVMs need x86</strong> with nested virtualization or bare metal. Arm is not supported for microVM Workers.</li>
+      <li><strong>No GPU in Actors.</strong> "GPU device passthrough into Actor containers isn't supported," and "gVisor can't snapshot live CUDA contexts."</li>
+      <li><strong>Connections drop on suspend.</strong> Database sessions and MCP connections "aren't preserved when an agent suspends." Your agent must reconnect on resume. This pairs well with the <a href="/mcp-2026-stateless/">stateless MCP spec</a>.</li>
+      <li><strong>Node tuning.</strong> Above roughly 800 concurrent sandboxes per node, the default inotify and ARP limits need raising.</li>
+    </ul>
+  </div>
+
+  <div class="section" id="vs">
+    <div class="section-label">05 · Choosing</div>
+    <h2><a class="anchor" href="#vs">Substrate or Agent Sandbox?</a></h2>
+    <div class="prose">
+      <p>Google now has two agent runtimes on GKE, and the split is clear once you see them side by side. <a href="/gke-agent-sandbox/">GKE Agent Sandbox</a> gives you a sandboxed pod per session, with warm pools to start fast. Substrate gives you sessions that outlive their compute. If your agents run for minutes and finish, Agent Sandbox is simpler. If they live for days and mostly wait, Substrate is the one designed for you.</p>
+    </div>
+  </div>
+
+  <div class="section" id="short">
+    <div class="section-label">06 · The short version</div>
+    <h2><a class="anchor" href="#short">The frame to leave on</a></h2>
+    <div class="prose">
+      <p>Agent Substrate separates who the agent is from where it runs, and only pays for compute while an agent is actually working. It is the clearest design in this series for long-lived, mostly idle agents.</p>
+      <p>Write your agent to survive a suspend: reconnect to tools, re-read clocks, refresh credentials. That discipline pays off on any platform.</p>
+    </div>
+  </div>
+
+  <nav class="series" aria-label="Series navigation">
+    <a href="/aws-nitro-sandboxes/">← #1 AWS Nitro Sandboxes</a>
+    <a href="/ai-infra-2027/">All 20 releases</a>
+    <a href="/docker-sandboxes/">#3 Docker Sandboxes →</a>
+  </nav>
+
+</div>
+
+<footer>
+  <span>tech.anujsadani.in · December 2026</span>
+  <div class="footer-refs">
+    <a href="https://cloud.google.com/blog/products/containers-kubernetes/agent-substrate-available-on-gke">Agent Substrate on GKE (blog)</a>
+    <a href="https://cloud.google.com/blog/products/containers-kubernetes/open-infrastructure-for-autonomous-agents-comes-to-cncf">CNCF and 1.0 (blog)</a>
+    <a href="https://docs.cloud.google.com/kubernetes-engine/ai-ml/about-agent-substrate">GKE docs: About Agent Substrate</a>
+    <a href="https://github.com/cncf/sandbox/issues/523">CNCF sandbox issue #523</a>
+    <a href="/ai-infra-2027/">Series</a>
+    <a href="/">← back to index</a>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS IAM for Agents and Greenlight — Knowing Which Agent Did It, and Stopping It Before It Does</title>
+<meta name="description" content="AWS added agent and workload identity to IAM role sessions and launched Greenlight, which turns business rules into verified Cedar-based policies enforced outside the agent. How both work and how they fit.">
+<meta name="author" content="Anuj Sadani">
+<link rel="canonical" href="https://tech.anujsadani.in/aws-iam-for-agents/">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tech.anujsadani.in/aws-iam-for-agents/">
+<meta property="og:site_name" content="Anuj Sadani | Tech">
+<meta property="og:title" content="AWS IAM for agents and Greenlight">
+<meta property="og:description" content="AWS added agent and workload identity to IAM role sessions and launched Greenlight, which turns business rules into verified Cedar-based policies enforced outside the agent. How both work and how they fit.">
+<meta property="og:image" content="https://tech.anujsadani.in/assets/profile-pic.png">
+<meta property="article:published_time" content="2026-12-06">
+<meta property="article:author" content="Anuj Sadani">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "AWS IAM for agents and Greenlight",
+  "description": "AWS added agent and workload identity to IAM role sessions and launched Greenlight, which turns business rules into verified Cedar-based policies enforced outside the agent. How both work and how they fit.",
+  "datePublished": "2026-12-06",
+  "url": "https://tech.anujsadani.in/aws-iam-for-agents/",
+  "mainEntityOfPage": "https://tech.anujsadani.in/aws-iam-for-agents/",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@id": "https://tech.anujsadani.in/#blog"
+  },
+  "author": {
+    "@type": "Person",
+    "@id": "https://anujsadani.in/#person",
+    "name": "Anuj Sadani",
+    "url": "https://anujsadani.in/"
+  }
+}
+</script>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,300;1,6..72,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/article.css">
+<style>
+  /* Inline diagrams follow the page theme through CSS variables. */
+  .dg { margin: 28px 0 8px; }
+  .dg svg { width: 100%; height: auto; display: block; }
+  .dg .box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+  .dg .box-hi { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 2; }
+  .dg .t { font: 600 15px var(--sans); fill: var(--text); }
+  .dg .s { font: 400 12px var(--mono); fill: var(--text-muted); }
+  .dg .k { font: 500 11px var(--mono); fill: var(--accent); letter-spacing: .06em; }
+  .dg .ar { stroke: var(--text-subtle); stroke-width: 2; fill: none; }
+  .dg .ah { fill: var(--text-subtle); }
+  .dg .bar-a { fill: var(--blue); }
+  .dg .bar-b { fill: var(--accent); }
+  .dg .track { fill: var(--bg-alt); }
+  .dg figcaption, .shot figcaption { color: var(--text-muted); font-size: 14px; margin-top: 8px; }
+  .shot { margin: 28px 0 8px; }
+  .shot img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); }
+  .series { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font: 500 13px var(--sans); margin: 56px 0 0; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  .series a { color: var(--accent); text-decoration: none; }
+  .series .muted { color: var(--text-subtle); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="/">Anuj Sadani | Tech</a>
+  <div class="nav-right">
+    <span>AI Infrastructure</span>
+    <span class="nav-tag">DEC 2026</span>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <span class="theme-icon-moon" aria-hidden="true">&#9790;</span>
+      <span class="theme-icon-sun" aria-hidden="true">&#9728;</span>
+    </button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <header class="hero">
+    <div class="hero-eyebrow">AI infra 2027 · #12 of 20 · Governance</div>
+    <h1>AWS IAM for Agents and Greenlight: Knowing Which Agent Did It, and Stopping It Before It Does</h1>
+    <p class="hero-deck">Two preview launches from re:Invent answer the two questions every security review of an agent asks: who made this call, and what stops it from making the wrong one.</p>
+    <div class="hero-meta">
+      <span>December 2026</span>
+      <span class="hero-meta-sep">/</span>
+      <span>Part of <a href="/ai-infra-2027/">20 AI Infrastructure Releases to Know Before 2027</a></span>
+    </div>
+  </header>
+
+  <div class="banner">
+    <span class="banner-badge">1 DEC 2026</span>
+    <p>Both in preview. Agent and workload identity is in all commercial Regions at no extra charge; Greenlight is in seven Regions, and you pay for the resources it uses.</p>
+  </div>
+
+  <div class="plain-english">
+    <div class="pe-label">In plain English</div>
+    <ul class="pe-list">
+      <li><span class="pe-num">1</span><div><strong>Roles still decide permissions.</strong> What's new is an identity stamped on the role session that says exactly which agent made the call.</div></li>
+      <li><span class="pe-num">2</span><div><strong>Policies can name that identity.</strong> Through condition keys, not as a principal.</div></li>
+      <li><span class="pe-num">3</span><div><strong>Greenlight checks actions, not just APIs.</strong> Rules like "no password reset unless identity was verified in this session" run outside the agent before each tool call.</div></li>
+    </ul>
+  </div>
+
+  <div class="toc" role="navigation" aria-label="Jump to section">
+    <div class="toc-label">Jump to</div>
+    <ol class="toc-list">
+      <li><span class="toc-num">01</span><a href="#identity">Identity on the session</a></li>
+      <li><span class="toc-num">02</span><a href="#policy">Using it in a policy</a></li>
+      <li><span class="toc-num">03</span><a href="#greenlight">Greenlight</a></li>
+      <li><span class="toc-num">04</span><a href="#together">How they fit</a></li>
+      <li><span class="toc-num">05</span><a href="#caveats">Caveats</a></li>
+      <li><span class="toc-num">06</span><a href="#short">The short version</a></li>
+    </ol>
+  </div>
+
+  <!-- ARTICLE-AUDIO:BEGIN -->
+  <!-- ARTICLE-AUDIO:END -->
+
+  <div class="section" id="identity">
+    <div class="section-label">01 · Identity</div>
+    <h2><a class="anchor" href="#identity">Identity on the session, not a new principal</a></h2>
+    <div class="prose">
+      <p>The announcement sums it up: "The role defines what it can do. The identity shows exactly which agent made each request." Before this, ten agents sharing one role were ten indistinguishable callers in CloudTrail.</p>
+      <p>Identities come from templates plus an attestation policy. AWS attests facts about the workload (for EKS, the cluster, namespace, service account and pod; for AgentCore Runtime, the runtime and session ID) and issues a SPIFFE-style identifier, such as <code>spiffe://corp.example.com/retail/eks/prod-cluster-1/ns/payments/sa/checkout</code>. Without an attestation policy, no identity is issued. Credentials are short-lived: a role session, plus JWT and X.509 SVIDs.</p>
+      <p>AWS says each workload, "including ephemeral AI agents and sub-agents," gets its own identity, and none "shares or inherits another's identity." CloudTrail records the identity when the role session is created.</p>
+    </div>
+  </div>
+
+  <div class="section" id="policy">
+    <div class="section-label">02 · Hands on</div>
+    <h2><a class="anchor" href="#policy">Using it in a policy</a></h2>
+    <div class="prose">
+      <p>The docs are explicit: "An agent or workload identity isn't an IAM principal. Name it in the Condition element, not the Principal element." Two condition keys carry it: <code>aws:OriginIdentity/Subject</code> and <code>aws:OriginIdentity/Issuer</code>. Match both.</p>
+    </div>
+    <div class="code-block">
+      <div class="cb-label">Illustrative statement (my example; key names from the IAM docs)</div>
+<pre>{
+  <span class="tok-str">"Effect"</span>: <span class="tok-str">"Allow"</span>,
+  <span class="tok-str">"Action"</span>: <span class="tok-str">"dynamodb:GetItem"</span>,
+  <span class="tok-str">"Resource"</span>: <span class="tok-str">"arn:aws:dynamodb:us-east-1:111122223333:table/orders"</span>,
+  <span class="tok-str">"Condition"</span>: {
+    <span class="tok-str">"StringEquals"</span>: {
+      <span class="tok-str">"aws:OriginIdentity/Subject"</span>: <span class="tok-str">"spiffe://corp.example.com/retail/eks/prod-cluster-1/ns/payments/sa/checkout"</span>,
+      <span class="tok-str">"aws:OriginIdentity/Issuer"</span>: <span class="tok-str">"arn:aws:iam::111122223333:workload-identity-provider/corp"</span>
+    }
+  }
+}</pre>
+    </div>
+    <div class="prose">
+      <p>The identity follows the session when the workload assumes another role in the same account, or in another account in the same organization. It is dropped when the workload crosses into a different organization, which is worth knowing before you design cross-company agent workflows.</p>
+    </div>
+  </div>
+
+  <div class="section" id="greenlight">
+    <div class="section-label">03 · Behaviour</div>
+    <h2><a class="anchor" href="#greenlight">Greenlight: rules about actions, checked before they run</a></h2>
+    <div class="prose">
+      <p>IAM answers "may this identity call this API." Agents need a different question answered: "given what has happened in this session, may the agent take this action." Greenlight turns business rules into policies, uses automated reasoning to verify them before they go live, and "Approved rules are enforced outside the agent, with deterministic checks on every action before it runs."</p>
+      <p>Policies are written in Dogwood, "an open source policy language for AI agents" that "extends Cedar." The key extension is history: a rule can depend on earlier calls in the session. AWS's getting-started example forbids <code>helpdesk___reset_password</code> unless <code>helpdesk___verify_identity</code> returned verified for the same user in the last 24 hours of that session.</p>
+    </div>
+    <figure class="dg">
+      <svg viewBox="0 0 720 230" role="img" aria-labelledby="ig1t">
+        <title id="ig1t">The agent asks to call a tool. The enforcement point, AgentCore Gateway or Strands Box, checks the Greenlight policy against the session's history and either forwards the call or blocks it. Separately, the call carries an IAM role session stamped with the agent's identity, which AWS policies and CloudTrail can see.</title>
+        <defs><marker id="ig-m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <rect class="box" x="10" y="60" width="160" height="100" rx="12"/>
+        <text class="k" x="26" y="86">AGENT</text>
+        <text class="t" x="26" y="112">reset_password</text>
+        <text class="s" x="26" y="134">user=4711</text>
+        <rect class="box-hi" x="220" y="30" width="230" height="160" rx="12"/>
+        <text class="k" x="238" y="56">GATEWAY / STRANDS BOX</text>
+        <text class="t" x="238" y="82">Greenlight policy</text>
+        <text class="s" x="238" y="106">verify_identity(4711)</text>
+        <text class="s" x="238" y="126">  in this session, &lt;24 h?</text>
+        <text class="s" x="238" y="154">no → block</text>
+        <text class="s" x="238" y="174">yes → forward</text>
+        <rect class="box" x="500" y="60" width="210" height="100" rx="12"/>
+        <text class="k" x="518" y="86">TOOL / AWS API</text>
+        <text class="s" x="518" y="112">role session +</text>
+        <text class="s" x="518" y="132">agent identity</text>
+        <text class="s" x="518" y="152">→ IAM + CloudTrail</text>
+        <path class="ar" d="M172,110 L214,110" marker-end="url(#ig-m1)"/>
+        <path class="ar" d="M452,110 L494,110" marker-end="url(#ig-m1)"/>
+        <text class="s" x="10" y="218">Greenlight decides whether the action happens; IAM identity records and scopes who did it.</text>
+      </svg>
+      <figcaption>Diagram mine, from the <a href="https://docs.aws.amazon.com/greenlight/latest/userguide/what-is-greenlight.html">Greenlight</a> and <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/iam-for-agents.html">IAM for agents</a> docs.</figcaption>
+    </figure>
+    <div class="prose">
+      <p>Enforcement happens at AgentCore Gateway or in a Strands Box, AWS's open-source agent sandbox; Greenlight itself writes and verifies policies. On a gateway, policies can run in log-only mode before you enforce them. Greenlight also ships as a Kiro power and as plugins for Claude Code and Codex.</p>
+    </div>
+  </div>
+
+  <div class="section" id="together">
+    <div class="section-label">04 · Together</div>
+    <h2><a class="anchor" href="#together">How they fit</a></h2>
+    <div class="prose">
+      <p>These two launches are the AWS version of the pattern running through this whole series: enforcement lives outside the agent, because the agent's own reasoning is not a security control. Identity makes every action attributable. Session-aware policy makes the dangerous ones conditional. Neither depends on the model behaving.</p>
+      <p>If I were adopting them, I'd start with identity (free, and it improves audit immediately), then put Greenlight in log-only mode on the two or three tools that can do real damage.</p>
+    </div>
+  </div>
+
+  <div class="section" id="caveats">
+    <div class="section-label">05 · Before you build on it</div>
+    <h2><a class="anchor" href="#caveats">Caveats</a></h2>
+    <ul class="dl">
+      <li><strong>Preview.</strong> Both are subject to change; keep policies in code.</li>
+      <li><strong>Sub-agent mechanics.</strong> The docs say sub-agents get their own identities but don't describe how a sub-agent's identity relates to its parent's.</li>
+      <li><strong>Enforcement points are AWS's.</strong> Greenlight enforces at AgentCore Gateway and Strands Box. Tool calls that bypass those are not checked.</li>
+      <li><strong>Authoring vs enforcing.</strong> The docs say the agent keeps working if the Greenlight service is unavailable, because enforcement runs in the gateway or Strands Box. Test what your enforcement point does when it cannot evaluate a policy.</li>
+    </ul>
+  </div>
+
+  <div class="section" id="short">
+    <div class="section-label">06 · The short version</div>
+    <h2><a class="anchor" href="#short">The frame to leave on</a></h2>
+    <div class="prose">
+      <p>IAM for agents tells you which agent made every AWS call. Greenlight decides, before a tool call runs, whether this agent should make it given what it has already done.</p>
+      <p>Turn on identity now. Pilot Greenlight in log-only mode on your highest-risk tools, and route those tools through the gateway so the policy actually sees them.</p>
+    </div>
+  </div>
+
+  <nav class="series" aria-label="Series navigation">
+    <a href="/hf-container-repos/">← #11 HF Container Repos</a>
+    <a href="/ai-infra-2027/">All 20 releases</a>
+    <a href="/cncf-modelpack/">#13 CNCF ModelPack →</a>
+  </nav>
+
+</div>
+
+<footer>
+  <span>tech.anujsadani.in · December 2026</span>
+  <div class="footer-refs">
+    <a href="https://aws.amazon.com/about-aws/whats-new/2026/12/aws-iam-agent-workload-identity/">IAM agent and workload identity</a>
+    <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/iam-for-agents.html">IAM for agents docs</a>
+    <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/workload-identity-control-access.md">Controlling access with workload identity</a>
+    <a href="https://aws.amazon.com/about-aws/whats-new/2026/12/aws-greenlight-preview">AWS Greenlight</a>
+    <a href="https://docs.aws.amazon.com/greenlight/latest/userguide/what-is-greenlight.html">Greenlight docs</a>
+    <a href="/ai-infra-2027/">Series</a>
+    <a href="/">← back to index</a>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+  })();
+</script>
+
+</body>
+</html>

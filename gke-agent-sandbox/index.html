@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GKE Agent Sandbox — Kubernetes Gets a Native Object for Untrusted Code</title>
+<meta name="description" content="Agent Sandbox is a Kubernetes SIG Apps project with Sandbox, SandboxTemplate, SandboxClaim and SandboxWarmPool resources, supported on GKE with gVisor. How the pieces fit and how to run it.">
+<meta name="author" content="Anuj Sadani">
+<link rel="canonical" href="https://tech.anujsadani.in/gke-agent-sandbox/">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tech.anujsadani.in/gke-agent-sandbox/">
+<meta property="og:site_name" content="Anuj Sadani | Tech">
+<meta property="og:title" content="GKE Agent Sandbox">
+<meta property="og:description" content="Agent Sandbox is a Kubernetes SIG Apps project with Sandbox, SandboxTemplate, SandboxClaim and SandboxWarmPool resources, supported on GKE with gVisor. How the pieces fit and how to run it.">
+<meta property="og:image" content="https://tech.anujsadani.in/assets/profile-pic.png">
+<meta property="article:published_time" content="2026-12-06">
+<meta property="article:author" content="Anuj Sadani">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "GKE Agent Sandbox",
+  "description": "Agent Sandbox is a Kubernetes SIG Apps project with Sandbox, SandboxTemplate, SandboxClaim and SandboxWarmPool resources, supported on GKE with gVisor. How the pieces fit and how to run it.",
+  "datePublished": "2026-12-06",
+  "url": "https://tech.anujsadani.in/gke-agent-sandbox/",
+  "mainEntityOfPage": "https://tech.anujsadani.in/gke-agent-sandbox/",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@id": "https://tech.anujsadani.in/#blog"
+  },
+  "author": {
+    "@type": "Person",
+    "@id": "https://anujsadani.in/#person",
+    "name": "Anuj Sadani",
+    "url": "https://anujsadani.in/"
+  }
+}
+</script>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,300;1,6..72,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/article.css">
+<style>
+  /* Inline diagrams follow the page theme through CSS variables. */
+  .dg { margin: 28px 0 8px; }
+  .dg svg { width: 100%; height: auto; display: block; }
+  .dg .box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+  .dg .box-hi { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 2; }
+  .dg .t { font: 600 15px var(--sans); fill: var(--text); }
+  .dg .s { font: 400 12px var(--mono); fill: var(--text-muted); }
+  .dg .k { font: 500 11px var(--mono); fill: var(--accent); letter-spacing: .06em; }
+  .dg .ar { stroke: var(--text-subtle); stroke-width: 2; fill: none; }
+  .dg .ah { fill: var(--text-subtle); }
+  .dg .bar-a { fill: var(--blue); }
+  .dg .bar-b { fill: var(--accent); }
+  .dg .track { fill: var(--bg-alt); }
+  .dg figcaption, .shot figcaption { color: var(--text-muted); font-size: 14px; margin-top: 8px; }
+  .shot { margin: 28px 0 8px; }
+  .shot img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); }
+  .series { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font: 500 13px var(--sans); margin: 56px 0 0; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  .series a { color: var(--accent); text-decoration: none; }
+  .series .muted { color: var(--text-subtle); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="/">Anuj Sadani | Tech</a>
+  <div class="nav-right">
+    <span>AI Infrastructure</span>
+    <span class="nav-tag">DEC 2026</span>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <span class="theme-icon-moon" aria-hidden="true">&#9790;</span>
+      <span class="theme-icon-sun" aria-hidden="true">&#9728;</span>
+    </button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <header class="hero">
+    <div class="hero-eyebrow">AI infra 2027 · #5 of 20 · Isolation</div>
+    <h1>GKE Agent Sandbox: Kubernetes Gets a Native Object for Untrusted Code</h1>
+    <p class="hero-deck">Before this, "run the agent's code in a sandbox" on Kubernetes meant a pile of conventions: a runtime class, a network policy, a cleanup job. Agent Sandbox turns those conventions into four API objects.</p>
+    <div class="hero-meta">
+      <span>December 2026</span>
+      <span class="hero-meta-sep">/</span>
+      <span>Part of <a href="/ai-infra-2027/">20 AI Infrastructure Releases to Know Before 2027</a></span>
+    </div>
+  </header>
+
+  <div class="banner">
+    <span class="banner-badge">v1.0</span>
+    <p>An open-source Kubernetes SIG Apps project (Apache-2.0), with GKE documentation and support built on GKE Sandbox. GKE's docs pin the project at v1.0.6.</p>
+  </div>
+
+  <div class="plain-english">
+    <div class="pe-label">In plain English</div>
+    <ul class="pe-list">
+      <li><span class="pe-num">1</span><div><strong>A template says what a safe sandbox looks like.</strong> Runtime, image, resource limits, dropped capabilities.</div></li>
+      <li><span class="pe-num">2</span><div><strong>A warm pool keeps some ready.</strong> Pre-started sandboxes mean new ones start "in under a second."</div></li>
+      <li><span class="pe-num">3</span><div><strong>Apps claim one when they need it.</strong> A Python SDK claims a sandbox, runs commands in it and releases it.</div></li>
+    </ul>
+  </div>
+
+  <div class="toc" role="navigation" aria-label="Jump to section">
+    <div class="toc-label">Jump to</div>
+    <ol class="toc-list">
+      <li><span class="toc-num">01</span><a href="#objects">Four objects</a></li>
+      <li><span class="toc-num">02</span><a href="#isolation">Isolation and network</a></li>
+      <li><span class="toc-num">03</span><a href="#yaml">Template and pool</a></li>
+      <li><span class="toc-num">04</span><a href="#sdk">Using it from Python</a></li>
+      <li><span class="toc-num">05</span><a href="#caveats">Caveats</a></li>
+      <li><span class="toc-num">06</span><a href="#short">The short version</a></li>
+    </ol>
+  </div>
+
+  <!-- ARTICLE-AUDIO:BEGIN -->
+  <!-- ARTICLE-AUDIO:END -->
+
+  <div class="section" id="objects">
+    <div class="section-label">01 · The API</div>
+    <h2><a class="anchor" href="#objects">Four objects</a></h2>
+    <div class="prose">
+      <p>The core resource is <code>Sandbox</code> (<code>agents.x-k8s.io/v1beta1</code>): in the README's words, "a single, stateful pod with a stable identity and persistent storage." Three extensions (<code>extensions.agents.x-k8s.io/v1beta1</code>) make it practical at scale.</p>
+    </div>
+    <figure class="dg">
+      <svg viewBox="0 0 720 220" role="img" aria-labelledby="gs1t">
+        <title id="gs1t">A SandboxTemplate defines the pod. A SandboxWarmPool keeps a number of sandboxes from that template pre-started. An application creates a SandboxClaim against the pool and receives a ready Sandbox.</title>
+        <defs><marker id="gs-m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <rect class="box" x="10" y="50" width="160" height="110" rx="12"/>
+        <text class="k" x="26" y="76">SandboxTemplate</text>
+        <text class="s" x="26" y="102">gvisor runtime</text>
+        <text class="s" x="26" y="122">limits, caps dropped</text>
+        <text class="s" x="26" y="142">+ NetworkPolicy</text>
+        <rect class="box-hi" x="200" y="50" width="160" height="110" rx="12"/>
+        <text class="k" x="216" y="76">SandboxWarmPool</text>
+        <text class="s" x="216" y="102">replicas: 2</text>
+        <text class="s" x="216" y="122">pre-started pods</text>
+        <text class="s" x="216" y="142">&lt; 1 s to hand out</text>
+        <rect class="box" x="390" y="50" width="150" height="110" rx="12"/>
+        <text class="k" x="406" y="76">SandboxClaim</text>
+        <text class="s" x="406" y="102">created by your</text>
+        <text class="s" x="406" y="122">app or the SDK</text>
+        <rect class="box-hi" x="570" y="50" width="140" height="110" rx="12"/>
+        <text class="k" x="586" y="76">Sandbox</text>
+        <text class="s" x="586" y="102">one pod, one</text>
+        <text class="s" x="586" y="122">session, stable ID</text>
+        <text class="s" x="586" y="142">TTL cleanup</text>
+        <path class="ar" d="M172,105 L194,105" marker-end="url(#gs-m1)"/>
+        <path class="ar" d="M362,105 L384,105" marker-end="url(#gs-m1)"/>
+        <path class="ar" d="M542,105 L564,105" marker-end="url(#gs-m1)"/>
+        <text class="s" x="10" y="200">Claims reference a warm pool; the controller binds a pre-started Sandbox to the claim.</text>
+      </svg>
+      <figcaption>Diagram mine, from the <a href="https://github.com/kubernetes-sigs/agent-sandbox">project README</a> and <a href="https://docs.cloud.google.com/kubernetes-engine/docs/concepts/machine-learning/agent-sandbox">GKE concept page</a>.</figcaption>
+    </figure>
+  </div>
+
+  <div class="section" id="isolation">
+    <div class="section-label">02 · Boundaries</div>
+    <h2><a class="anchor" href="#isolation">Isolation and network</a></h2>
+    <div class="prose">
+      <p>Agent Sandbox does not isolate anything by itself. It "delegates low-level container isolation to secure 'Sandbox Runtimes'." On GKE that means GKE Sandbox with gVisor or microVMs; self-managed Kata Containers also work but are not supported by Google. The GKE docs are blunt about the default: without a runtime class, "your Pods run without kernel isolation."</p>
+      <p>On networking, the GKE controller creates a default-deny <code>NetworkPolicy</code> for pods made from a template. Ingress is allowed only from the Sandbox Router. Egress to the public internet is allowed, but private RFC 1918 ranges, CoreDNS and the metadata range <code>169.254.0.0/16</code> are blocked, which stops the classic "agent reads the node's cloud credentials" attack. A <code>Sandbox</code> created directly, not from a template, gets no policy at all.</p>
+    </div>
+  </div>
+
+  <div class="section" id="yaml">
+    <div class="section-label">03 · Hands on</div>
+    <h2><a class="anchor" href="#yaml">Template and pool</a></h2>
+    <div class="code-block">
+      <div class="cb-label">SandboxTemplate + SandboxWarmPool (trimmed from the GKE how-to)</div>
+<pre><span class="tok-key">apiVersion:</span> extensions.agents.x-k8s.io/v1beta1
+<span class="tok-key">kind:</span> SandboxTemplate
+<span class="tok-key">metadata:</span>
+  <span class="tok-key">name:</span> python-sandbox-template
+<span class="tok-key">spec:</span>
+  <span class="tok-key">podTemplate:</span>
+    <span class="tok-key">spec:</span>
+      <span class="tok-key">runtimeClassName:</span> gvisor
+      <span class="tok-key">automountServiceAccountToken:</span> <span class="tok-val">false</span>   <span class="tok-cmt"># required</span>
+      <span class="tok-key">securityContext:</span>
+        <span class="tok-key">runAsNonRoot:</span> <span class="tok-val">true</span>                 <span class="tok-cmt"># required</span>
+      <span class="tok-key">nodeSelector:</span>
+        <span class="tok-key">sandbox.gke.io/runtime:</span> gvisor
+      <span class="tok-key">containers:</span>
+      - <span class="tok-key">name:</span> python-runtime
+        <span class="tok-key">image:</span> registry.k8s.io/agent-sandbox/python-runtime-sandbox:v0.1.0
+        <span class="tok-key">resources:</span>
+          <span class="tok-key">limits:</span> { <span class="tok-key">cpu:</span> <span class="tok-str">"500m"</span>, <span class="tok-key">memory:</span> <span class="tok-str">"1Gi"</span> }  <span class="tok-cmt"># memory limit required</span>
+        <span class="tok-key">securityContext:</span>
+          <span class="tok-key">capabilities:</span> { <span class="tok-key">drop:</span> [<span class="tok-str">"ALL"</span>] }       <span class="tok-cmt"># required</span>
+---
+<span class="tok-key">apiVersion:</span> extensions.agents.x-k8s.io/v1beta1
+<span class="tok-key">kind:</span> SandboxWarmPool
+<span class="tok-key">metadata:</span>
+  <span class="tok-key">name:</span> python-sandbox-warmpool
+<span class="tok-key">spec:</span>
+  <span class="tok-key">replicas:</span> <span class="tok-val">2</span>
+  <span class="tok-key">sandboxTemplateRef:</span>
+    <span class="tok-key">name:</span> python-sandbox-template</pre>
+    </div>
+    <div class="prose">
+      <p>The "required" comments are GKE's, and they are a good hardening checklist for any agent pod: no service account token, non-root, all capabilities dropped, a memory limit. The full example also has a toleration for the gVisor node taint and a readiness probe.</p>
+    </div>
+  </div>
+
+  <div class="section" id="sdk">
+    <div class="section-label">04 · From code</div>
+    <h2><a class="anchor" href="#sdk">Using it from Python</a></h2>
+    <div class="code-block">
+      <div class="cb-label">k8s-agent-sandbox client (from the GKE how-to)</div>
+<pre><span class="tok-cmt"># pip install k8s-agent-sandbox==1.0.6</span>
+<span class="tok-key">from</span> k8s_agent_sandbox <span class="tok-key">import</span> SandboxClient
+<span class="tok-key">from</span> k8s_agent_sandbox.models <span class="tok-key">import</span> SandboxLocalTunnelConnectionConfig
+
+client = SandboxClient(connection_config=SandboxLocalTunnelConnectionConfig(), cleanup=<span class="tok-val">True</span>)
+sandbox = client.create_sandbox(warmpool=<span class="tok-str">"python-sandbox-warmpool"</span>, namespace=<span class="tok-str">"default"</span>)
+<span class="tok-cmt"># then: sandbox.commands.run(...)</span></pre>
+    </div>
+    <div class="prose">
+      <p>The local tunnel uses port-forwarding, which the docs say "isn't a secure solution" and is for development only. In production the agent runs in-cluster with a direct connection config, or reaches sandboxes through Gateway API. There are also Go and TypeScript clients.</p>
+    </div>
+  </div>
+
+  <div class="section" id="caveats">
+    <div class="section-label">05 · Before you adopt it</div>
+    <h2><a class="anchor" href="#caveats">Caveats</a></h2>
+    <ul class="dl">
+      <li><strong>You run the controller.</strong> On GKE it is customer-managed; you upgrade it.</li>
+      <li><strong>Snapshots need gVisor.</strong> Pod snapshots do not work with microVMs, need GKE 1.35.3-gke.1234000 or later, and are not available on E2 machine types. GPUs and TPUs also need gVisor.</li>
+      <li><strong>Cleanup is TTL-based.</strong> The project offers scheduled deletion after a configurable TTL. Set it; abandoned sessions are the most common leak in agent platforms.</li>
+      <li><strong>Egress is open by default.</strong> Public internet is allowed. Add your own egress policy or proxy if agents should only reach named hosts.</li>
+    </ul>
+  </div>
+
+  <div class="callout">
+    <div class="callout-lbl">Dates</div>
+    <p>My notes had a GA date of 20 May 2026. Neither the GKE docs nor the project pages give one, so I've used the version GKE pins instead.</p>
+  </div>
+
+  <div class="section" id="short">
+    <div class="section-label">06 · The short version</div>
+    <h2><a class="anchor" href="#short">The frame to leave on</a></h2>
+    <div class="prose">
+      <p>Agent Sandbox gives Kubernetes a vocabulary for untrusted, short-lived sessions: template, warm pool, claim, sandbox. Because it is a SIG project, the same objects should work outside GKE.</p>
+      <p>Pair it with a real runtime class and an egress policy. The objects make sandboxes easy to create; the runtime and network rules are what make them safe.</p>
+    </div>
+  </div>
+
+  <nav class="series" aria-label="Series navigation">
+    <a href="/cloudflare-agent-sandboxes/">← #4 Cloudflare Sandboxes</a>
+    <a href="/ai-infra-2027/">All 20 releases</a>
+    <a href="/anthropic-terraform-provider/">#6 Anthropic Terraform provider →</a>
+  </nav>
+
+</div>
+
+<footer>
+  <span>tech.anujsadani.in · December 2026</span>
+  <div class="footer-refs">
+    <a href="https://docs.cloud.google.com/kubernetes-engine/docs/concepts/machine-learning/agent-sandbox">GKE: About Agent Sandbox</a>
+    <a href="https://docs.cloud.google.com/kubernetes-engine/docs/how-to/agent-sandbox">GKE: How to use Agent Sandbox</a>
+    <a href="https://github.com/kubernetes-sigs/agent-sandbox">kubernetes-sigs/agent-sandbox</a>
+    <a href="https://agent-sandbox.sigs.k8s.io/docs/">Agent Sandbox docs</a>
+    <a href="/ai-infra-2027/">Series</a>
+    <a href="/">← back to index</a>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+  })();
+</script>
+
+</body>
+</html>

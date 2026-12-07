@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hugging Face Storage Buckets — Mutable, S3-Compatible Storage Next to the Models</title>
+<meta name="description" content="Storage Buckets add non-versioned, S3-compatible object storage to the Hugging Face Hub, backed by Xet deduplication. Built for checkpoints, staging data and agent scratch space. How to use them and what S3 features are missing.">
+<meta name="author" content="Anuj Sadani">
+<link rel="canonical" href="https://tech.anujsadani.in/hf-storage-buckets/">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tech.anujsadani.in/hf-storage-buckets/">
+<meta property="og:site_name" content="Anuj Sadani | Tech">
+<meta property="og:title" content="Hugging Face Storage Buckets">
+<meta property="og:description" content="Storage Buckets add non-versioned, S3-compatible object storage to the Hugging Face Hub, backed by Xet deduplication. Built for checkpoints, staging data and agent scratch space. How to use them and what S3 features are missing.">
+<meta property="og:image" content="https://tech.anujsadani.in/assets/profile-pic.png">
+<meta property="article:published_time" content="2026-12-06">
+<meta property="article:author" content="Anuj Sadani">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Hugging Face Storage Buckets",
+  "description": "Storage Buckets add non-versioned, S3-compatible object storage to the Hugging Face Hub, backed by Xet deduplication. Built for checkpoints, staging data and agent scratch space. How to use them and what S3 features are missing.",
+  "datePublished": "2026-12-06",
+  "url": "https://tech.anujsadani.in/hf-storage-buckets/",
+  "mainEntityOfPage": "https://tech.anujsadani.in/hf-storage-buckets/",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@id": "https://tech.anujsadani.in/#blog"
+  },
+  "author": {
+    "@type": "Person",
+    "@id": "https://anujsadani.in/#person",
+    "name": "Anuj Sadani",
+    "url": "https://anujsadani.in/"
+  }
+}
+</script>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,300;1,6..72,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/article.css">
+<style>
+  /* Inline diagrams follow the page theme through CSS variables. */
+  .dg { margin: 28px 0 8px; }
+  .dg svg { width: 100%; height: auto; display: block; }
+  .dg .box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+  .dg .box-hi { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 2; }
+  .dg .t { font: 600 15px var(--sans); fill: var(--text); }
+  .dg .s { font: 400 12px var(--mono); fill: var(--text-muted); }
+  .dg .k { font: 500 11px var(--mono); fill: var(--accent); letter-spacing: .06em; }
+  .dg .ar { stroke: var(--text-subtle); stroke-width: 2; fill: none; }
+  .dg .ah { fill: var(--text-subtle); }
+  .dg .bar-a { fill: var(--blue); }
+  .dg .bar-b { fill: var(--accent); }
+  .dg .track { fill: var(--bg-alt); }
+  .dg figcaption, .shot figcaption { color: var(--text-muted); font-size: 14px; margin-top: 8px; }
+  .shot { margin: 28px 0 8px; }
+  .shot img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); }
+  .series { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font: 500 13px var(--sans); margin: 56px 0 0; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  .series a { color: var(--accent); text-decoration: none; }
+  .series .muted { color: var(--text-subtle); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="/">Anuj Sadani | Tech</a>
+  <div class="nav-right">
+    <span>AI Infrastructure</span>
+    <span class="nav-tag">DEC 2026</span>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <span class="theme-icon-moon" aria-hidden="true">&#9790;</span>
+      <span class="theme-icon-sun" aria-hidden="true">&#9728;</span>
+    </button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <header class="hero">
+    <div class="hero-eyebrow">AI infra 2027 · #20 of 20 · Data</div>
+    <h1>Hugging Face Storage Buckets: Mutable, S3-Compatible Storage Next to the Models</h1>
+    <p class="hero-deck">Git-style repositories are right for a released model and wrong for a training run that writes a checkpoint every hour or an agent that writes scratch files every minute. Buckets are the Hub's answer for everything that changes.</p>
+    <div class="hero-meta">
+      <span>December 2026</span>
+      <span class="hero-meta-sep">/</span>
+      <span>Part of <a href="/ai-infra-2027/">20 AI Infrastructure Releases to Know Before 2027</a></span>
+    </div>
+  </header>
+
+  <div class="banner">
+    <span class="banner-badge">10 MAR 2026</span>
+    <p>Introduced on 10 March 2026 for users and organizations "using your existing storage plan." Hugging Face does not label them GA or beta.</p>
+  </div>
+
+  <div class="plain-english">
+    <div class="pe-label">In plain English</div>
+    <ul class="pe-list">
+      <li><span class="pe-num">1</span><div><strong>A folder in the cloud, on the Hub.</strong> Non-versioned, mutable object storage beside your models and datasets.</div></li>
+      <li><span class="pe-num">2</span><div><strong>Speaks S3.</strong> Point the AWS CLI, boto3 or s5cmd at <code>s3.hf.co</code> and most things work.</div></li>
+      <li><span class="pe-num">3</span><div><strong>Deduplicated underneath.</strong> Xet stores repeated chunks once, which helps when checkpoints differ only a little.</div></li>
+    </ul>
+  </div>
+
+  <div class="toc" role="navigation" aria-label="Jump to section">
+    <div class="toc-label">Jump to</div>
+    <ol class="toc-list">
+      <li><span class="toc-num">01</span><a href="#why">Repos vs buckets</a></li>
+      <li><span class="toc-num">02</span><a href="#cli">The hf CLI</a></li>
+      <li><span class="toc-num">03</span><a href="#s3">The S3 endpoint</a></li>
+      <li><span class="toc-num">04</span><a href="#agents">Agent scratch space</a></li>
+      <li><span class="toc-num">05</span><a href="#caveats">Caveats</a></li>
+      <li><span class="toc-num">06</span><a href="#short">The short version</a></li>
+    </ol>
+  </div>
+
+  <!-- ARTICLE-AUDIO:BEGIN -->
+  <!-- ARTICLE-AUDIO:END -->
+
+  <div class="section" id="why">
+    <div class="section-label">01 · The distinction</div>
+    <h2><a class="anchor" href="#why">Repos vs buckets</a></h2>
+    <figure class="dg">
+      <svg viewBox="0 0 720 210" role="img" aria-labelledby="hb1t">
+        <title id="hb1t">Model and dataset repositories are versioned, commit-based and immutable once published. Buckets are non-versioned and mutable, accessed through the hf CLI or an S3 endpoint, and suited to checkpoints, staging data and agent scratch files. Both sit on Xet storage.</title>
+        <rect class="box" x="10" y="10" width="340" height="150" rx="12"/>
+        <text class="k" x="28" y="38">MODEL / DATASET REPO</text>
+        <text class="s" x="28" y="66">versioned, commit history</text>
+        <text class="s" x="28" y="88">pull requests, releases</text>
+        <text class="s" x="28" y="110">for: what you publish</text>
+        <rect class="box-hi" x="370" y="10" width="340" height="150" rx="12"/>
+        <text class="k" x="388" y="38">BUCKET</text>
+        <text class="s" x="388" y="66">non-versioned, mutable</text>
+        <text class="s" x="388" y="88">hf buckets / s3.hf.co</text>
+        <text class="s" x="388" y="110">for: what keeps changing</text>
+        <text class="s" x="388" y="132">checkpoints, traces, staging</text>
+        <rect class="box" x="10" y="172" width="700" height="30" rx="8"/>
+        <text class="s" x="24" y="192">Xet storage: chunk-level deduplication under both</text>
+      </svg>
+      <figcaption>Diagram mine, from the <a href="https://huggingface.co/docs/hub/storage-buckets">Storage Buckets docs</a>.</figcaption>
+    </figure>
+    <div class="prose">
+      <p>The docs describe buckets as a "repo type on the Hub providing S3-like object storage, powered by the Xet storage backend," and stress that they are "non-versioned" and "mutable." A delete is immediate and permanent. That is the trade: no history, no commit overhead.</p>
+    </div>
+  </div>
+
+  <div class="section" id="cli">
+    <div class="section-label">02 · Hands on</div>
+    <h2><a class="anchor" href="#cli">The hf CLI</a></h2>
+    <div class="code-block">
+      <div class="cb-label">From the Storage Buckets docs</div>
+<pre>hf buckets create my-org/training-run-42 <span class="tok-key">--private</span>
+
+<span class="tok-cmt"># Sync checkpoints as they are written (hf sync is an alias)</span>
+hf sync ./checkpoints hf://buckets/my-org/training-run-42/checkpoints
+hf buckets sync ./data hf://buckets/username/my-bucket/data <span class="tok-key">--dry-run</span>
+
+<span class="tok-cmt"># Server-side copy from a dataset repo, no download</span>
+hf buckets cp hf://datasets/HuggingFaceFW/fineweb/data hf://buckets/username/fineweb-data
+
+hf buckets rm username/my-bucket/logs/ <span class="tok-key">--recursive</span></pre>
+    </div>
+    <div class="prose">
+      <p>Team and Enterprise plans can pin a bucket to the EU with <code>--region eu</code>. Server-side copy only works when both ends are in the same region. The Python library has matching functions such as <code>create_bucket</code> and <code>sync_bucket</code>.</p>
+    </div>
+  </div>
+
+  <div class="section" id="s3">
+    <div class="section-label">03 · Compatibility</div>
+    <h2><a class="anchor" href="#s3">The S3 endpoint</a></h2>
+    <div class="prose">
+      <p>Generate S3 credentials from a Hugging Face access token (key IDs start with <code>HFAK</code>), then point any S3 client at <code>https://s3.hf.co</code> with path-style addressing and region <code>us-east-1</code>.</p>
+    </div>
+    <div class="code-block">
+      <div class="cb-label">AWS CLI against a bucket</div>
+<pre>aws <span class="tok-key">--profile</span> hf s3 cp ./model.safetensors s3://my-bucket/models/model.safetensors</pre>
+    </div>
+    <div class="data-table">
+      <table class="fixed">
+        <colgroup><col style="width:40%"><col style="width:60%"></colgroup>
+        <thead><tr><th>Works</th><th>Not supported</th></tr></thead>
+        <tbody>
+          <tr><td>AWS CLI, boto3, s5cmd, most S3 SDKs; multipart uploads</td><td>ACLs, bucket policies, object tagging, versioning, lifecycle rules, SSE, notifications, <code>ListObjectsV1</code>, <code>x-amz-meta-*</code> metadata</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prose">
+      <p>The missing list is long and it matters. No lifecycle rules means no automatic expiry of old checkpoints; you delete them yourself. No user metadata means tools that store state in object metadata will silently lose it. Unfinished multipart uploads expire after seven days.</p>
+    </div>
+  </div>
+
+  <div class="section" id="agents">
+    <div class="section-label">04 · Agents</div>
+    <h2><a class="anchor" href="#agents">Agent scratch space</a></h2>
+    <div class="prose">
+      <p>Hugging Face lists agents as a use case directly: "AI agents need scratch storage for intermediate results, tool outputs, traces, and working memory." That fits the sandbox designs in this series. A sandbox's disk disappears when it stops (<a href="/cloudflare-agent-sandboxes/">Cloudflare</a>) or is snapshotted for its own reuse (<a href="/gke-agent-substrate/">Substrate</a>). Anything the agent produces that you want to keep, inspect or hand to another agent needs to go somewhere outside it.</p>
+      <p>A bucket per agent run, written through the S3 API with a scoped token, gives you a durable trace of what the agent produced without a database. Since buckets sit in the same org as your models and <a href="/hf-container-repos/">container images</a>, one set of roles covers all three.</p>
+    </div>
+  </div>
+
+  <div class="section" id="caveats">
+    <div class="section-label">05 · Before you adopt it</div>
+    <h2><a class="anchor" href="#caveats">Caveats</a></h2>
+    <ul class="dl">
+      <li><strong>Deletes are final.</strong> No versioning means no undo. Keep anything important in a versioned repo too.</li>
+      <li><strong>Pricing.</strong> The storage page shows $18/TB/month for private storage and $12 for public, with volume tiers; dedup-based billing applies only on Enterprise plans. The pricing pages don't fully agree, so check before committing.</li>
+      <li><strong>Key restrictions.</strong> Object keys can't start or end with <code>/</code> or contain <code>//</code>. Some tools generate exactly those.</li>
+    </ul>
+  </div>
+
+  <div class="section" id="short">
+    <div class="section-label">06 · The short version</div>
+    <h2><a class="anchor" href="#short">The frame to leave on</a></h2>
+    <div class="prose">
+      <p>Storage Buckets give the Hub a place for data that changes: checkpoints, staging sets, agent outputs. They speak enough S3 for most tools and deduplicate underneath.</p>
+      <p>They are not a full S3 replacement. Plan your own cleanup, since there are no lifecycle rules, and keep anything you can't afford to lose somewhere versioned.</p>
+    </div>
+  </div>
+
+  <nav class="series" aria-label="Series navigation">
+    <a href="/nvidia-dynamo/">← #19 NVIDIA Dynamo 1.0</a>
+    <a href="/ai-infra-2027/">All 20 releases</a>
+    <span class="muted"></span>
+  </nav>
+
+</div>
+
+<footer>
+  <span>tech.anujsadani.in · December 2026</span>
+  <div class="footer-refs">
+    <a href="https://huggingface.co/changelog/introducing-storage-buckets">HF changelog</a>
+    <a href="https://huggingface.co/docs/hub/storage-buckets">Storage Buckets docs</a>
+    <a href="https://huggingface.co/docs/hub/storage-buckets-s3">S3 compatibility</a>
+    <a href="https://huggingface.co/storage">HF storage pricing</a>
+    <a href="/ai-infra-2027/">Series</a>
+    <a href="/">← back to index</a>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+  })();
+</script>
+
+</body>
+</html>

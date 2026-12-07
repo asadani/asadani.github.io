@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Anthropic Terraform Provider — Agents as Infrastructure, Prompts in Your State File</title>
+<meta name="description" content="Anthropic&#x27;s Terraform provider manages workspaces, identities, Managed Agents, vaults, skills and memory stores. It also stores system prompts in plain-text state. What it covers and how I&#x27;d split it.">
+<meta name="author" content="Anuj Sadani">
+<link rel="canonical" href="https://tech.anujsadani.in/anthropic-terraform-provider/">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tech.anujsadani.in/anthropic-terraform-provider/">
+<meta property="og:site_name" content="Anuj Sadani | Tech">
+<meta property="og:title" content="The Anthropic Terraform Provider">
+<meta property="og:description" content="Anthropic&#x27;s Terraform provider manages workspaces, identities, Managed Agents, vaults, skills and memory stores. It also stores system prompts in plain-text state. What it covers and how I&#x27;d split it.">
+<meta property="og:image" content="https://tech.anujsadani.in/assets/profile-pic.png">
+<meta property="article:published_time" content="2026-12-06">
+<meta property="article:author" content="Anuj Sadani">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "The Anthropic Terraform Provider",
+  "description": "Anthropic's Terraform provider manages workspaces, identities, Managed Agents, vaults, skills and memory stores. It also stores system prompts in plain-text state. What it covers and how I'd split it.",
+  "datePublished": "2026-12-06",
+  "url": "https://tech.anujsadani.in/anthropic-terraform-provider/",
+  "mainEntityOfPage": "https://tech.anujsadani.in/anthropic-terraform-provider/",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@id": "https://tech.anujsadani.in/#blog"
+  },
+  "author": {
+    "@type": "Person",
+    "@id": "https://anujsadani.in/#person",
+    "name": "Anuj Sadani",
+    "url": "https://anujsadani.in/"
+  }
+}
+</script>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,300;1,6..72,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/article.css">
+<style>
+  /* Inline diagrams follow the page theme through CSS variables. */
+  .dg { margin: 28px 0 8px; }
+  .dg svg { width: 100%; height: auto; display: block; }
+  .dg .box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+  .dg .box-hi { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 2; }
+  .dg .t { font: 600 15px var(--sans); fill: var(--text); }
+  .dg .s { font: 400 12px var(--mono); fill: var(--text-muted); }
+  .dg .k { font: 500 11px var(--mono); fill: var(--accent); letter-spacing: .06em; }
+  .dg .ar { stroke: var(--text-subtle); stroke-width: 2; fill: none; }
+  .dg .ah { fill: var(--text-subtle); }
+  .dg .bar-a { fill: var(--blue); }
+  .dg .bar-b { fill: var(--accent); }
+  .dg .track { fill: var(--bg-alt); }
+  .dg figcaption, .shot figcaption { color: var(--text-muted); font-size: 14px; margin-top: 8px; }
+  .shot { margin: 28px 0 8px; }
+  .shot img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); }
+  .series { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font: 500 13px var(--sans); margin: 56px 0 0; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  .series a { color: var(--accent); text-decoration: none; }
+  .series .muted { color: var(--text-subtle); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="/">Anuj Sadani | Tech</a>
+  <div class="nav-right">
+    <span>AI Infrastructure</span>
+    <span class="nav-tag">DEC 2026</span>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <span class="theme-icon-moon" aria-hidden="true">&#9790;</span>
+      <span class="theme-icon-sun" aria-hidden="true">&#9728;</span>
+    </button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <header class="hero">
+    <div class="hero-eyebrow">AI infra 2027 · #6 of 20 · Agent runtimes</div>
+    <h1>The Anthropic Terraform Provider: Agents as Infrastructure, Prompts in Your State File</h1>
+    <p class="hero-deck">An agent definition is now a resource you plan and apply, like a bucket or a role. That is the right direction. It also means your system prompts end up somewhere most teams never think of as sensitive.</p>
+    <div class="hero-meta">
+      <span>December 2026</span>
+      <span class="hero-meta-sep">/</span>
+      <span>Part of <a href="/ai-infra-2027/">20 AI Infrastructure Releases to Know Before 2027</a></span>
+    </div>
+  </header>
+
+  <div class="banner">
+    <span class="banner-badge">3 DEC 2026</span>
+    <p>Version 0.1.0, released 3 December 2026 as a public beta. The README warns that "there may be breaking changes that require updates to your configuration." Pin the version.</p>
+  </div>
+
+  <div class="plain-english">
+    <div class="pe-label">In plain English</div>
+    <ul class="pe-list">
+      <li><span class="pe-num">1</span><div><strong>Claude setup becomes code.</strong> Workspaces, service accounts, federation rules, agents, sandboxes, vaults, skills and memory stores can all be declared in HCL and reviewed in a pull request.</div></li>
+      <li><span class="pe-num">2</span><div><strong>Two kinds of key.</strong> Organisation resources need an Admin API key. Managed Agents resources need a workspace key. One config doing both needs two provider blocks.</div></li>
+      <li><span class="pe-num">3</span><div><strong>State holds your prompts.</strong> System prompts, tool schemas and memory content are stored in plain text in Terraform state.</div></li>
+    </ul>
+  </div>
+
+  <div class="toc" role="navigation" aria-label="Jump to section">
+    <div class="toc-label">Jump to</div>
+    <ol class="toc-list">
+      <li><span class="toc-num">01</span><a href="#what-shipped">What shipped</a></li>
+      <li><span class="toc-num">02</span><a href="#map">What it manages</a></li>
+      <li><span class="toc-num">03</span><a href="#identities">Two identities, two blocks</a></li>
+      <li><span class="toc-num">04</span><a href="#agent">An agent in HCL</a></li>
+      <li><span class="toc-num">05</span><a href="#state">What lands in state</a></li>
+      <li><span class="toc-num">06</span><a href="#split">How I'd split it</a></li>
+      <li><span class="toc-num">07</span><a href="#caveats">Caveats</a></li>
+      <li><span class="toc-num">08</span><a href="#short">The short version</a></li>
+    </ol>
+  </div>
+
+  <!-- ARTICLE-AUDIO:BEGIN -->
+  <!-- ARTICLE-AUDIO:END -->
+
+  <div class="section" id="what-shipped">
+    <div class="section-label">01 · What shipped</div>
+    <h2><a class="anchor" href="#what-shipped">An official provider, not a community one</a></h2>
+    <div class="prose">
+      <p>The provider is <code>anthropics/anthropic</code> on the Terraform Registry, Apache-2.0, maintained by Anthropic. It covers two areas that used to need clicking through a console or writing API scripts: organisation governance, and Claude Managed Agents.</p>
+      <p>It talks to more than the Claude API. The authentication docs describe a <code>platform</code> argument for Claude Platform on AWS, Claude models on Google Cloud, and Managed Agents on Amazon Bedrock, each with its own required fields such as region and account ID.</p>
+      <p>The release landed a day after Managed Agents on Bedrock. Read together, they say the agent loop is becoming something you deploy and manage, not code you hand-roll in every service.</p>
+    </div>
+  </div>
+
+  <div class="section" id="map">
+    <div class="section-label">02 · Coverage</div>
+    <h2><a class="anchor" href="#map">What it manages</a></h2>
+    <figure class="dg">
+      <svg viewBox="0 0 720 300" role="img" aria-labelledby="tf1t">
+        <title id="tf1t">terraform plan and apply drive three groups of resources: organisation governance with an Admin key, Managed Agents with a workspace key, and Bedrock agents through the bedrock platform setting.</title>
+        <defs><marker id="tf-m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <rect class="box-hi" x="250" y="10" width="220" height="56" rx="12"/>
+        <text class="t" x="268" y="36">terraform plan / apply</text>
+        <text class="s" x="268" y="56">anthropics/anthropic ~&gt; 0.1.0</text>
+        <path class="ar" d="M300,68 L125,108" marker-end="url(#tf-m1)"/>
+        <path class="ar" d="M360,68 L360,108" marker-end="url(#tf-m1)"/>
+        <path class="ar" d="M420,68 L595,108" marker-end="url(#tf-m1)"/>
+        <rect class="box" x="10" y="112" width="225" height="176" rx="12"/>
+        <text class="k" x="26" y="138">ORGANISATION · ADMIN KEY</text>
+        <text class="s" x="26" y="164">workspace, members</text>
+        <text class="s" x="26" y="184">service_account</text>
+        <text class="s" x="26" y="204">federation_issuer, _rule</text>
+        <text class="s" x="26" y="224">external_key (CMEK)</text>
+        <text class="s" x="26" y="244">telemetry_destination</text>
+        <text class="s" x="26" y="264">compliance_settings</text>
+        <rect class="box" x="248" y="112" width="225" height="176" rx="12"/>
+        <text class="k" x="264" y="138">MANAGED AGENTS · WS KEY</text>
+        <text class="s" x="264" y="164">beta_agent</text>
+        <text class="s" x="264" y="184">beta_environment</text>
+        <text class="s" x="264" y="204">beta_vault, _credential</text>
+        <text class="s" x="264" y="224">skill</text>
+        <text class="s" x="264" y="244">beta_memory_store, _memory</text>
+        <text class="s" x="264" y="264">beta_deployment</text>
+        <rect class="box" x="486" y="112" width="225" height="176" rx="12"/>
+        <text class="k" x="502" y="138">BEDROCK · platform="bedrock"</text>
+        <text class="s" x="502" y="164">beta_bedrock_agent</text>
+        <text class="s" x="502" y="184">beta_bedrock_memory_store</text>
+        <text class="s" x="502" y="204">beta_bedrock_memory</text>
+        <text class="s" x="502" y="236">data sources: models,</text>
+        <text class="s" x="502" y="256">rate_limits, workspaces,</text>
+        <text class="s" x="502" y="276">organization_users</text>
+      </svg>
+      <figcaption>Resource names drop the <code>anthropic_</code> prefix to fit. Names from the provider's <a href="https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/terraform/behavior">behavior docs</a>; the docs note the Registry lists more types than they cover.</figcaption>
+    </figure>
+    <div class="prose">
+      <p>Note the <code>beta_</code> prefix on most agent resources. It tracks the beta status of the underlying Managed Agents APIs, and I'd expect those names to change when the APIs go GA. That is one more reason to pin the provider version and read the changelog before every bump.</p>
+    </div>
+  </div>
+
+  <div class="section" id="identities">
+    <div class="section-label">03 · Authentication</div>
+    <h2><a class="anchor" href="#identities">Two identities, two provider blocks</a></h2>
+    <div class="prose">
+      <p>The docs' credentials table is the thing to read first. An Admin API key works for organisation resources and not for Managed Agents. A workspace-scoped developer key works for Managed Agents and not for organisation resources. On the Claude API every provider block needs <code>organization_id</code>.</p>
+      <p>So a single configuration that creates a workspace and the agents inside it needs two provider blocks, one aliased, and each resource has to say which one it uses. The docs recommend <code>ant auth login</code> profiles over raw keys in environment variables, which suits this nicely.</p>
+    </div>
+    <div class="code-block">
+      <div class="cb-label">Two identities in one configuration (trimmed)</div>
+<pre><span class="tok-key">terraform</span> {
+  required_providers {
+    anthropic = {
+      source  = <span class="tok-str">"anthropics/anthropic"</span>
+      version = <span class="tok-str">"~&gt; 0.1.0"</span>
+    }
+  }
+}
+
+<span class="tok-cmt"># Organisation resources: an Admin identity</span>
+<span class="tok-key">provider</span> <span class="tok-str">"anthropic"</span> {
+  organization_id = var.org_id
+  profile         = <span class="tok-str">"org-admin"</span>
+}
+
+<span class="tok-cmt"># Managed Agents resources: a workspace identity</span>
+<span class="tok-key">provider</span> <span class="tok-str">"anthropic"</span> {
+  alias           = <span class="tok-str">"agents"</span>
+  organization_id = var.org_id
+  profile         = <span class="tok-str">"research-ws"</span>
+}
+
+<span class="tok-key">resource</span> <span class="tok-str">"anthropic_workspace"</span> <span class="tok-str">"research"</span> {
+  name = <span class="tok-str">"research"</span>
+}</pre>
+    </div>
+  </div>
+
+  <div class="section" id="agent">
+    <div class="section-label">04 · Hands on</div>
+    <h2><a class="anchor" href="#agent">An agent in HCL</a></h2>
+    <div class="prose">
+      <p>This is the agent from Anthropic's quickstart, with one line added to point it at the aliased provider. The built-in toolset is versioned by date (<code>agent_toolset_20260401</code>), and individual tools can be switched off.</p>
+    </div>
+    <div class="code-block">
+      <div class="cb-label">anthropic_beta_agent, from the Claude docs quickstart</div>
+<pre><span class="tok-key">resource</span> <span class="tok-str">"anthropic_beta_agent"</span> <span class="tok-str">"assistant"</span> {
+  provider    = anthropic.agents   <span class="tok-cmt"># added: use the workspace identity</span>
+  name        = <span class="tok-str">"quickstart-assistant"</span>
+  description = <span class="tok-str">"General-purpose assistant with the built-in toolset."</span>
+
+  model = {
+    id = <span class="tok-str">"claude-opus-5-5"</span>
+  }
+
+  system = <span class="tok-str">"You are a concise, careful assistant."</span>   <span class="tok-cmt"># stored in state</span>
+
+  tools = [
+    {
+      agent_toolset_20260401 = {
+        configs = [
+          { web_search = { enabled = <span class="tok-val">false</span> } },
+          { web_fetch  = { enabled = <span class="tok-val">false</span> } },
+        ]
+      }
+    },
+  ]
+}</pre>
+    </div>
+    <div class="prose">
+      <p>The sandbox the agent runs in is a separate resource, <code>anthropic_beta_environment</code>. The quickstart gives it limited networking with package managers allowed: <code>config = { cloud = { networking = { limited = { allow_package_managers = true } } } }</code>. Network policy reviewed in a pull request is a real improvement over a checkbox in a console.</p>
+    </div>
+  </div>
+
+  <div class="section" id="state">
+    <div class="section-label">05 · The catch</div>
+    <h2><a class="anchor" href="#state">What lands in state</a></h2>
+    <div class="prose">
+      <p>The provider's behavior page says it directly: "Terraform stores everything you configure in plain text in its state, and plan output shows the same values." For Managed Agents that includes "agent system prompts, custom tool schemas, memory content, and skill files written as <code>content</code>." Marking a value sensitive hides it from plan output, but "Terraform still stores it in state."</p>
+    </div>
+    <figure class="dg">
+      <svg viewBox="0 0 720 220" role="img" aria-labelledby="tf2t">
+        <title id="tf2t">Your HCL flows into Terraform state. System prompts, tool schemas, memory content and inline skill files are stored in plain text. Vault secrets set through write-only arguments and skills given as a source path are not.</title>
+        <defs><marker id="tf-m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <rect class="box" x="10" y="60" width="170" height="90" rx="12"/>
+        <text class="k" x="28" y="88">YOUR .tf FILES</text>
+        <text class="t" x="28" y="114">agents, skills,</text>
+        <text class="t" x="28" y="134">vaults, memory</text>
+        <path class="ar" d="M184,105 L234,105" marker-end="url(#tf-m2)"/>
+        <rect class="box-hi" x="240" y="10" width="220" height="190" rx="12"/>
+        <text class="k" x="258" y="38">STATE · PLAIN TEXT</text>
+        <text class="s" x="258" y="66">system prompts</text>
+        <text class="s" x="258" y="88">custom tool schemas</text>
+        <text class="s" x="258" y="110">memory content</text>
+        <text class="s" x="258" y="132">skill files as content</text>
+        <text class="s" x="258" y="166">readable by anyone with</text>
+        <text class="s" x="258" y="184">access to the backend</text>
+        <rect class="box" x="510" y="10" width="200" height="190" rx="12"/>
+        <text class="k" x="528" y="38">KEPT OUT OF STATE</text>
+        <text class="s" x="528" y="66">vault secrets via _wo</text>
+        <text class="s" x="528" y="88">  (Terraform 1.11+)</text>
+        <text class="s" x="528" y="116">skills given as source:</text>
+        <text class="s" x="528" y="138">  only a hash stored</text>
+        <path class="ar" d="M184,120 C 330,230 420,230 505,150" marker-end="url(#tf-m2)" stroke-dasharray="5 5"/>
+      </svg>
+      <figcaption>Where each kind of value ends up. Based on the provider's <a href="https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/terraform/behavior">state and plan output</a> section; diagram mine.</figcaption>
+    </figure>
+    <div class="prose">
+      <p>Secrets have a proper path. Vault credential arguments such as <code>token_wo</code> and <code>secret_value_wo</code> are write-only, each with a <code>_wo_version</code> companion you bump to rotate, fed from variables declared <code>ephemeral = true</code>. That needs Terraform 1.11 or later.</p>
+      <p>Prompts have no such path. A system prompt is not a password, but it is often your product's most-iterated asset, it may carry customer names or internal policy, and a state bucket is usually readable by far more people and pipelines than the prompt repository.</p>
+    </div>
+  </div>
+
+  <div class="section" id="split">
+    <div class="section-label">06 · My approach</div>
+    <h2><a class="anchor" href="#split">How I'd split it</a></h2>
+    <div class="data-table">
+      <table class="fixed">
+        <colgroup><col style="width:34%"><col style="width:33%"><col style="width:33%"></colgroup>
+        <thead><tr><th>Thing</th><th>Where I'd manage it</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Workspaces, service accounts, federation</td><td>Terraform, platform repo</td><td>Changes rarely; needs review</td></tr>
+          <tr><td>Environments and network policy</td><td>Terraform, platform repo</td><td>Security boundary; diffable</td></tr>
+          <tr><td>Vaults and credentials</td><td>Terraform with <code>_wo</code> + ephemeral vars</td><td>Rotation in code, secret out of state</td></tr>
+          <tr><td>System prompts, skills, tool schemas</td><td>Application release pipeline</td><td>Changes weekly; stays out of state</td></tr>
+          <tr><td>Memory content</td><td>Neither: runtime data</td><td>It belongs to the agent, not the config</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prose">
+      <p>If you do keep agents fully in Terraform, encrypt the state backend, restrict who can read it as tightly as the prompts themselves, and give skills as <code>source</code> files rather than inline <code>content</code> so only a hash is stored.</p>
+    </div>
+  </div>
+
+  <div class="section" id="caveats">
+    <div class="section-label">07 · Before you adopt it</div>
+    <h2><a class="anchor" href="#caveats">Caveats</a></h2>
+    <ul class="dl">
+      <li><strong>Beta, version 0.1.</strong> Breaking changes are expected. Pin <code>~&gt; 0.1.0</code> and read release notes before upgrading.</li>
+      <li><strong>Plan output shows values.</strong> CI logs that print <code>terraform plan</code> will show prompts unless marked sensitive.</li>
+      <li><strong>Drift from the console.</strong> Anyone editing an agent in the console will see Terraform undo it on the next apply. Decide which side owns each resource.</li>
+      <li><strong>Matching URLs.</strong> A vault credential's <code>mcp_server_url</code> must match the agent's MCP server URL exactly.</li>
+    </ul>
+  </div>
+
+  <div class="callout">
+    <div class="callout-lbl">On the resource count</div>
+    <p>You may see "33 resources at launch" quoted. I could not load the Registry's index to confirm the number, so this article lists only the resource types named in Anthropic's own docs.</p>
+  </div>
+
+  <div class="section" id="short">
+    <div class="section-label">08 · The short version</div>
+    <h2><a class="anchor" href="#short">The frame to leave on</a></h2>
+    <div class="prose">
+      <p>Treating agents, sandboxes and vaults as declarative resources is the governance story enterprises were missing. Reviewable network policy and write-only secrets are worth the switch on their own.</p>
+      <p>Put the slow-moving, security-relevant parts in Terraform. Keep prompts and skills in the pipeline that ships your application, and treat the state file as if it were the prompt repository, because it is.</p>
+    </div>
+  </div>
+
+  <nav class="series" aria-label="Series navigation">
+    <a href="/gke-agent-sandbox/">← #5 GKE Agent Sandbox</a>
+    <a href="/ai-infra-2027/">All 20 releases</a>
+    <a href="/claude-managed-agents-bedrock/">#7 Managed Agents on Bedrock →</a>
+  </nav>
+
+</div>
+
+<footer>
+  <span>tech.anujsadani.in · December 2026</span>
+  <div class="footer-refs">
+    <a href="https://github.com/anthropics/terraform-provider-anthropic">Provider on GitHub</a>
+    <a href="https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/terraform">Claude docs: Terraform</a>
+    <a href="https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/terraform/authentication">Authentication</a>
+    <a href="https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/terraform/behavior">Behavior and state</a>
+    <a href="https://registry.terraform.io/providers/anthropics/anthropic/latest/docs">Terraform Registry</a>
+    <a href="/ai-infra-2027/">Series</a>
+    <a href="/">← back to index</a>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CNCF ModelPack — Model Weights Become Ordinary OCI Artifacts</title>
+<meta name="description" content="ModelPack defines OCI media types for model weights, configs and docs, and Docker can now package models in that format. Combined with Kubernetes image volumes, a model mounts like any other image.">
+<meta name="author" content="Anuj Sadani">
+<link rel="canonical" href="https://tech.anujsadani.in/cncf-modelpack/">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tech.anujsadani.in/cncf-modelpack/">
+<meta property="og:site_name" content="Anuj Sadani | Tech">
+<meta property="og:title" content="Docker and CNCF ModelPack">
+<meta property="og:description" content="ModelPack defines OCI media types for model weights, configs and docs, and Docker can now package models in that format. Combined with Kubernetes image volumes, a model mounts like any other image.">
+<meta property="og:image" content="https://tech.anujsadani.in/assets/profile-pic.png">
+<meta property="article:published_time" content="2026-12-06">
+<meta property="article:author" content="Anuj Sadani">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Docker and CNCF ModelPack",
+  "description": "ModelPack defines OCI media types for model weights, configs and docs, and Docker can now package models in that format. Combined with Kubernetes image volumes, a model mounts like any other image.",
+  "datePublished": "2026-12-06",
+  "url": "https://tech.anujsadani.in/cncf-modelpack/",
+  "mainEntityOfPage": "https://tech.anujsadani.in/cncf-modelpack/",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@id": "https://tech.anujsadani.in/#blog"
+  },
+  "author": {
+    "@type": "Person",
+    "@id": "https://anujsadani.in/#person",
+    "name": "Anuj Sadani",
+    "url": "https://anujsadani.in/"
+  }
+}
+</script>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,300;1,6..72,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/article.css">
+<style>
+  /* Inline diagrams follow the page theme through CSS variables. */
+  .dg { margin: 28px 0 8px; }
+  .dg svg { width: 100%; height: auto; display: block; }
+  .dg .box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+  .dg .box-hi { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 2; }
+  .dg .t { font: 600 15px var(--sans); fill: var(--text); }
+  .dg .s { font: 400 12px var(--mono); fill: var(--text-muted); }
+  .dg .k { font: 500 11px var(--mono); fill: var(--accent); letter-spacing: .06em; }
+  .dg .ar { stroke: var(--text-subtle); stroke-width: 2; fill: none; }
+  .dg .ah { fill: var(--text-subtle); }
+  .dg .bar-a { fill: var(--blue); }
+  .dg .bar-b { fill: var(--accent); }
+  .dg .track { fill: var(--bg-alt); }
+  .dg figcaption, .shot figcaption { color: var(--text-muted); font-size: 14px; margin-top: 8px; }
+  .shot { margin: 28px 0 8px; }
+  .shot img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); }
+  .series { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font: 500 13px var(--sans); margin: 56px 0 0; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  .series a { color: var(--accent); text-decoration: none; }
+  .series .muted { color: var(--text-subtle); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="/">Anuj Sadani | Tech</a>
+  <div class="nav-right">
+    <span>AI Infrastructure</span>
+    <span class="nav-tag">DEC 2026</span>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <span class="theme-icon-moon" aria-hidden="true">&#9790;</span>
+      <span class="theme-icon-sun" aria-hidden="true">&#9728;</span>
+    </button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <header class="hero">
+    <div class="hero-eyebrow">AI infra 2027 · #13 of 20 · Packaging</div>
+    <h1>CNCF ModelPack: Model Weights Become Ordinary OCI Artifacts</h1>
+    <p class="hero-deck">Every team has its own way of getting weights onto a GPU node: an S3 sync in an init container, a baked image, a shared volume. ModelPack's bet is that weights should travel like container images, through the registries and tools you already run.</p>
+    <div class="hero-meta">
+      <span>December 2026</span>
+      <span class="hero-meta-sep">/</span>
+      <span>Part of <a href="/ai-infra-2027/">20 AI Infrastructure Releases to Know Before 2027</a></span>
+    </div>
+  </header>
+
+  <div class="banner">
+    <span class="banner-badge">12 AUG 2026</span>
+    <p>ModelPack has been a CNCF Sandbox project since 13 May 2025. In August 2026 the CNCF announced Docker's support: <code>docker model package --format cncf</code> produces a ModelPack artifact.</p>
+  </div>
+
+  <div class="plain-english">
+    <div class="pe-label">In plain English</div>
+    <ul class="pe-list">
+      <li><span class="pe-num">1</span><div><strong>A standard label for a model.</strong> ModelPack says how to describe weights, configs, docs and code inside an OCI artifact.</div></li>
+      <li><span class="pe-num">2</span><div><strong>Any OCI registry can store it.</strong> Push and pull a model like an image, with digests, tags and access control.</div></li>
+      <li><span class="pe-num">3</span><div><strong>Kubernetes can mount it.</strong> Image volumes mount an OCI artifact read-only into a pod, no init container needed.</div></li>
+    </ul>
+  </div>
+
+  <div class="toc" role="navigation" aria-label="Jump to section">
+    <div class="toc-label">Jump to</div>
+    <ol class="toc-list">
+      <li><span class="toc-num">01</span><a href="#why">Why OCI for models</a></li>
+      <li><span class="toc-num">02</span><a href="#spec">What the spec defines</a></li>
+      <li><span class="toc-num">03</span><a href="#docker">Packaging with Docker</a></li>
+      <li><span class="toc-num">04</span><a href="#k8s">Mounting in Kubernetes</a></li>
+      <li><span class="toc-num">05</span><a href="#caveats">Caveats</a></li>
+      <li><span class="toc-num">06</span><a href="#short">The short version</a></li>
+    </ol>
+  </div>
+
+  <!-- ARTICLE-AUDIO:BEGIN -->
+  <!-- ARTICLE-AUDIO:END -->
+
+  <div class="section" id="why">
+    <div class="section-label">01 · The problem</div>
+    <h2><a class="anchor" href="#why">Why OCI for models</a></h2>
+    <div class="prose">
+      <p>Container images solved software distribution with three properties: content-addressed digests, a registry protocol everyone implements, and tooling for mirroring, replication and caching. Model weights have mostly lived outside that world, in object storage or a model hub, with their own access rules and no digest pinning in the deploy manifest.</p>
+      <p>Putting weights in OCI artifacts means a deployment can pin a model by digest the same way it pins an image, and your existing registry mirrors, pull-through caches and access policies apply to models too.</p>
+    </div>
+    <figure class="dg">
+      <svg viewBox="0 0 720 220" role="img" aria-labelledby="mp1t">
+        <title id="mp1t">docker model package with format cncf produces a ModelPack OCI artifact, pushed to any OCI registry. A Kubernetes pod mounts the artifact read-only through an image volume, alongside the serving container image.</title>
+        <defs><marker id="mp-m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <rect class="box" x="10" y="50" width="190" height="110" rx="12"/>
+        <text class="k" x="28" y="76">PACKAGE</text>
+        <text class="t" x="28" y="102">docker model package</text>
+        <text class="s" x="28" y="124">--format cncf</text>
+        <text class="s" x="28" y="144">gguf / safetensors</text>
+        <rect class="box-hi" x="260" y="50" width="190" height="110" rx="12"/>
+        <text class="k" x="278" y="76">ANY OCI REGISTRY</text>
+        <text class="t" x="278" y="102">model artifact</text>
+        <text class="s" x="278" y="124">weights, config, docs</text>
+        <text class="s" x="278" y="144">pinned by digest</text>
+        <rect class="box" x="510" y="30" width="200" height="150" rx="12"/>
+        <text class="k" x="528" y="56">KUBERNETES POD</text>
+        <text class="s" x="528" y="82">container: vllm image</text>
+        <text class="s" x="528" y="104">volume: image</text>
+        <text class="s" x="528" y="124">  reference: model@sha</text>
+        <text class="s" x="528" y="150">mounted read-only</text>
+        <path class="ar" d="M202,105 L254,105" marker-end="url(#mp-m1)"/>
+        <path class="ar" d="M452,105 L504,105" marker-end="url(#mp-m1)"/>
+      </svg>
+      <figcaption>Code and weights ship separately and meet in the pod. Diagram mine.</figcaption>
+    </figure>
+  </div>
+
+  <div class="section" id="spec">
+    <div class="section-label">02 · The format</div>
+    <h2><a class="anchor" href="#spec">What the spec defines</a></h2>
+    <div class="prose">
+      <p>A ModelPack artifact is a normal OCI image manifest with an <code>artifactType</code> of <code>application/vnd.cncf.model.manifest.v1+json</code>, a config of type <code>application/vnd.cncf.model.config.v1+json</code>, and typed layers. Layer types cover weights, weight configs, docs, code and datasets, each as raw, tar, tar+gzip or tar+zstd.</p>
+    </div>
+    <div class="code-block">
+      <div class="cb-label">Manifest shape (trimmed from the spec)</div>
+<pre>{
+  <span class="tok-str">"schemaVersion"</span>: <span class="tok-val">2</span>,
+  <span class="tok-str">"mediaType"</span>: <span class="tok-str">"application/vnd.oci.image.manifest.v1+json"</span>,
+  <span class="tok-str">"artifactType"</span>: <span class="tok-str">"application/vnd.cncf.model.manifest.v1+json"</span>,
+  <span class="tok-str">"config"</span>: { <span class="tok-str">"mediaType"</span>: <span class="tok-str">"application/vnd.cncf.model.config.v1+json"</span>, <span class="tok-str">"digest"</span>: <span class="tok-str">"sha256:d581…"</span>, <span class="tok-str">"size"</span>: <span class="tok-val">301</span> },
+  <span class="tok-str">"layers"</span>: [
+    { <span class="tok-str">"mediaType"</span>: <span class="tok-str">"application/vnd.cncf.model.weight.v1.tar"</span>,        <span class="tok-str">"size"</span>: <span class="tok-val">5018536960</span> },
+    { <span class="tok-str">"mediaType"</span>: <span class="tok-str">"application/vnd.cncf.model.weight.config.v1.tar"</span>, <span class="tok-str">"size"</span>: <span class="tok-val">106</span> },
+    { <span class="tok-str">"mediaType"</span>: <span class="tok-str">"application/vnd.cncf.model.doc.v1.tar"</span>,           <span class="tok-str">"size"</span>: <span class="tok-val">23040</span> }
+  ]
+}</pre>
+    </div>
+    <div class="prose">
+      <p>Typed layers are the practical win. A runtime can fetch only the weights it needs, a scanner can skip multi-gigabyte weight layers and read the config, and a registry UI can tell a model from an image.</p>
+    </div>
+  </div>
+
+  <div class="section" id="docker">
+    <div class="section-label">03 · Hands on</div>
+    <h2><a class="anchor" href="#docker">Packaging with Docker</a></h2>
+    <div class="prose">
+      <p>Docker Model Runner already stored models as OCI artifacts in its own format. The <code>--format</code> option on <code>docker model package</code> now takes <code>docker</code> (the default) or <code>cncf</code>.</p>
+    </div>
+    <div class="code-block">
+      <div class="cb-label">Package a GGUF model as ModelPack and push it (flags from the CLI reference)</div>
+<pre>docker model package <span class="tok-key">--gguf</span> ./model.gguf <span class="tok-key">--format</span> cncf <span class="tok-key">--push</span> registry.example.com/models/llama3:8b</pre>
+    </div>
+    <div class="prose">
+      <p>The input can also be <code>--safetensors-dir</code>, <code>--dduf</code>, or <code>--from</code> an existing model, with <code>--license</code> files attached. I composed this line from the documented flags; I have not seen it as a worked example in Docker's docs.</p>
+    </div>
+  </div>
+
+  <div class="section" id="k8s">
+    <div class="section-label">04 · Serving</div>
+    <h2><a class="anchor" href="#k8s">Mounting in Kubernetes</a></h2>
+    <div class="prose">
+      <p>Kubernetes image volumes mount an OCI image or artifact into a pod as a read-only volume. The task page marks the feature stable and enabled by default in current releases; it needs a container runtime that supports it. The ModelPack spec says a runtime such as containerd or CRI-O "can pull it from the OCI registry and mount it as a read-only volume."</p>
+    </div>
+    <div class="code-block">
+      <div class="cb-label">Image volume (from the Kubernetes docs, with a model reference)</div>
+<pre>  <span class="tok-key">volumes:</span>
+  - <span class="tok-key">name:</span> model
+    <span class="tok-key">image:</span>
+      <span class="tok-key">reference:</span> registry.example.com/models/llama3:8b
+      <span class="tok-key">pullPolicy:</span> IfNotPresent</pre>
+    </div>
+    <div class="prose">
+      <p>The node's image cache now caches models too. A second pod on the same node mounts the same weights without downloading them again, and your image garbage collection policy becomes your model eviction policy. Size the node disk accordingly.</p>
+    </div>
+  </div>
+
+  <div class="section" id="caveats">
+    <div class="section-label">05 · Before you adopt it</div>
+    <h2><a class="anchor" href="#caveats">Caveats</a></h2>
+    <ul class="dl">
+      <li><strong>Registry limits.</strong> Multi-gigabyte layers hit per-layer size limits on some registries. Check yours (<a href="/hf-container-repos/">HF Container Repos</a> allow 100 GB).</li>
+      <li><strong>Two Docker formats.</strong> Docker's default format and ModelPack differ. Pick one per pipeline and be explicit about <code>--format</code>.</li>
+      <li><strong>Signing is yours to add.</strong> Because these are OCI artifacts, OCI signing tools should apply, but neither the spec nor Docker's docs describe a signing workflow. I'd test cosign on one artifact before promising it in a policy.</li>
+      <li><strong>Sandbox stage.</strong> ModelPack is at the CNCF's earliest maturity level.</li>
+    </ul>
+  </div>
+
+  <div class="section" id="short">
+    <div class="section-label">06 · The short version</div>
+    <h2><a class="anchor" href="#short">The frame to leave on</a></h2>
+    <div class="prose">
+      <p>ModelPack gives model weights the same envelope as container images, and Docker plus Kubernetes image volumes now handle it from packaging to mount. Models get digests, registries, caches and access control for free.</p>
+      <p>If you already run a good registry, this is the cheapest upgrade in the series: package one model as ModelPack, mount it as an image volume, and delete an init container.</p>
+    </div>
+  </div>
+
+  <nav class="series" aria-label="Series navigation">
+    <a href="/aws-iam-for-agents/">← #12 AWS IAM for agents</a>
+    <a href="/ai-infra-2027/">All 20 releases</a>
+    <a href="/mcp-2026-stateless/">#14 MCP 2026 spec →</a>
+  </nav>
+
+</div>
+
+<footer>
+  <span>tech.anujsadani.in · December 2026</span>
+  <div class="footer-refs">
+    <a href="https://github.com/modelpack/model-spec/blob/main/docs/spec.md">ModelPack spec</a>
+    <a href="https://www.cncf.io/projects/modelpack/">CNCF project page</a>
+    <a href="https://www.cncf.io/blog/2026/08/12/advancing-ai-model-interoperability-with-docker-and-modelpack/">CNCF blog: Docker and ModelPack</a>
+    <a href="https://docs.docker.com/reference/cli/docker/model/package/">docker model package</a>
+    <a href="https://kubernetes.io/docs/tasks/configure-pod-container/image-volumes/">Kubernetes image volumes</a>
+    <a href="/ai-infra-2027/">Series</a>
+    <a href="/">← back to index</a>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+  })();
+</script>
+
+</body>
+</html>

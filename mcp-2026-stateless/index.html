@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MCP 2026 — The Protocol Dropped Sessions So Your Servers Can Scale</title>
+<meta name="description" content="The 2026-07-28 MCP spec removes the initialize handshake and the session header, moves Tasks and Apps into extensions, and breaks old clients against new servers. What changed and how to migrate.">
+<meta name="author" content="Anuj Sadani">
+<link rel="canonical" href="https://tech.anujsadani.in/mcp-2026-stateless/">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tech.anujsadani.in/mcp-2026-stateless/">
+<meta property="og:site_name" content="Anuj Sadani | Tech">
+<meta property="og:title" content="MCP 2026: Stateless by Default">
+<meta property="og:description" content="The 2026-07-28 MCP spec removes the initialize handshake and the session header, moves Tasks and Apps into extensions, and breaks old clients against new servers. What changed and how to migrate.">
+<meta property="og:image" content="https://tech.anujsadani.in/assets/profile-pic.png">
+<meta property="article:published_time" content="2026-12-06">
+<meta property="article:author" content="Anuj Sadani">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "MCP 2026: Stateless by Default",
+  "description": "The 2026-07-28 MCP spec removes the initialize handshake and the session header, moves Tasks and Apps into extensions, and breaks old clients against new servers. What changed and how to migrate.",
+  "datePublished": "2026-12-06",
+  "url": "https://tech.anujsadani.in/mcp-2026-stateless/",
+  "mainEntityOfPage": "https://tech.anujsadani.in/mcp-2026-stateless/",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@id": "https://tech.anujsadani.in/#blog"
+  },
+  "author": {
+    "@type": "Person",
+    "@id": "https://anujsadani.in/#person",
+    "name": "Anuj Sadani",
+    "url": "https://anujsadani.in/"
+  }
+}
+</script>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,300;1,6..72,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/article.css">
+<style>
+  /* Inline diagrams follow the page theme through CSS variables. */
+  .dg { margin: 28px 0 8px; }
+  .dg svg { width: 100%; height: auto; display: block; }
+  .dg .box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+  .dg .box-hi { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 2; }
+  .dg .t { font: 600 15px var(--sans); fill: var(--text); }
+  .dg .s { font: 400 12px var(--mono); fill: var(--text-muted); }
+  .dg .k { font: 500 11px var(--mono); fill: var(--accent); letter-spacing: .06em; }
+  .dg .ar { stroke: var(--text-subtle); stroke-width: 2; fill: none; }
+  .dg .ah { fill: var(--text-subtle); }
+  .dg .bar-a { fill: var(--blue); }
+  .dg .bar-b { fill: var(--accent); }
+  .dg .track { fill: var(--bg-alt); }
+  .dg figcaption, .shot figcaption { color: var(--text-muted); font-size: 14px; margin-top: 8px; }
+  .shot { margin: 28px 0 8px; }
+  .shot img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); }
+  .series { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font: 500 13px var(--sans); margin: 56px 0 0; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  .series a { color: var(--accent); text-decoration: none; }
+  .series .muted { color: var(--text-subtle); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="/">Anuj Sadani | Tech</a>
+  <div class="nav-right">
+    <span>AI Infrastructure</span>
+    <span class="nav-tag">DEC 2026</span>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <span class="theme-icon-moon" aria-hidden="true">&#9790;</span>
+      <span class="theme-icon-sun" aria-hidden="true">&#9728;</span>
+    </button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <header class="hero">
+    <div class="hero-eyebrow">AI infra 2027 · #14 of 20 · Protocols</div>
+    <h1>MCP 2026: The Protocol Dropped Sessions So Your Servers Can Scale</h1>
+    <p class="hero-deck">This is the only release in the series that is a specification rather than a product, and the only one that breaks things by design. If you run an MCP server behind a load balancer, it is written for you.</p>
+    <div class="hero-meta">
+      <span>December 2026</span>
+      <span class="hero-meta-sep">/</span>
+      <span>Part of <a href="/ai-infra-2027/">20 AI Infrastructure Releases to Know Before 2027</a></span>
+    </div>
+  </header>
+
+  <div class="banner">
+    <span class="banner-badge">28 JUL 2026</span>
+    <p>Spec revision <code>2026-07-28</code>, released 28 July and following <code>2025-11-25</code>. A client on one revision and a server on the other fail unless one side supports both.</p>
+  </div>
+
+  <div class="plain-english">
+    <div class="pe-label">In plain English</div>
+    <ul class="pe-list">
+      <li><span class="pe-num">1</span><div><strong>No more handshake.</strong> Clients no longer open a session with <code>initialize</code>. Every request carries its own protocol version and capabilities.</div></li>
+      <li><span class="pe-num">2</span><div><strong>Any server instance can answer.</strong> With no session ID to pin a client to one machine, a plain round-robin load balancer works.</div></li>
+      <li><span class="pe-num">3</span><div><strong>Old and new don't mix by default.</strong> Servers that want to serve both eras must implement both behaviours.</div></li>
+    </ul>
+  </div>
+
+  <div class="toc" role="navigation" aria-label="Jump to section">
+    <div class="toc-label">Jump to</div>
+    <ol class="toc-list">
+      <li><span class="toc-num">01</span><a href="#what-changed">What changed</a></li>
+      <li><span class="toc-num">02</span><a href="#why">Why sessions had to go</a></li>
+      <li><span class="toc-num">03</span><a href="#request">Anatomy of a request</a></li>
+      <li><span class="toc-num">04</span><a href="#state">Where state goes now</a></li>
+      <li><span class="toc-num">05</span><a href="#extensions">Extensions and deprecations</a></li>
+      <li><span class="toc-num">06</span><a href="#compat">Compatibility</a></li>
+      <li><span class="toc-num">07</span><a href="#migrate">Migration checklist</a></li>
+      <li><span class="toc-num">08</span><a href="#short">The short version</a></li>
+    </ol>
+  </div>
+
+  <!-- ARTICLE-AUDIO:BEGIN -->
+  <!-- ARTICLE-AUDIO:END -->
+
+  <div class="section" id="what-changed">
+    <div class="section-label">01 · What changed</div>
+    <h2><a class="anchor" href="#what-changed">The core changes, from the changelog</a></h2>
+    <ul class="dl">
+      <li><strong>Sessions removed.</strong> "Remove protocol-level sessions and the <code>Mcp-Session-Id</code> header from the Streamable HTTP transport." A server on the new revision ignores the header and never mints one.</li>
+      <li><strong>Handshake removed.</strong> The <code>initialize</code> / <code>notifications/initialized</code> exchange is gone. Requests declare their version and client capabilities in <code>_meta</code>.</li>
+      <li><strong>Discovery is a call.</strong> Servers must implement <code>server/discover</code> to advertise versions, capabilities and identity. Clients may call it but are not required to.</li>
+      <li><strong>No GET stream.</strong> The long-lived HTTP GET endpoint and <code>resources/subscribe</code> are replaced by <code>subscriptions/listen</code>.</li>
+      <li><strong>No resumable streams.</strong> If a response stream breaks, the request is lost and the client re-issues it with a new ID. Closing the stream counts as cancellation.</li>
+      <li><strong>Routing headers.</strong> Every POST carries <code>MCP-Protocol-Version</code> and <code>Mcp-Method</code>; tool calls, resource reads and prompt gets also carry <code>Mcp-Name</code>.</li>
+    </ul>
+  </div>
+
+  <div class="section" id="why">
+    <div class="section-label">02 · The motivation</div>
+    <h2><a class="anchor" href="#why">Why sessions had to go</a></h2>
+    <div class="prose">
+      <p>Under the old spec a client opened a session, got an <code>Mcp-Session-Id</code>, and sent it on every request. Whatever state the server kept for that session lived on one instance. To run three instances you needed sticky routing or a shared session store, and a restart dropped every client attached to it.</p>
+      <p>The announcement states the goal in one sentence: "Any request can now land on any server instance behind a plain round-robin load balancer without needing shared storage." That is ordinary web-service hygiene, arriving in a protocol that started life as a local stdio pipe between a desktop app and a script.</p>
+    </div>
+    <figure class="dg">
+      <svg viewBox="0 0 720 270" role="img" aria-labelledby="mc1t">
+        <title id="mc1t">Before: the client initializes, gets a session ID, and every request must reach the same server instance. After: each request carries its version and capabilities, and a round-robin load balancer can send it to any instance.</title>
+        <defs><marker id="mc-m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <text class="k" x="10" y="20">2025-11-25 · SESSION</text>
+        <rect class="box" x="10" y="36" width="110" height="70" rx="10"/>
+        <text class="t" x="24" y="62">Client</text><text class="s" x="24" y="84">session abc</text>
+        <rect class="box" x="160" y="36" width="70" height="70" rx="10"/>
+        <text class="s" x="168" y="66">sticky</text><text class="s" x="168" y="84">LB</text>
+        <rect class="box-hi" x="270" y="20" width="80" height="34" rx="8"/><text class="s" x="280" y="42">inst 1 ★</text>
+        <rect class="box" x="270" y="62" width="80" height="34" rx="8"/><text class="s" x="280" y="84">inst 2</text>
+        <rect class="box" x="270" y="104" width="80" height="34" rx="8"/><text class="s" x="280" y="126">inst 3</text>
+        <path class="ar" d="M122,71 L154,71" marker-end="url(#mc-m1)"/>
+        <path class="ar" d="M232,62 L264,40" marker-end="url(#mc-m1)"/>
+        <text class="s" x="10" y="168">initialize → Mcp-Session-Id</text>
+        <text class="s" x="10" y="188">every call must reach inst 1,</text>
+        <text class="s" x="10" y="208">which holds the session state</text>
+
+        <text class="k" x="390" y="20">2026-07-28 · STATELESS</text>
+        <rect class="box" x="390" y="36" width="110" height="70" rx="10"/>
+        <text class="t" x="404" y="62">Client</text><text class="s" x="404" y="84">_meta per call</text>
+        <rect class="box" x="540" y="36" width="70" height="70" rx="10"/>
+        <text class="s" x="548" y="66">round</text><text class="s" x="548" y="84">robin</text>
+        <rect class="box-hi" x="640" y="20" width="70" height="34" rx="8"/><text class="s" x="648" y="42">inst 1</text>
+        <rect class="box-hi" x="640" y="62" width="70" height="34" rx="8"/><text class="s" x="648" y="84">inst 2</text>
+        <rect class="box-hi" x="640" y="104" width="70" height="34" rx="8"/><text class="s" x="648" y="126">inst 3</text>
+        <path class="ar" d="M502,71 L534,71" marker-end="url(#mc-m1)"/>
+        <path class="ar" d="M612,60 L634,40" marker-end="url(#mc-m1)"/>
+        <path class="ar" d="M612,76 L634,79" marker-end="url(#mc-m1)"/>
+        <path class="ar" d="M612,92 L634,118" marker-end="url(#mc-m1)"/>
+        <text class="s" x="390" y="168">no handshake, no session ID</text>
+        <text class="s" x="390" y="188">any instance can serve any call;</text>
+        <text class="s" x="390" y="208">restarts and autoscaling are safe</text>
+        <text class="s" x="10" y="256">★ = the only instance that can serve this client</text>
+      </svg>
+      <figcaption>The same three server instances under each revision. Diagram mine, based on the <a href="https://modelcontextprotocol.io/specification/2026-07-28/changelog">changelog</a>.</figcaption>
+    </figure>
+  </div>
+
+  <div class="section" id="request">
+    <div class="section-label">03 · On the wire</div>
+    <h2><a class="anchor" href="#request">Anatomy of a request</a></h2>
+    <div class="prose">
+      <p>This is the <code>tools/call</code> example from the Streamable HTTP page. The headers duplicate what is in the body on purpose: a gateway can route or rate-limit on <code>Mcp-Method</code> and <code>Mcp-Name</code> without parsing JSON. If header and body disagree, the server returns HTTP 400 with JSON-RPC error <code>-32020</code>.</p>
+    </div>
+    <div class="code-block">
+      <div class="cb-label">tools/call under 2026-07-28 (from the spec)</div>
+<pre>POST /mcp HTTP/1.1
+Host: example.com
+Content-Type: application/json
+Accept: application/json, text/event-stream
+<span class="tok-key">MCP-Protocol-Version:</span> 2026-07-28
+<span class="tok-key">Mcp-Method:</span> tools/call
+<span class="tok-key">Mcp-Name:</span> get_weather
+
+{
+  <span class="tok-str">"jsonrpc"</span>: <span class="tok-str">"2.0"</span>,
+  <span class="tok-str">"id"</span>: <span class="tok-val">1</span>,
+  <span class="tok-str">"method"</span>: <span class="tok-str">"tools/call"</span>,
+  <span class="tok-str">"params"</span>: {
+    <span class="tok-str">"name"</span>: <span class="tok-str">"get_weather"</span>,
+    <span class="tok-str">"arguments"</span>: { <span class="tok-str">"location"</span>: <span class="tok-str">"Seattle, WA"</span> },
+    <span class="tok-str">"_meta"</span>: {
+      <span class="tok-str">"io.modelcontextprotocol/protocolVersion"</span>: <span class="tok-str">"2026-07-28"</span>,
+      <span class="tok-str">"io.modelcontextprotocol/clientInfo"</span>: { <span class="tok-str">"name"</span>: <span class="tok-str">"ExampleClient"</span>, <span class="tok-str">"version"</span>: <span class="tok-str">"1.0.0"</span> },
+      <span class="tok-str">"io.modelcontextprotocol/clientCapabilities"</span>: {}
+    }
+  }
+}</pre>
+    </div>
+    <div class="prose">
+      <p>If the server does not support the requested version, it answers with an <code>UnsupportedProtocolVersionError</code> listing the versions it does support. Results now carry a required <code>resultType</code> of <code>complete</code> or <code>input_required</code>, which matters for the next section.</p>
+    </div>
+  </div>
+
+  <div class="section" id="state">
+    <div class="section-label">04 · State</div>
+    <h2><a class="anchor" href="#state">Where state goes now</a></h2>
+    <div class="prose">
+      <p>Removing protocol sessions does not remove the need for state. It moves it somewhere explicit. The spec gives two patterns.</p>
+    </div>
+    <ul class="dl">
+      <li><strong>Handles from tools.</strong> The announcement's advice: if a server needs state across calls, "mint an explicit handle from a tool and have the model pass it back as an argument." An <code>open_cart</code> tool returns <code>cart_7f3a</code>, and later calls take it as a parameter. The handle can point at Redis, a database or a signed token.</li>
+      <li><strong>Input requests without callbacks.</strong> When a server needs something from the user mid-call, it returns <code>resultType: "input_required"</code>. The client collects the answer and retries with <code>inputResponses</code>. A server that needs to match the retry to the original encodes its own identifier in <code>requestState</code>.</li>
+    </ul>
+    <div class="prose">
+      <p>I like the first pattern more than I expected to. State the model can see is state you can log, replay and debug. Hidden session state was always the hardest part of an MCP server to reason about.</p>
+    </div>
+  </div>
+
+  <div class="section" id="extensions">
+    <div class="section-label">05 · Scope</div>
+    <h2><a class="anchor" href="#extensions">Extensions and deprecations</a></h2>
+    <div class="prose">
+      <p>The core got smaller. Features that not every server needs became opt-in extensions, named like <code>io.modelcontextprotocol/ui</code> and negotiated through the <code>extensions</code> field of capabilities. If only one side supports an extension, the spec says it "MUST either revert to core protocol behavior or reject the request."</p>
+    </div>
+    <div class="data-table">
+      <table class="fixed">
+        <colgroup><col style="width:34%"><col style="width:30%"><col style="width:36%"></colgroup>
+        <thead><tr><th>Feature</th><th>Status in 2026-07-28</th><th>What to do</th></tr></thead>
+        <tbody>
+          <tr><td>MCP Apps (<code>…/ui</code>)</td><td>Extension, stable</td><td>Declare it if you ship UI</td></tr>
+          <tr><td>Enterprise-managed authorization</td><td>Extension, stable</td><td>Declare it if you need it</td></tr>
+          <tr><td>Tasks (<code>…/tasks</code>)</td><td>Extension, beta</td><td>Expect revisions</td></tr>
+          <tr><td>Skills over MCP</td><td>Extension, beta</td><td>Experiment only</td></tr>
+          <tr><td>Elicitation</td><td>Core client feature</td><td>Now flows through <code>input_required</code> retries</td></tr>
+          <tr><td>Roots, Sampling, Logging</td><td>Deprecated</td><td>Works at least 12 months; plan removal</td></tr>
+          <tr><td><code>ping</code>, <code>logging/setLevel</code></td><td>Removed</td><td>Delete the handlers</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section" id="compat">
+    <div class="section-label">06 · Interop</div>
+    <h2><a class="anchor" href="#compat">Compatibility</a></h2>
+    <div class="prose">
+      <p>The versioning page calls 2026-07-28 and later "modern" and 2025-11-25 and earlier "legacy", and it is honest about the result.</p>
+    </div>
+    <div class="data-table">
+      <table class="fixed">
+        <colgroup><col style="width:40%"><col style="width:30%"><col style="width:30%"></colgroup>
+        <thead><tr><th>Client → server</th><th>Result</th><th>Source</th></tr></thead>
+        <tbody>
+          <tr><td>Modern → legacy</td><td>Fails</td><td>Versioning page</td></tr>
+          <tr><td>Legacy → modern</td><td>Fails</td><td>Versioning page</td></tr>
+          <tr><td>Dual-era → either</td><td>Works</td><td>Versioning page</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prose">
+      <p>Dual-era clients detect the server type by probing. On stdio they call <code>server/discover</code> and fall back on any unrecognised error. On HTTP they send a modern request and inspect the body of a <code>400</code> before falling back. They should cache the answer for the life of the process or origin. No removal date is set for the legacy, initialize-based revisions.</p>
+    </div>
+  </div>
+
+  <div class="section" id="migrate">
+    <div class="section-label">07 · Checklist</div>
+    <h2><a class="anchor" href="#migrate">Migration checklist for a server team</a></h2>
+    <ul class="dl">
+      <li><strong>Find your session state.</strong> Anything keyed by <code>Mcp-Session-Id</code> has to become a tool-issued handle or move into <code>requestState</code>.</li>
+      <li><strong>Implement <code>server/discover</code>.</strong> It is mandatory for modern servers.</li>
+      <li><strong>Decide on dual-era.</strong> If you have clients you don't control, serve both revisions until they move.</li>
+      <li><strong>Replace the GET stream.</strong> Move change notifications to <code>subscriptions/listen</code>.</li>
+      <li><strong>Make calls safe to retry.</strong> Broken streams mean re-issued requests; tools with side effects need idempotency keys.</li>
+      <li><strong>Teach your gateway the headers.</strong> Route and rate-limit on <code>Mcp-Method</code> and <code>Mcp-Name</code>, and drop sticky sessions once the old revision is gone.</li>
+    </ul>
+  </div>
+
+  <div class="callout">
+    <div class="callout-lbl">A note on sources</div>
+    <p>Some coverage says Tasks "became a versioned extension" as if it were done. The extensions page lists it as beta, on its way to core. I've used the spec's labels throughout.</p>
+  </div>
+
+  <div class="section" id="short">
+    <div class="section-label">08 · The short version</div>
+    <h2><a class="anchor" href="#short">The frame to leave on</a></h2>
+    <div class="prose">
+      <p>MCP 2026 trades backward compatibility for servers that scale like any other HTTP service. That is the right trade for a protocol that is moving from desktop plugins into production backends.</p>
+      <p>The cost lands on server teams this year. Inventory your session state, ship <code>server/discover</code>, and run dual-era until your clients catch up.</p>
+    </div>
+  </div>
+
+  <nav class="series" aria-label="Series navigation">
+    <a href="/cncf-modelpack/">← #13 CNCF ModelPack</a>
+    <a href="/ai-infra-2027/">All 20 releases</a>
+    <a href="/otel-genai-conventions/">#15 OTel GenAI conventions →</a>
+  </nav>
+
+</div>
+
+<footer>
+  <span>tech.anujsadani.in · December 2026</span>
+  <div class="footer-refs">
+    <a href="https://modelcontextprotocol.io/specification/2026-07-28">Spec 2026-07-28</a>
+    <a href="https://modelcontextprotocol.io/specification/2026-07-28/changelog">Changelog</a>
+    <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning">Versioning</a>
+    <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http">Streamable HTTP</a>
+    <a href="https://modelcontextprotocol.io/extensions/overview">Extensions</a>
+    <a href="https://blog.modelcontextprotocol.io/posts/2026-07-28/">Announcement</a>
+    <a href="/ai-infra-2027/">Series</a>
+    <a href="/">← back to index</a>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+  })();
+</script>
+
+</body>
+</html>

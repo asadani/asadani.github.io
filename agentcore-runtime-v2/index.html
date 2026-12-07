@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgentCore Runtime V2 — Every Agent Session Starts From a Snapshot</title>
+<meta name="description" content="Amazon Bedrock AgentCore Runtime V2 starts each session&#x27;s microVM from a snapshot taken after your agent initialises. Faster, steadier cold starts, bigger images, and code changes you must make first.">
+<meta name="author" content="Anuj Sadani">
+<link rel="canonical" href="https://tech.anujsadani.in/agentcore-runtime-v2/">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tech.anujsadani.in/agentcore-runtime-v2/">
+<meta property="og:site_name" content="Anuj Sadani | Tech">
+<meta property="og:title" content="AWS AgentCore Runtime V2">
+<meta property="og:description" content="Amazon Bedrock AgentCore Runtime V2 starts each session&#x27;s microVM from a snapshot taken after your agent initialises. Faster, steadier cold starts, bigger images, and code changes you must make first.">
+<meta property="og:image" content="https://tech.anujsadani.in/assets/profile-pic.png">
+<meta property="article:published_time" content="2026-12-06">
+<meta property="article:author" content="Anuj Sadani">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "AWS AgentCore Runtime V2",
+  "description": "Amazon Bedrock AgentCore Runtime V2 starts each session's microVM from a snapshot taken after your agent initialises. Faster, steadier cold starts, bigger images, and code changes you must make first.",
+  "datePublished": "2026-12-06",
+  "url": "https://tech.anujsadani.in/agentcore-runtime-v2/",
+  "mainEntityOfPage": "https://tech.anujsadani.in/agentcore-runtime-v2/",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@id": "https://tech.anujsadani.in/#blog"
+  },
+  "author": {
+    "@type": "Person",
+    "@id": "https://anujsadani.in/#person",
+    "name": "Anuj Sadani",
+    "url": "https://anujsadani.in/"
+  }
+}
+</script>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,300;1,6..72,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/article.css">
+<style>
+  /* Inline diagrams follow the page theme through CSS variables. */
+  .dg { margin: 28px 0 8px; }
+  .dg svg { width: 100%; height: auto; display: block; }
+  .dg .box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+  .dg .box-hi { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 2; }
+  .dg .t { font: 600 15px var(--sans); fill: var(--text); }
+  .dg .s { font: 400 12px var(--mono); fill: var(--text-muted); }
+  .dg .k { font: 500 11px var(--mono); fill: var(--accent); letter-spacing: .06em; }
+  .dg .ar { stroke: var(--text-subtle); stroke-width: 2; fill: none; }
+  .dg .ah { fill: var(--text-subtle); }
+  .dg .bar-a { fill: var(--blue); }
+  .dg .bar-b { fill: var(--accent); }
+  .dg .track { fill: var(--bg-alt); }
+  .dg figcaption, .shot figcaption { color: var(--text-muted); font-size: 14px; margin-top: 8px; }
+  .shot { margin: 28px 0 8px; }
+  .shot img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); }
+  .series { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font: 500 13px var(--sans); margin: 56px 0 0; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  .series a { color: var(--accent); text-decoration: none; }
+  .series .muted { color: var(--text-subtle); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="/">Anuj Sadani | Tech</a>
+  <div class="nav-right">
+    <span>AI Infrastructure</span>
+    <span class="nav-tag">DEC 2026</span>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <span class="theme-icon-moon" aria-hidden="true">&#9790;</span>
+      <span class="theme-icon-sun" aria-hidden="true">&#9728;</span>
+    </button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <header class="hero">
+    <div class="hero-eyebrow">AI infra 2027 · #9 of 20 · Agent runtimes</div>
+    <h1>AgentCore Runtime V2: Every Agent Session Starts From a Snapshot</h1>
+    <p class="hero-deck">A per-session microVM is the safe way to run an agent and the slow way to start one. V2 fixes the start by booting your agent once, snapshotting it, and restoring that snapshot for every new session.</p>
+    <div class="hero-meta">
+      <span>December 2026</span>
+      <span class="hero-meta-sep">/</span>
+      <span>Part of <a href="/ai-infra-2027/">20 AI Infrastructure Releases to Know Before 2027</a></span>
+    </div>
+  </header>
+
+  <div class="banner">
+    <span class="banner-badge">NOV 2026</span>
+    <p>V2 is an opt-in platform version: the docs say "V1 is the default." It gained x86 support on 29 November, and AgentCore Runtime added Strands Box sandboxes on 1 December.</p>
+  </div>
+
+  <div class="plain-english">
+    <div class="pe-label">In plain English</div>
+    <ul class="pe-list">
+      <li><span class="pe-num">1</span><div><strong>Boot once, copy many times.</strong> V2 starts your container, waits for it to be healthy, snapshots it, and starts every session from that snapshot.</div></li>
+      <li><span class="pe-num">2</span><div><strong>Steadier cold starts.</strong> AWS says V2 "keeps cold-start latency consistent regardless of concurrency or image size."</div></li>
+      <li><span class="pe-num">3</span><div><strong>Your code must be snapshot-safe.</strong> Anything random, time-based or credential-bearing created at startup is copied into every session unless you fix it.</div></li>
+    </ul>
+  </div>
+
+  <div class="toc" role="navigation" aria-label="Jump to section">
+    <div class="toc-label">Jump to</div>
+    <ol class="toc-list">
+      <li><span class="toc-num">01</span><a href="#how">How V2 starts a session</a></li>
+      <li><span class="toc-num">02</span><a href="#diff">What changes from V1</a></li>
+      <li><span class="toc-num">03</span><a href="#safe">Making code snapshot-safe</a></li>
+      <li><span class="toc-num">04</span><a href="#try">Turn it on</a></li>
+      <li><span class="toc-num">05</span><a href="#numbers">Numbers</a></li>
+      <li><span class="toc-num">06</span><a href="#short">The short version</a></li>
+    </ol>
+  </div>
+
+  <!-- ARTICLE-AUDIO:BEGIN -->
+  <!-- ARTICLE-AUDIO:END -->
+
+  <div class="section" id="how">
+    <div class="section-label">01 · Mechanism</div>
+    <h2><a class="anchor" href="#how">How V2 starts a session</a></h2>
+    <div class="prose">
+      <p>AgentCore Runtime runs "each user session in a dedicated microVM." Under V1 that microVM starts your container from scratch every time: pull, boot, import your framework, load your tools, connect clients. Under V2, in the docs' words, the runtime "starts your agent from a snapshot."</p>
+    </div>
+    <figure class="dg">
+      <svg viewBox="0 0 720 240" role="img" aria-labelledby="ac1t">
+        <title id="ac1t">At create or update time, V2 boots the container once, waits for the health check or warmup hook, and takes a snapshot. Each new session restores a microVM from that snapshot instead of booting from scratch.</title>
+        <defs><marker id="ac-m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <text class="k" x="10" y="20">ONCE, AT CREATE / UPDATE (SEVERAL MINUTES)</text>
+        <rect class="box" x="10" y="32" width="150" height="64" rx="10"/><text class="t" x="24" y="58">Boot image</text><text class="s" x="24" y="80">up to 10 GB</text>
+        <rect class="box" x="190" y="32" width="160" height="64" rx="10"/><text class="t" x="204" y="58">Init + warmup</text><text class="s" x="204" y="80">health check passes</text>
+        <rect class="box-hi" x="380" y="32" width="150" height="64" rx="10"/><text class="t" x="394" y="58">Snapshot</text><text class="s" x="394" y="80">ready process</text>
+        <path class="ar" d="M162,64 L184,64" marker-end="url(#ac-m1)"/>
+        <path class="ar" d="M352,64 L374,64" marker-end="url(#ac-m1)"/>
+        <text class="k" x="10" y="140">EVERY SESSION</text>
+        <rect class="box-hi" x="380" y="152" width="100" height="56" rx="10"/><text class="s" x="392" y="185">session 1</text>
+        <rect class="box-hi" x="495" y="152" width="100" height="56" rx="10"/><text class="s" x="507" y="185">session 2</text>
+        <rect class="box-hi" x="610" y="152" width="100" height="56" rx="10"/><text class="s" x="622" y="185">session N</text>
+        <path class="ar" d="M455,98 L430,146" marker-end="url(#ac-m1)"/>
+        <path class="ar" d="M455,98 L545,146" marker-end="url(#ac-m1)"/>
+        <path class="ar" d="M455,98 L660,146" marker-end="url(#ac-m1)"/>
+        <text class="s" x="10" y="175">restore, don't boot:</text>
+        <text class="s" x="10" y="195">same state in every microVM</text>
+      </svg>
+      <figcaption>The slow work moves from session start to deploy time. Diagram mine, from <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-how-it-works.html">How AgentCore Runtime works</a>.</figcaption>
+    </figure>
+  </div>
+
+  <div class="section" id="diff">
+    <div class="section-label">02 · Differences</div>
+    <h2><a class="anchor" href="#diff">What changes from V1</a></h2>
+    <div class="data-table">
+      <table class="fixed">
+        <colgroup><col style="width:34%"><col style="width:33%"><col style="width:33%"></colgroup>
+        <thead><tr><th></th><th>V1 (default)</th><th>V2</th></tr></thead>
+        <tbody>
+          <tr><td>Session start</td><td>Container from scratch</td><td>Restore from snapshot</td></tr>
+          <tr><td>Create / update</td><td>READY in seconds</td><td>"Several minutes"</td></tr>
+          <tr><td>Image size</td><td>2 GB compressed</td><td>10 GB compressed</td></tr>
+          <tr><td>CPU architecture</td><td>ARM64</td><td>ARM64 default, x86_64 available</td></tr>
+          <tr><td>Session pinning</td><td>Off</td><td>On by default</td></tr>
+          <tr><td>Per-session size</td><td colspan="2">Default 2 vCPU / 8 GB; V2 up to 8 vCPU / 32 GB</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prose">
+      <p>Session lifetime rules are the same: up to 8 hours on microVMs, and sessions end after 15 minutes of inactivity. Billing is per second for vCPU and memory actually used, with an optional committed baseline that bursts up to four times.</p>
+    </div>
+  </div>
+
+  <div class="section" id="safe">
+    <div class="section-label">03 · The catch</div>
+    <h2><a class="anchor" href="#safe">Making code snapshot-safe</a></h2>
+    <div class="prose">
+      <p>A snapshot copies everything your process built at startup into every session. That is the point, and also the risk. AWS's optimisation guide lists the fixes, and I'd treat them as a pre-flight checklist for any snapshot-based runtime:</p>
+    </div>
+    <ul class="dl">
+      <li><strong>Randomness.</strong> Seeds and IDs generated at import time would repeat across sessions. Read random values from OS entropy at use, not at startup.</li>
+      <li><strong>Time.</strong> A timestamp read at startup is stale in every restored session. Read clocks inside the handler.</li>
+      <li><strong>Credentials and clients.</strong> Tokens and connection pools created at startup belong to the snapshot moment. Refresh credentials and reconnect clients after restore.</li>
+      <li><strong>Warmup.</strong> Use the warmup hook to do expensive, safe work (imports, model metadata, tool registries) before the snapshot is taken.</li>
+    </ul>
+  </div>
+
+  <div class="section" id="try">
+    <div class="section-label">04 · Hands on</div>
+    <h2><a class="anchor" href="#try">Turn it on</a></h2>
+    <div class="code-block">
+      <div class="cb-label">From the AgentCore docs</div>
+<pre><span class="tok-cmt"># AgentCore CLI</span>
+agentcore add runtime <span class="tok-key">--name</span> myagent <span class="tok-key">--platform-version</span> V2
+agentcore deploy
+
+<span class="tok-cmt"># AWS CLI: omit --platform-version on create and you get V1</span>
+aws bedrock-agentcore-control create-agent-runtime \
+  <span class="tok-key">--agent-runtime-name</span> <span class="tok-str">"my-agent"</span> \
+  <span class="tok-key">--role-arn</span> <span class="tok-str">"arn:aws:iam::111122223333:role/AgentExecutionRole"</span> \
+  <span class="tok-key">--agent-runtime-artifact</span> <span class="tok-str">'{"containerConfiguration": {"containerUri": "111122223333.dkr.ecr.us-west-2.amazonaws.com/my-agent:latest"}}'</span> \
+  <span class="tok-key">--network-configuration</span> <span class="tok-str">'{"networkMode": "PUBLIC"}'</span> \
+  <span class="tok-key">--platform-version</span> V2
+
+aws bedrock-agentcore-control get-agent-runtime <span class="tok-key">--agent-runtime-id</span> my-agent-ABCDE12345 <span class="tok-key">--query</span> platformVersion</pre>
+    </div>
+    <div class="prose">
+      <p>Calls made while a V2 runtime is creating or updating return <code>ConflictException</code>, so CI pipelines that deploy and immediately invoke need a wait step.</p>
+    </div>
+  </div>
+
+  <div class="section" id="numbers">
+    <div class="section-label">05 · Evidence</div>
+    <h2><a class="anchor" href="#numbers">Numbers</a></h2>
+    <div class="prose">
+      <p>AWS's docs make a qualitative claim, consistency, not a cold-start figure. The only measured numbers I found are in the optimisation guide, for a headless-browser agent over 100 sessions: with the warmup hook, the first response took 3.0 s at the median and 3.5 s at p90; without it, 5.4 s median and 28.7 s at p90. The p90 is the number that matters. Snapshots mostly remove the long tail.</p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="callout-lbl">Corrections to my notes</div>
+    <p>My research notes said V2 became the default on 12 November with a 1.9–2.0 s P75 cold start. The docs say V1 is still the default, and I could not find that figure on any AWS page, so neither is in this article.</p>
+  </div>
+
+  <div class="section" id="short">
+    <div class="section-label">06 · The short version</div>
+    <h2><a class="anchor" href="#short">The frame to leave on</a></h2>
+    <div class="prose">
+      <p>AgentCore Runtime V2 moves the slow part of a per-session microVM from session start to deploy time. Microsoft's memory snapshots and Google's Agent Substrate use the same trick, which tells you it is becoming the standard shape.</p>
+      <p>Opt in deliberately: audit your startup code for randomness, clocks and credentials first, and give your pipeline time for the slower deploys.</p>
+    </div>
+  </div>
+
+  <nav class="series" aria-label="Series navigation">
+    <a href="/foundry-agent-service/">← #8 Foundry Agent Service</a>
+    <a href="/ai-infra-2027/">All 20 releases</a>
+    <a href="/openai-agents-api/">#10 OpenAI Agents API →</a>
+  </nav>
+
+</div>
+
+<footer>
+  <span>tech.anujsadani.in · December 2026</span>
+  <div class="footer-refs">
+    <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-how-it-works.html">How AgentCore Runtime works</a>
+    <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-v2-optimize.html">Optimise for Runtime V2</a>
+    <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html">AgentCore Runtime overview</a>
+    <a href="https://aws.amazon.com/about-aws/whats-new/2026/11/agentcore-runtime-x86-support/">x86 support on Runtime v2</a>
+    <a href="https://aws.amazon.com/about-aws/whats-new/2026/12/agentcore-runtime-strands-box/">Strands Box on AgentCore</a>
+    <a href="/ai-infra-2027/">Series</a>
+    <a href="/">← back to index</a>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+  })();
+</script>
+
+</body>
+</html>

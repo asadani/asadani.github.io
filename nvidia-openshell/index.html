@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NVIDIA OpenShell — Separate Silicon for Thinking, Acting and Policing</title>
+<meta name="description" content="NVIDIA&#x27;s OpenShell reference architecture puts inference on Vera Rubin, agent harnesses on Vera CPUs and enforcement on BlueField-4 DPUs, around OpenShell, an open-source agent sandbox runtime. What is real today.">
+<meta name="author" content="Anuj Sadani">
+<link rel="canonical" href="https://tech.anujsadani.in/nvidia-openshell/">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tech.anujsadani.in/nvidia-openshell/">
+<meta property="og:site_name" content="Anuj Sadani | Tech">
+<meta property="og:title" content="NVIDIA OpenShell Reference Architecture">
+<meta property="og:description" content="NVIDIA&#x27;s OpenShell reference architecture puts inference on Vera Rubin, agent harnesses on Vera CPUs and enforcement on BlueField-4 DPUs, around OpenShell, an open-source agent sandbox runtime. What is real today.">
+<meta property="og:image" content="https://tech.anujsadani.in/assets/profile-pic.png">
+<meta property="article:published_time" content="2026-12-06">
+<meta property="article:author" content="Anuj Sadani">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "NVIDIA OpenShell Reference Architecture",
+  "description": "NVIDIA's OpenShell reference architecture puts inference on Vera Rubin, agent harnesses on Vera CPUs and enforcement on BlueField-4 DPUs, around OpenShell, an open-source agent sandbox runtime. What is real today.",
+  "datePublished": "2026-12-06",
+  "url": "https://tech.anujsadani.in/nvidia-openshell/",
+  "mainEntityOfPage": "https://tech.anujsadani.in/nvidia-openshell/",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@id": "https://tech.anujsadani.in/#blog"
+  },
+  "author": {
+    "@type": "Person",
+    "@id": "https://anujsadani.in/#person",
+    "name": "Anuj Sadani",
+    "url": "https://anujsadani.in/"
+  }
+}
+</script>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,300;1,6..72,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/article.css">
+<style>
+  /* Inline diagrams follow the page theme through CSS variables. */
+  .dg { margin: 28px 0 8px; }
+  .dg svg { width: 100%; height: auto; display: block; }
+  .dg .box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+  .dg .box-hi { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 2; }
+  .dg .t { font: 600 15px var(--sans); fill: var(--text); }
+  .dg .s { font: 400 12px var(--mono); fill: var(--text-muted); }
+  .dg .k { font: 500 11px var(--mono); fill: var(--accent); letter-spacing: .06em; }
+  .dg .ar { stroke: var(--text-subtle); stroke-width: 2; fill: none; }
+  .dg .ah { fill: var(--text-subtle); }
+  .dg .bar-a { fill: var(--blue); }
+  .dg .bar-b { fill: var(--accent); }
+  .dg .track { fill: var(--bg-alt); }
+  .dg figcaption, .shot figcaption { color: var(--text-muted); font-size: 14px; margin-top: 8px; }
+  .shot { margin: 28px 0 8px; }
+  .shot img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); }
+  .series { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font: 500 13px var(--sans); margin: 56px 0 0; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  .series a { color: var(--accent); text-decoration: none; }
+  .series .muted { color: var(--text-subtle); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="/">Anuj Sadani | Tech</a>
+  <div class="nav-right">
+    <span>AI Infrastructure</span>
+    <span class="nav-tag">DEC 2026</span>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <span class="theme-icon-moon" aria-hidden="true">&#9790;</span>
+      <span class="theme-icon-sun" aria-hidden="true">&#9728;</span>
+    </button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <header class="hero">
+    <div class="hero-eyebrow">AI infra 2027 · #17 of 20 · Serving</div>
+    <h1>NVIDIA OpenShell: Separate Silicon for Thinking, Acting and Policing</h1>
+    <p class="hero-deck">NVIDIA's reference architecture for agents is a hardware argument: the model, the harness and the enforcement should not share a processor. Underneath it is an open-source sandbox you can run on a laptop today.</p>
+    <div class="hero-meta">
+      <span>December 2026</span>
+      <span class="hero-meta-sep">/</span>
+      <span>Part of <a href="/ai-infra-2027/">20 AI Infrastructure Releases to Know Before 2027</a></span>
+    </div>
+  </header>
+
+  <div class="banner">
+    <span class="banner-badge">21 OCT 2026</span>
+    <p>Reference architecture published at GTC Berlin. OpenShell is open source (Apache-2.0) and has moved to the CNCF; NVIDIA Sentry, the DPU enforcement layer, has "planned availability early next year."</p>
+  </div>
+
+  <div class="plain-english">
+    <div class="pe-label">In plain English</div>
+    <ul class="pe-list">
+      <li><span class="pe-num">1</span><div><strong>Three jobs, three chips.</strong> GPUs run the model, CPUs run the agent harness and tools, DPUs enforce policy.</div></li>
+      <li><span class="pe-num">2</span><div><strong>OpenShell is the sandbox.</strong> It confines the agent with Linux kernel features and checks every file access, system call and connection.</div></li>
+      <li><span class="pe-num">3</span><div><strong>Enforcement the agent can't touch.</strong> Sentry runs on a separate DPU, so a compromised host still can't switch it off.</div></li>
+    </ul>
+  </div>
+
+  <div class="toc" role="navigation" aria-label="Jump to section">
+    <div class="toc-label">Jump to</div>
+    <ol class="toc-list">
+      <li><span class="toc-num">01</span><a href="#arch">The three-part design</a></li>
+      <li><span class="toc-num">02</span><a href="#openshell">OpenShell itself</a></li>
+      <li><span class="toc-num">03</span><a href="#sentry">Sentry on the DPU</a></li>
+      <li><span class="toc-num">04</span><a href="#claims">The numbers</a></li>
+      <li><span class="toc-num">05</span><a href="#try">Try it</a></li>
+      <li><span class="toc-num">06</span><a href="#short">The short version</a></li>
+    </ol>
+  </div>
+
+  <!-- ARTICLE-AUDIO:BEGIN -->
+  <!-- ARTICLE-AUDIO:END -->
+
+  <div class="section" id="arch">
+    <div class="section-label">01 · Architecture</div>
+    <h2><a class="anchor" href="#arch">The three-part design</a></h2>
+    <figure class="dg">
+      <svg viewBox="0 0 720 220" role="img" aria-labelledby="os1t">
+        <title id="os1t">Vera Rubin NVL72 GPUs run inference. Vera CPUs run agent harnesses inside OpenShell sandboxes. BlueField-4 DPUs run Sentry, which inspects and enforces policy on traffic between them and the outside world.</title>
+        <defs><marker id="os-m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <rect class="box" x="10" y="30" width="210" height="140" rx="12"/>
+        <text class="k" x="28" y="56">THINK · VERA RUBIN NVL72</text>
+        <text class="t" x="28" y="84">Model inference</text>
+        <text class="s" x="28" y="108">GPUs</text>
+        <rect class="box" x="255" y="30" width="210" height="140" rx="12"/>
+        <text class="k" x="273" y="56">ACT · VERA CPUs</text>
+        <text class="t" x="273" y="84">Agent harness + tools</text>
+        <text class="s" x="273" y="108">in OpenShell sandboxes</text>
+        <text class="s" x="273" y="128">Landlock + seccomp</text>
+        <rect class="box-hi" x="500" y="30" width="210" height="140" rx="12"/>
+        <text class="k" x="518" y="56">POLICE · BLUEFIELD-4</text>
+        <text class="t" x="518" y="84">NVIDIA Sentry</text>
+        <text class="s" x="518" y="108">TLS proxy + OPA policy</text>
+        <text class="s" x="518" y="128">memory introspection</text>
+        <path class="ar" d="M222,100 L249,100" marker-end="url(#os-m1)"/>
+        <path class="ar" d="M467,100 L494,100" marker-end="url(#os-m1)"/>
+        <text class="s" x="10" y="204">The enforcement layer sits on separate hardware from the code it governs.</text>
+      </svg>
+      <figcaption>Diagram mine, from NVIDIA's <a href="https://nvidianews.nvidia.com/news/openshell-reference-architecture">announcement</a> and the <a href="https://developer.nvidia.com/blog/inside-nvidia-sentry-secure-ai-agents-at-runtime">Sentry deep dive</a>.</figcaption>
+    </figure>
+    <div class="prose">
+      <p>The idea is the same one every runtime in this series reaches: enforcement must live outside the agent. NVIDIA takes it furthest, out of the operating system entirely and onto a DPU. The design also runs at smaller scale on RTX Spark, DGX Spark and DGX Station, and on Linux, Windows and the major clouds.</p>
+    </div>
+  </div>
+
+  <div class="section" id="openshell">
+    <div class="section-label">02 · The runtime</div>
+    <h2><a class="anchor" href="#openshell">OpenShell itself</a></h2>
+    <div class="prose">
+      <p>The README calls OpenShell "the safe, private runtime for autonomous AI agents." It "instruments the kernel to enforce policy on every file access, system call, and network connection," and uses formal verification to check policy changes before they apply. The architecture docs name the mechanisms: Landlock for filesystem limits, seccomp user notification for network operations, a single non-root identity with no Linux capabilities.</p>
+      <p>It also implements the credential pattern: "OpenShell supplies credential placeholders to agents and adds real credentials only to requests bound for approved endpoints." Components split cleanly into an untrusted sandbox and a trusted supervisor that makes policy decisions, plus a gateway control plane and a policy prover.</p>
+    </div>
+    <figure class="shot">
+      <img src="https://docs.nvidia.com/openshell/_fern-files/openshell.docs.buildwithfern.com/23e0cdeacfce75c909a72a133e84e6dd894535bce24f4196b03e8146be0c19d3/pages-latest/images/openshell-system-architecture.svg" alt="OpenShell system architecture: gateway control plane, compute driver, trusted supervisor and untrusted sandbox, with policies and providers" loading="lazy" style="background:#fff;padding:12px">
+      <figcaption>OpenShell's system architecture. Image: NVIDIA / OpenShell project, from the <a href="https://docs.nvidia.com/openshell/latest/about/architecture">OpenShell docs</a>.</figcaption>
+    </figure>
+  </div>
+
+  <div class="section" id="sentry">
+    <div class="section-label">03 · Enforcement</div>
+    <h2><a class="anchor" href="#sentry">Sentry on the DPU</a></h2>
+    <div class="prose">
+      <p>Sentry "governs agent access requests, monitors runtime activity, and contains threats from an isolated hardware security layer in milliseconds." It is built on NVIDIA's DOCA libraries: an Envoy-based transparent proxy that terminates TLS, Open Policy Agent for decisions, and agentless memory introspection of the host.</p>
+      <p>Security vendors including Cisco, CrowdStrike, Okta, Palo Alto Networks and Zscaler say they are integrating. The catch is timing: Sentry itself is planned for early 2027. What ships today is OpenShell and the DOCA building blocks.</p>
+    </div>
+  </div>
+
+  <div class="section" id="claims">
+    <div class="section-label">04 · Evidence</div>
+    <h2><a class="anchor" href="#claims">The numbers</a></h2>
+    <div class="data-table">
+      <table class="fixed">
+        <colgroup><col style="width:55%"><col style="width:45%"></colgroup>
+        <thead><tr><th>Claim</th><th>Baseline given</th></tr></thead>
+        <tbody>
+          <tr><td>Vera Rubin NVL72: "30x higher throughput per megawatt" for agentic workloads</td><td>None</td></tr>
+          <tr><td>Vera CPUs: "2x the performance of x86 processors"</td><td>None</td></tr>
+          <tr><td>Sentry "boosts agent capacity by up to 20%"</td><td>None</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prose">
+      <p>None of the three comes with a comparison system or workload in the announcement. I'd quote them only with that caveat attached, and I wouldn't size a purchase on them.</p>
+    </div>
+  </div>
+
+  <div class="section" id="try">
+    <div class="section-label">05 · Hands on</div>
+    <h2><a class="anchor" href="#try">Try it</a></h2>
+    <div class="code-block">
+      <div class="cb-label">From the OpenShell README</div>
+<pre>curl -LsSf https://raw.githubusercontent.com/ai-openshell/openshell/main/install.sh | sh
+openshell sandbox create <span class="tok-key">--name</span> demo</pre>
+    </div>
+    <div class="prose">
+      <p>It runs on Linux, macOS on Apple silicon, and Windows through WSL 2 (experimental). On Kubernetes the gateway installs with Helm, and your CNI must enforce NetworkPolicy. As always with a pipe-to-shell installer, read the script first.</p>
+    </div>
+  </div>
+
+  <div class="section" id="short">
+    <div class="section-label">06 · The short version</div>
+    <h2><a class="anchor" href="#short">The frame to leave on</a></h2>
+    <div class="prose">
+      <p>NVIDIA's reference architecture separates thinking, acting and policing onto different silicon. The DPU part arrives next year; the throughput multipliers have no baselines.</p>
+      <p>OpenShell is the piece to use now: an open, kernel-level agent sandbox with credential placeholders built in, and a CNCF home that makes it a safer bet than a vendor-only runtime.</p>
+    </div>
+  </div>
+
+  <nav class="series" aria-label="Series navigation">
+    <a href="/aws-p7-rubin-trainium3sr/">← #16 P7-Rubin and Trainium 3SR</a>
+    <a href="/ai-infra-2027/">All 20 releases</a>
+    <a href="/llm-d-1-0/">#18 llm-d 1.0 →</a>
+  </nav>
+
+</div>
+
+<footer>
+  <span>tech.anujsadani.in · December 2026</span>
+  <div class="footer-refs">
+    <a href="https://nvidianews.nvidia.com/news/openshell-reference-architecture">OpenShell reference architecture</a>
+    <a href="https://github.com/ai-openshell/openshell">OpenShell repository</a>
+    <a href="https://docs.nvidia.com/openshell/latest/about/architecture">OpenShell architecture docs</a>
+    <a href="https://developer.nvidia.com/blog/inside-nvidia-sentry-secure-ai-agents-at-runtime">Inside NVIDIA Sentry</a>
+    <a href="https://www.nvidia.com/en-us/solutions/ai/agent-safety/">NVIDIA agent safety</a>
+    <a href="/ai-infra-2027/">Series</a>
+    <a href="/">← back to index</a>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+  })();
+</script>
+
+</body>
+</html>

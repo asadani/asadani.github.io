@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Foundry Agent Service — Bring Your Own Agent, Microsoft Brings the VM and the Firewall</title>
+<meta name="description" content="At Ignite 2026 Microsoft made hosted agents in Foundry a container you bring, run in per-session VM sandboxes with GA egress controls and an Entra identity each. What is GA, what is preview, and how to deploy.">
+<meta name="author" content="Anuj Sadani">
+<link rel="canonical" href="https://tech.anujsadani.in/foundry-agent-service/">
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tech.anujsadani.in/foundry-agent-service/">
+<meta property="og:site_name" content="Anuj Sadani | Tech">
+<meta property="og:title" content="Microsoft Foundry Agent Service">
+<meta property="og:description" content="At Ignite 2026 Microsoft made hosted agents in Foundry a container you bring, run in per-session VM sandboxes with GA egress controls and an Entra identity each. What is GA, what is preview, and how to deploy.">
+<meta property="og:image" content="https://tech.anujsadani.in/assets/profile-pic.png">
+<meta property="article:published_time" content="2026-12-06">
+<meta property="article:author" content="Anuj Sadani">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Microsoft Foundry Agent Service",
+  "description": "At Ignite 2026 Microsoft made hosted agents in Foundry a container you bring, run in per-session VM sandboxes with GA egress controls and an Entra identity each. What is GA, what is preview, and how to deploy.",
+  "datePublished": "2026-12-06",
+  "url": "https://tech.anujsadani.in/foundry-agent-service/",
+  "mainEntityOfPage": "https://tech.anujsadani.in/foundry-agent-service/",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@id": "https://tech.anujsadani.in/#blog"
+  },
+  "author": {
+    "@type": "Person",
+    "@id": "https://anujsadani.in/#person",
+    "name": "Anuj Sadani",
+    "url": "https://anujsadani.in/"
+  }
+}
+</script>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,300;1,6..72,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/article.css">
+<style>
+  /* Inline diagrams follow the page theme through CSS variables. */
+  .dg { margin: 28px 0 8px; }
+  .dg svg { width: 100%; height: auto; display: block; }
+  .dg .box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+  .dg .box-hi { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 2; }
+  .dg .t { font: 600 15px var(--sans); fill: var(--text); }
+  .dg .s { font: 400 12px var(--mono); fill: var(--text-muted); }
+  .dg .k { font: 500 11px var(--mono); fill: var(--accent); letter-spacing: .06em; }
+  .dg .ar { stroke: var(--text-subtle); stroke-width: 2; fill: none; }
+  .dg .ah { fill: var(--text-subtle); }
+  .dg .bar-a { fill: var(--blue); }
+  .dg .bar-b { fill: var(--accent); }
+  .dg .track { fill: var(--bg-alt); }
+  .dg figcaption, .shot figcaption { color: var(--text-muted); font-size: 14px; margin-top: 8px; }
+  .shot { margin: 28px 0 8px; }
+  .shot img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); }
+  .series { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font: 500 13px var(--sans); margin: 56px 0 0; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  .series a { color: var(--accent); text-decoration: none; }
+  .series .muted { color: var(--text-subtle); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="/">Anuj Sadani | Tech</a>
+  <div class="nav-right">
+    <span>AI Infrastructure</span>
+    <span class="nav-tag">DEC 2026</span>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <span class="theme-icon-moon" aria-hidden="true">&#9790;</span>
+      <span class="theme-icon-sun" aria-hidden="true">&#9728;</span>
+    </button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <header class="hero">
+    <div class="hero-eyebrow">AI infra 2027 · #8 of 20 · Agent runtimes</div>
+    <h1>Foundry Agent Service: Bring Your Own Agent, Microsoft Brings the VM and the Firewall</h1>
+    <p class="hero-deck">Microsoft's answer to managed agents is not a harness. It is a place to run the harness you already wrote, in LangGraph, the Claude Agent SDK or anything else, with an identity, a sandbox and an egress policy attached.</p>
+    <div class="hero-meta">
+      <span>December 2026</span>
+      <span class="hero-meta-sep">/</span>
+      <span>Part of <a href="/ai-infra-2027/">20 AI Infrastructure Releases to Know Before 2027</a></span>
+    </div>
+  </header>
+
+  <div class="banner">
+    <span class="banner-badge">IGNITE 2026</span>
+    <p>Announced at Ignite in mid-November 2026. Egress controls, idle timeouts and long-running execution are GA; memory snapshots and private CA trust are public preview; hosting on your own AKS is limited preview.</p>
+  </div>
+
+  <div class="plain-english">
+    <div class="pe-label">In plain English</div>
+    <ul class="pe-list">
+      <li><span class="pe-num">1</span><div><strong>Your agent is a container image.</strong> Push it to Azure Container Registry; Foundry runs one VM-isolated sandbox per session.</div></li>
+      <li><span class="pe-num">2</span><div><strong>Each agent gets an Entra identity.</strong> Its own ID and endpoint, so access and audit work like any other workload.</div></li>
+      <li><span class="pe-num">3</span><div><strong>Egress is enforced outside the sandbox.</strong> Allow-lists by hostname, fail-closed, now generally available.</div></li>
+    </ul>
+  </div>
+
+  <div class="toc" role="navigation" aria-label="Jump to section">
+    <div class="toc-label">Jump to</div>
+    <ol class="toc-list">
+      <li><span class="toc-num">01</span><a href="#hosted">Hosted agents</a></li>
+      <li><span class="toc-num">02</span><a href="#egress">Egress, fail-closed</a></li>
+      <li><span class="toc-num">03</span><a href="#status">GA vs preview</a></li>
+      <li><span class="toc-num">04</span><a href="#deploy">Deploy one</a></li>
+      <li><span class="toc-num">05</span><a href="#caveats">Caveats</a></li>
+      <li><span class="toc-num">06</span><a href="#short">The short version</a></li>
+    </ol>
+  </div>
+
+  <!-- ARTICLE-AUDIO:BEGIN -->
+  <!-- ARTICLE-AUDIO:END -->
+
+  <div class="section" id="hosted">
+    <div class="section-label">01 · The model</div>
+    <h2><a class="anchor" href="#hosted">Hosted agents: your framework, their runtime</a></h2>
+    <div class="prose">
+      <p>Microsoft's docs define hosted agents as "containerized agentic AI applications that run on Agent Service." You "choose the framework, control the runtime behavior, and deploy the image to Microsoft-managed infrastructure." Supported paths include Microsoft Agent Framework, LangChain and LangGraph, and "other frameworks and agent SDKs, including coding agent harnesses," with samples for the Claude Agent SDK and OpenAI Agents SDK.</p>
+      <p>On deploy, Foundry pulls the image, assigns the agent "a dedicated Microsoft Entra ID (agent identity)," and exposes an endpoint. Each session runs in a "per-session VM-isolated sandbox," sized from 0.25 vCPU and 0.5 GiB up to 16 vCPU and 32 GiB, with an idle timeout from 2 minutes to 4 hours.</p>
+    </div>
+    <figure class="shot">
+      <img src="https://learn.microsoft.com/en-us/azure/foundry/agents/media/hosted-agents/hosted-agent-architecture.svg" alt="Hosted agent architecture: container image in Azure Container Registry deployed to Foundry Agent Service, with per-session sandboxes, agent identity and endpoint" loading="lazy" style="background:#fff;padding:12px">
+      <figcaption>Hosted agent architecture. Image: Microsoft, from the <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents">Foundry hosted agents documentation</a>.</figcaption>
+    </figure>
+  </div>
+
+  <div class="section" id="egress">
+    <div class="section-label">02 · Network</div>
+    <h2><a class="anchor" href="#egress">Egress, fail-closed</a></h2>
+    <div class="prose">
+      <p>The GA feature I'd look at first is egress control. In the hosted-agents post: "Foundry enforces the rules outside the agent's sandbox, before requests reach their destination," and "If a policy can't be evaluated, the request is denied." With a policy active, traffic leaves the sandbox only on ports 80 and 443, against up to 480 rules.</p>
+    </div>
+    <div class="code-block">
+      <div class="cb-label">Egress policy (excerpt from the guardrails docs)</div>
+<pre><span class="tok-str">"egressPolicy"</span>: {
+  <span class="tok-str">"mode"</span>: <span class="tok-str">"Enforced"</span>,
+  <span class="tok-str">"defaultAction"</span>: <span class="tok-str">"Deny"</span>,
+  <span class="tok-str">"rules"</span>: [
+    { <span class="tok-str">"name"</span>: <span class="tok-str">"allow-contoso"</span>, <span class="tok-str">"ruleType"</span>: <span class="tok-str">"Fqdn"</span>,
+      <span class="tok-str">"match"</span>: { <span class="tok-str">"host"</span>: <span class="tok-str">"*.contoso.com"</span> },
+      <span class="tok-str">"action"</span>: { <span class="tok-str">"actionType"</span>: <span class="tok-str">"Allow"</span> } }
+  ]
+}</pre>
+    </div>
+    <div class="prose">
+      <p>Microsoft's own advice is to turn on audit mode with a default of deny first, watch what the agent actually calls, then enforce. That is the rollout I'd use for any agent egress policy on any platform. Header-rewriting "transform rules" remain in preview.</p>
+    </div>
+  </div>
+
+  <div class="section" id="status">
+    <div class="section-label">03 · Status</div>
+    <h2><a class="anchor" href="#status">GA vs preview</a></h2>
+    <div class="data-table">
+      <table class="fixed">
+        <colgroup><col style="width:50%"><col style="width:50%"></colgroup>
+        <thead><tr><th>Feature</th><th>Status after Ignite</th></tr></thead>
+        <tbody>
+          <tr><td>Egress controls (except transform rules)</td><td>GA</td></tr>
+          <tr><td>Idle timeout 2 min–4 h, resilient long-running execution</td><td>GA</td></tr>
+          <tr><td>Voice agents, A2A tool for prompt agents, external agent registration</td><td>GA</td></tr>
+          <tr><td>Memory snapshots</td><td>Public preview</td></tr>
+          <tr><td>Private CA trust for outbound HTTPS</td><td>Public preview</td></tr>
+          <tr><td>Copilot harness</td><td>Public preview</td></tr>
+          <tr><td>Hosted agents on your own AKS</td><td>Limited preview (public preview targeted early December)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prose">
+      <p>Memory snapshots are the cold-start feature: they "capture the application's initialized state so new sandboxes can restore it instead of repeating reusable startup work." The same idea as <a href="/agentcore-runtime-v2/">AgentCore Runtime V2</a> and <a href="/gke-agent-substrate/">Agent Substrate</a>, arrived at independently, with the same warning: only use it if your agent does not need <code>$HOME</code> to persist.</p>
+    </div>
+  </div>
+
+  <div class="section" id="deploy">
+    <div class="section-label">04 · Hands on</div>
+    <h2><a class="anchor" href="#deploy">Deploy one</a></h2>
+    <div class="code-block">
+      <div class="cb-label">azd flow from the Ignite post, and azure.yaml with snapshots on</div>
+<pre>azd ai agent init        <span class="tok-cmt"># scaffold from a template</span>
+azd provision
+azd ai agent run         <span class="tok-cmt"># run locally</span>
+azd ai agent invoke <span class="tok-key">--local</span>
+azd deploy               <span class="tok-cmt"># ship as a hosted agent</span>
+
+<span class="tok-cmt"># azure.yaml</span>
+<span class="tok-key">services:</span>
+  <span class="tok-key">my-agent:</span>
+    <span class="tok-key">host:</span> azure.ai.agent
+    <span class="tok-key">project:</span> .
+    <span class="tok-key">kind:</span> hosted
+    <span class="tok-key">name:</span> my-agent
+    <span class="tok-key">enableMemorySnapshot:</span> <span class="tok-val">true</span>   <span class="tok-cmt"># preview; also set AZD_ALPHA_ENABLE_AGENTS_MEMORY_SNAPSHOT=true</span></pre>
+    </div>
+  </div>
+
+  <div class="section" id="caveats">
+    <div class="section-label">05 · Before you build on it</div>
+    <h2><a class="anchor" href="#caveats">Caveats</a></h2>
+    <ul class="dl">
+      <li><strong>VNet injection is a day-one decision.</strong> Hosted agent virtual network injection "must be included when you first create the Foundry account."</li>
+      <li><strong>Subnet sizing.</strong> The agent subnet must be /27 or larger; Microsoft's planning estimate is a /24 for about 60,000 concurrent sessions.</li>
+      <li><strong>Billing.</strong> Managed hosting bills CPU and memory allocated per session sandbox while it runs, including idle time before suspension. I did not find published rates.</li>
+      <li><strong>Sessions expire.</strong> A session is deleted after 30 days of inactivity.</li>
+    </ul>
+  </div>
+
+  <div class="section" id="short">
+    <div class="section-label">06 · The short version</div>
+    <h2><a class="anchor" href="#short">The frame to leave on</a></h2>
+    <div class="prose">
+      <p>Foundry hosted agents are the most framework-neutral managed runtime in this series: bring a container, get a VM per session, an Entra identity and a fail-closed egress policy.</p>
+      <p>If you already have an agent that works and an Azure estate, this is the shortest path to running it with real network controls. Plan the VNet before you create the account.</p>
+    </div>
+  </div>
+
+  <nav class="series" aria-label="Series navigation">
+    <a href="/claude-managed-agents-bedrock/">← #7 Managed Agents on Bedrock</a>
+    <a href="/ai-infra-2027/">All 20 releases</a>
+    <a href="/agentcore-runtime-v2/">#9 AgentCore Runtime V2 →</a>
+  </nav>
+
+</div>
+
+<footer>
+  <span>tech.anujsadani.in · December 2026</span>
+  <div class="footer-refs">
+    <a href="https://devblogs.microsoft.com/foundry/hosted-agents-foundry-agent-service-ignite-2026/">Hosted agents at Ignite 2026</a>
+    <a href="https://devblogs.microsoft.com/foundry/whats-new-in-microsoft-foundry-ignite-2026/">What&#x27;s new in Foundry</a>
+    <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents">Hosted agents concepts</a>
+    <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/add-hosted-agent-guardrails">Egress guardrails</a>
+    <a href="https://learn.microsoft.com/en-us/entra/agent-id/what-is-microsoft-entra-agent-id">Entra Agent ID</a>
+    <a href="/ai-infra-2027/">Series</a>
+    <a href="/">← back to index</a>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+  })();
+</script>
+
+</body>
+</html>
