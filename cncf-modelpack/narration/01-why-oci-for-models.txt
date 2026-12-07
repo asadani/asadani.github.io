@@ -1,0 +1,5 @@
+Why OCI for models.
+
+Container images solved software distribution with three properties: content-addressed digests, a registry protocol everyone implements, and tooling for mirroring, replication and caching. Model weights have mostly lived outside that world, in object storage or a model hub, with their own access rules and no digest pinning in the deploy manifest.
+
+Putting weights in OCI artifacts means a deployment can pin a model by digest the same way it pins an image, and your existing registry mirrors, pull-through caches and access policies apply to models too.

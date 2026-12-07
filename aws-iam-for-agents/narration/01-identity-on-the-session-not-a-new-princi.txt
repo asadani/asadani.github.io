@@ -1,0 +1,7 @@
+Identity on the session, not a new principal.
+
+The announcement sums it up: "The role defines what it can do. The identity shows exactly which agent made each request." Before this, ten agents sharing one role were ten indistinguishable callers in CloudTrail.
+
+Identities come from templates plus an attestation policy. AWS attests facts about the workload (for EKS, the cluster, namespace, service account and pod; for AgentCore Runtime, the runtime and session ID) and issues a SPIFFE-style identifier, such as spiffe://corp.example.com/retail/eks/prod-cluster-1/ns/payments/sa/checkout. Without an attestation policy, no identity is issued. Credentials are short-lived: a role session, plus JWT and X.509 SVIDs.
+
+AWS says each workload, "including ephemeral AI agents and sub-agents," gets its own identity, and none "shares or inherits another's identity." CloudTrail records the identity when the role session is created.

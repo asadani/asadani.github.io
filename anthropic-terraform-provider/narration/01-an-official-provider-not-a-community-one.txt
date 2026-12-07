@@ -1,0 +1,7 @@
+An official provider, not a community one.
+
+The provider is anthropics/anthropic on the Terraform Registry, Apache-2.0, maintained by Anthropic. It covers two areas that used to need clicking through a console or writing API scripts: organisation governance, and Claude Managed Agents.
+
+It talks to more than the Claude API. The authentication docs describe a platform argument for Claude Platform on AWS, Claude models on Google Cloud, and Managed Agents on Amazon Bedrock, each with its own required fields such as region and account ID.
+
+The release landed a day after Managed Agents on Bedrock. Read together, they say the agent loop is becoming something you deploy and manage, not code you hand-roll in every service.

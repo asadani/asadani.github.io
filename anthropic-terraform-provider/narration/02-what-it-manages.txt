@@ -1,0 +1,3 @@
+What it manages.
+
+Note the beta_ prefix on most agent resources. It tracks the beta status of the underlying Managed Agents APIs, and I'd expect those names to change when the APIs go GA. That is one more reason to pin the provider version and read the changelog before every bump.

@@ -1,0 +1,30 @@
+{
+ "00-introduction": {
+  "k": "8cf7e1b3db05dccb",
+  "d": 21.9
+ },
+ "01-four-concepts": {
+  "k": "5de073571d43d284",
+  "d": 55.1
+ },
+ "02-where-things-run": {
+  "k": "ed3b4f605f1255b8",
+  "d": 27.8
+ },
+ "03-bring-your-own-machine": {
+  "k": "95cfb02b21b14453",
+  "d": 53.0
+ },
+ "04-vaults-and-their-limit": {
+  "k": "d535cf1567eacdd0",
+  "d": 53.7
+ },
+ "05-caveats": {
+  "k": "aab091f41ac6a69b",
+  "d": 42.0
+ },
+ "06-the-frame-to-leave-on": {
+  "k": "5d0c7a8feca31d5d",
+  "d": 27.6
+ }
+}

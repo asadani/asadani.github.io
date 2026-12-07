@@ -1,0 +1,11 @@
+Making code snapshot-safe.
+
+A snapshot copies everything your process built at startup into every session. That is the point, and also the risk. AWS's optimisation guide lists the fixes, and I'd treat them as a pre-flight checklist for any snapshot-based runtime:
+
+Randomness. Seeds and IDs generated at import time would repeat across sessions. Read random values from OS entropy at use, not at startup.
+
+Time. A timestamp read at startup is stale in every restored session. Read clocks inside the handler.
+
+Credentials and clients. Tokens and connection pools created at startup belong to the snapshot moment. Refresh credentials and reconnect clients after restore.
+
+Warmup. Use the warmup hook to do expensive, safe work (imports, model metadata, tool registries) before the snapshot is taken.

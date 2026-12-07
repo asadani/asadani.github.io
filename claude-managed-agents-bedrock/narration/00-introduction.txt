@@ -1,0 +1,5 @@
+Introduction.
+
+Claude Managed Agents on Bedrock: AWS Runs the Loop, Your Account Runs the Tools
+
+The agent harness used to be code every team wrote. Here it is a managed service inside the cloud account you already govern, and the interesting design work is in where each piece runs.

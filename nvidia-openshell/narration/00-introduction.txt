@@ -1,0 +1,5 @@
+Introduction.
+
+NVIDIA OpenShell: Separate Silicon for Thinking, Acting and Policing
+
+NVIDIA's reference architecture for agents is a hardware argument: the model, the harness and the enforcement should not share a processor. Underneath it is an open-source sandbox you can run on a laptop today.

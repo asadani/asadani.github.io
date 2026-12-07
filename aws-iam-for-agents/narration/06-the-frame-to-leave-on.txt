@@ -1,0 +1,5 @@
+The frame to leave on.
+
+IAM for agents tells you which agent made every AWS call. Greenlight decides, before a tool call runs, whether this agent should make it given what it has already done.
+
+Turn on identity now. Pilot Greenlight in log-only mode on your highest-risk tools, and route those tools through the gateway so the policy actually sees them.

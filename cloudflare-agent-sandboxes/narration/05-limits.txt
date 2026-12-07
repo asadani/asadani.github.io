@@ -1,0 +1,11 @@
+Limits.
+
+Disk is ephemeral. Snapshots (public beta, free during beta) save the root filesystem only, up to 20 GB, and expire after 30 days. For durable files, mount an R2 bucket.
+
+Small instances. The default ceiling is 4 vCPU and 12 GiB per instance. Heavy builds may not fit.
+
+128 intercept entries per container.
+
+Workers model. The agent is written in the Workers runtime. Moving an existing Python agent loop here is a rewrite, not a deploy.
+
+My research notes put Sandboxes' GA in April 2026. I could not find that date in Cloudflare's current docs, so I've left it out of the banner.

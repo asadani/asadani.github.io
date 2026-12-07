@@ -1,0 +1,7 @@
+Worth knowing about, not worth reading closely yet.
+
+Governance platforms still in gated preview. Until pricing and availability are public, they are hard to plan around.
+
+Disaggregated serving deep dives, unless you run your own accelerators. API consumers already get provider-side prefix caching.
+
+Any headline multiplier without a workload description next to it.

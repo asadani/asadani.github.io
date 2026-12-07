@@ -1,0 +1,5 @@
+The frame to leave on.
+
+Agent Sandbox gives Kubernetes a vocabulary for untrusted, short-lived sessions: template, warm pool, claim, sandbox. Because it is a SIG project, the same objects should work outside GKE.
+
+Pair it with a real runtime class and an egress policy. The objects make sandboxes easy to create; the runtime and network rules are what make them safe.

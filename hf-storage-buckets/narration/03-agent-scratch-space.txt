@@ -1,0 +1,5 @@
+Agent scratch space.
+
+Hugging Face lists agents as a use case directly: "AI agents need scratch storage for intermediate results, tool outputs, traces, and working memory." That fits the sandbox designs in this series. A sandbox's disk disappears when it stops (Cloudflare) or is snapshotted for its own reuse (Substrate). Anything the agent produces that you want to keep, inspect or hand to another agent needs to go somewhere outside it.
+
+A bucket per agent run, written through the S3 API with a scoped token, gives you a durable trace of what the agent produced without a database. Since buckets sit in the same org as your models and container images, one set of roles covers all three.

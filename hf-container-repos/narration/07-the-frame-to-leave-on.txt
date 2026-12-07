@@ -1,0 +1,5 @@
+The frame to leave on.
+
+Container Repos put AI software next to the models it serves, on the same OCI standard everyone else uses. That is good for distribution and says nothing about agent safety.
+
+The client you push with is the real decision: docker push for smaller storage and stable digests, hf containers for smaller uploads. For a multi-gigabyte image that changes every week, measure both before you pick.

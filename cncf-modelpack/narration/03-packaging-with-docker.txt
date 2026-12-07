@@ -1,0 +1,5 @@
+Packaging with Docker.
+
+Docker Model Runner already stored models as OCI artifacts in its own format. The --format option on docker model package now takes docker (the default) or cncf.
+
+The input can also be --safetensors-dir, --dduf, or --from an existing model, with --license files attached. I composed this line from the documented flags; I have not seen it as a worked example in Docker's docs.

@@ -1,0 +1,3 @@
+Bedrock or the Claude API?.
+
+If your data, tools and auditors already live in AWS, Bedrock is the obvious fit: IAM, CloudTrail and CloudWatch apply without adding a vendor. If you want the newest Managed Agents features first, the Claude API gets them first; MCP tunnels, for example, are Claude API only.

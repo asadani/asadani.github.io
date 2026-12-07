@@ -1,0 +1,30 @@
+{
+ "00-introduction": {
+  "k": "709e1cd579bd1278",
+  "d": 20.8
+ },
+ "01-identity-on-the-session-not-a-new-princi": {
+  "k": "62c35db4ed4ed2da",
+  "d": 69.5
+ },
+ "02-using-it-in-a-policy": {
+  "k": "af371dc5a9133080",
+  "d": 38.5
+ },
+ "03-greenlight-rules-about-actions-checked-b": {
+  "k": "4d8080b0991ce404",
+  "d": 73.1
+ },
+ "04-how-they-fit": {
+  "k": "828e3113f8fd0b4b",
+  "d": 35.3
+ },
+ "05-caveats": {
+  "k": "f2abb432f4c26772",
+  "d": 42.9
+ },
+ "06-the-frame-to-leave-on": {
+  "k": "8f49967e1bc33aea",
+  "d": 25.2
+ }
+}

@@ -1,0 +1,5 @@
+Sentry on the DPU.
+
+Sentry "governs agent access requests, monitors runtime activity, and contains threats from an isolated hardware security layer in milliseconds." It is built on NVIDIA's DOCA libraries: an Envoy-based transparent proxy that terminates TLS, Open Policy Agent for decisions, and agentless memory introspection of the host.
+
+Security vendors including Cisco, CrowdStrike, Okta, Palo Alto Networks and Zscaler say they are integrating. The catch is timing: Sentry itself is planned for early 2027. What ships today is OpenShell and the DOCA building blocks.

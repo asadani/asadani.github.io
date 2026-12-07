@@ -1,0 +1,7 @@
+The numbers, with their conditions.
+
+Google's launch post gives the headline figure: "On an agentic coding workload on Ironwood TPU (TPU 7x), prefix-aware routing plus host memory offload cut median time-to-first-token (TTFT) by more than 85% and raised total throughput 2.4x versus a plain Kubernetes Service."
+
+Read the conditions. The baseline is a plain Service, which is the weakest possible comparison. The win comes from two features together, routing and offload. And the workload is agentic coding, which is close to the best case: long, repeated prefixes. I could not find the model, concurrency or dataset details, because the linked guide was not reachable when I checked.
+
+The direction is still right, and it follows from the mechanism in section 1. Your own gain depends on how much of each request is a repeated prefix. Measure that first; it is a log query, not a benchmark.

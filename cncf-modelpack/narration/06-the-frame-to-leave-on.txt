@@ -1,0 +1,5 @@
+The frame to leave on.
+
+ModelPack gives model weights the same envelope as container images, and Docker plus Kubernetes image volumes now handle it from packaging to mount. Models get digests, registries, caches and access control for free.
+
+If you already run a good registry, this is the cheapest upgrade in the series: package one model as ModelPack, mount it as an image volume, and delete an init container.

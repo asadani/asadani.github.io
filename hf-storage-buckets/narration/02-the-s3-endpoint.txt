@@ -1,0 +1,7 @@
+The S3 endpoint.
+
+Generate S3 credentials from a Hugging Face access token (key IDs start with HFAK), then point any S3 client at https://s3.hf.co with path-style addressing and region us-east-1.
+
+AWS CLI, boto3, s5cmd, most S3 SDKs; multipart uploads. ACLs, bucket policies, object tagging, versioning, lifecycle rules, SSE, notifications, ListObjectsV1, x-amz-meta-* metadata
+
+The missing list is long and it matters. No lifecycle rules means no automatic expiry of old checkpoints; you delete them yourself. No user metadata means tools that store state in object metadata will silently lose it. Unfinished multipart uploads expire after seven days.

@@ -1,0 +1,5 @@
+Introduction.
+
+The Anthropic Terraform Provider: Agents as Infrastructure, Prompts in Your State File
+
+An agent definition is now a resource you plan and apply, like a bucket or a role. That is the right direction. It also means your system prompts end up somewhere most teams never think of as sensitive.

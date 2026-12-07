@@ -1,0 +1,9 @@
+What the agent can see on your disk.
+
+Direct mount (default). Run sbx run in a project folder and that folder is mounted read-write at the same absolute path, with changes visible instantly in both directions. Outside it, "the agent cannot access your host filesystem."
+
+Clone mode. Your repository is mounted read-only at /run/sandbox/source and the agent works on a private clone. This is the mode I'd use for anything I care about.
+
+No mount. From sbx 0.42.0, sbx create can start with no host workspace at all. Files live in /home/agent/workspace and survive stops and restarts.
+
+The default deserves a second look. A read-write mount means an agent that runs rm -rf in the project deletes your files on the host. The VM protects the rest of the machine, not the folder you shared.

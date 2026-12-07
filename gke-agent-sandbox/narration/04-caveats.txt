@@ -1,0 +1,11 @@
+Caveats.
+
+You run the controller. On GKE it is customer-managed; you upgrade it.
+
+Snapshots need gVisor. Pod snapshots do not work with microVMs, need GKE 1.35.3-gke.1234000 or later, and are not available on E2 machine types. GPUs and TPUs also need gVisor.
+
+Cleanup is TTL-based. The project offers scheduled deletion after a configurable TTL. Set it; abandoned sessions are the most common leak in agent platforms.
+
+Egress is open by default. Public internet is allowed. Add your own egress policy or proxy if agents should only reach named hosts.
+
+My notes had a GA date of 20 May 2026. Neither the GKE docs nor the project pages give one, so I've used the version GKE pins instead.

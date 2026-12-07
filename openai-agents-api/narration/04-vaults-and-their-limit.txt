@@ -1,0 +1,5 @@
+Vaults, and their limit.
+
+Vaults hold credentials "outside your agent's instructions and configuration." For an OpenAI-hosted sandbox, an environment_variable credential gives the sandbox a placeholder, and "the real secret stays outside the sandbox"; a proxy substitutes it on HTTPS requests to approved hosts on ports 443 or 8443. For MCP connections made by the harness, vaults hold bearer tokens or OAuth credentials.
+
+The limit matters: vaults do "not supply credentials to self-hosted environments or application-run function tools." Choose self-hosted and you are back to managing secrets on that machine yourself. If that machine is a Docker Sandbox or behind a Cloudflare outbound handler, you can rebuild the same proxy pattern there.

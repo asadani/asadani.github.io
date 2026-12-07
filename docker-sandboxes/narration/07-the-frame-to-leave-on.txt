@@ -1,0 +1,5 @@
+The frame to leave on.
+
+Docker Sandboxes move the agent boundary from a shared kernel to a VM per agent, and they keep real credentials on the host. The first change is what makes unattended agents tolerable. The second is what makes a compromised one boring.
+
+If you only take one thing from this release into your own platform, take the proxy that swaps a placeholder for the real key. It works with any isolation technology you pick.

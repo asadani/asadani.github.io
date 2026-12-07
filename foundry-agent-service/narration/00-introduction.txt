@@ -1,0 +1,5 @@
+Introduction.
+
+Foundry Agent Service: Bring Your Own Agent, Microsoft Brings the VM and the Firewall
+
+Microsoft's answer to managed agents is not a harness. It is a place to run the harness you already wrote, in LangGraph, the Claude Agent SDK or anything else, with an identity, a sandbox and an egress policy attached.

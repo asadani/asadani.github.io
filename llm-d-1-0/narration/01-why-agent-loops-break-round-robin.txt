@@ -1,0 +1,5 @@
+Why agent loops break round-robin.
+
+A chat request is mostly new text. An agent turn is mostly old text. Each turn resends the system prompt, the tool definitions, the whole conversation so far and every tool result, then adds a little. By turn 20 the new part may be a few hundred tokens on top of tens of thousands already seen.
+
+The expensive phase of inference for that input is prefill: computing the KV cache for every input token. If the replica that served turn 19 still holds that cache, turn 20 only needs prefill for the new tail. If a round-robin balancer sends turn 20 to a different replica, the whole prefix is computed again, and the user waits for it.

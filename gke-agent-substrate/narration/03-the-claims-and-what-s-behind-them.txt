@@ -1,0 +1,3 @@
+The claims, and what's behind them.
+
+The blog and the docs disagree on restore time, and none of the numbers comes with a benchmark setup. I'd plan with the docs' "under a second." The density claim makes sense for the workload it targets: if most agents are idle most of the time, packing only the active ones onto compute is where the multiple comes from. For agents that are busy most of the time, expect much less.

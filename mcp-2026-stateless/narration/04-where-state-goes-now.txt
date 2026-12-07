@@ -1,0 +1,9 @@
+Where state goes now.
+
+Removing protocol sessions does not remove the need for state. It moves it somewhere explicit. The spec gives two patterns.
+
+Handles from tools. The announcement's advice: if a server needs state across calls, "mint an explicit handle from a tool and have the model pass it back as an argument." An open_cart tool returns cart_7f3a, and later calls take it as a parameter. The handle can point at Redis, a database or a signed token.
+
+Input requests without callbacks. When a server needs something from the user mid-call, it returns resultType: "input_required". The client collects the answer and retries with inputResponses. A server that needs to match the retry to the original encodes its own identifier in requestState.
+
+I like the first pattern more than I expected to. State the model can see is state you can log, replay and debug. Hidden session state was always the hardest part of an MCP server to reason about.

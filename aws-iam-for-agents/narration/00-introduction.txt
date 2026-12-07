@@ -1,0 +1,5 @@
+Introduction.
+
+AWS IAM for Agents and Greenlight: Knowing Which Agent Did It, and Stopping It Before It Does
+
+Two preview launches from re:Invent answer the two questions every security review of an agent asks: who made this call, and what stops it from making the wrong one.

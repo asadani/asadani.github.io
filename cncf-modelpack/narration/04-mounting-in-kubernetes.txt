@@ -1,0 +1,5 @@
+Mounting in Kubernetes.
+
+Kubernetes image volumes mount an OCI image or artifact into a pod as a read-only volume. The task page marks the feature stable and enabled by default in current releases; it needs a container runtime that supports it. The ModelPack spec says a runtime such as containerd or CRI-O "can pull it from the OCI registry and mount it as a read-only volume."
+
+The node's image cache now caches models too. A second pod on the same node mounts the same weights without downloading them again, and your image garbage collection policy becomes your model eviction policy. Size the node disk accordingly.

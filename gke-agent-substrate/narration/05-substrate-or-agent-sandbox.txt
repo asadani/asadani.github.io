@@ -1,0 +1,3 @@
+Substrate or Agent Sandbox?.
+
+Google now has two agent runtimes on GKE, and the split is clear once you see them side by side. GKE Agent Sandbox gives you a sandboxed pod per session, with warm pools to start fast. Substrate gives you sessions that outlive their compute. If your agents run for minutes and finish, Agent Sandbox is simpler. If they live for days and mostly wait, Substrate is the one designed for you.

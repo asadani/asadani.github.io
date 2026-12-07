@@ -1,0 +1,9 @@
+The numbers.
+
+Vera Rubin NVL72: "30x higher throughput per megawatt" for agentic workloads. None
+
+Vera CPUs: "2x the performance of x86 processors". None
+
+Sentry "boosts agent capacity by up to 20%". None
+
+None of the three comes with a comparison system or workload in the announcement. I'd quote them only with that caveat attached, and I wouldn't size a purchase on them.

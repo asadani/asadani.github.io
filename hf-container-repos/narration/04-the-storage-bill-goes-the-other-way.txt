@@ -1,0 +1,7 @@
+The storage bill goes the other way.
+
+Here is the part I'd want every platform team to read before switching clients. Each repository counts a layer once, at the size it was pushed: compressed with docker push, uncompressed with hf containers. The 2 GB rebuilt layer in the example above still counts as 2 GB, even though you only sent 100 MB.
+
+Hugging Face's docs work through a realistic case. Twelve releases of a vLLM image, each about 9 GB compressed and 21 GB uncompressed, use 110 GB of storage pushed with docker push and 250 GB pushed with hf containers.
+
+Images share that storage with the organization's models, datasets and buckets, and images that no tag points to are garbage-collected automatically. At the docs' own numbers, even the docker push figure of 110 GB is over a free organization's 100 GB, and the hf containers figure is two and a half times that. For heavy images, the choice of client is a billing decision, not just a speed one.

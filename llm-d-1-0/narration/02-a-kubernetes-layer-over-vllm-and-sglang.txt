@@ -1,0 +1,15 @@
+A Kubernetes layer over vLLM and SGLang.
+
+llm-d does not replace the model server. It sits above vLLM or SGLang and decides where each request goes, how replicas are shaped and when they scale. The 1.0 announcement says it runs "across NVIDIA, AMD, and Intel GPUs and Google TPUs."
+
+The project packages its features as "well-lit paths": tested recipes you can deploy one at a time rather than a single monolith.
+
+Precise prefix-cache-aware routing. The router "tracks the replicas holding each cached prefix and weighs load and predicted latency." This is the path most agent workloads should start with.
+
+Tiered prefix cache. KV cache spills from GPU memory to host memory, then SSD or a shared file system, through vLLM's OffloadingConnector, Mooncake or SGLang's HiCache.
+
+Prefill/decode disaggregation. Prompt processing and token generation run on separate pools, sized independently.
+
+Wide expert parallelism. For large mixture-of-experts models spread across many accelerators.
+
+Flow control and autoscaling. Priority and fairness between workloads, with KEDA or HPA scaling pools on queue depth, saturation and predicted latency.

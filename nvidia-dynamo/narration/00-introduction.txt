@@ -1,0 +1,5 @@
+Introduction.
+
+NVIDIA Dynamo 1.0: An Operating System for Inference Fleets
+
+vLLM and SGLang serve a model on a node. Dynamo decides which node, which phase and how many of each. It is one of the oldest releases in this series, and several newer ones reuse its parts.

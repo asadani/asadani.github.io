@@ -1,0 +1,5 @@
+Isolated vs confidential.
+
+The two runtime classes answer different questions. Isolated protects the node from the pod. Confidential also protects the pod from the node and its administrators.
+
+Confidential mode is honest about its limit: it "limits what users with administrative access to your cluster or worker nodes can do," but "doesn't change the AWS operator access properties of the Nitro System." The docs say to pin kms:RecipientAttestation:PCR17 and kms:RecipientAttestation:PCR8:ServiceName on any KMS key that protects the pod's data.

@@ -1,0 +1,11 @@
+Caveats.
+
+The picker is in the request path. With the default FailClose, an EPP outage stops traffic. Run it with replicas and alerts like any gateway component.
+
+Gateway support varies. Not every gateway that can be extended is on the conformance list. Check yours, and the version, before you design around it.
+
+Prefix order matters. Cache-aware routing only helps if the repeated part of the prompt comes first. Put timestamps and per-request IDs at the end of the prompt, not the top.
+
+Sandbox stage. llm-d is a CNCF Sandbox project, the earliest maturity level, even at 1.0.
+
+Google's blog post is dated 21 October; llm-d's announcement and the GitHub release are dated 20 October. I've used the project's date.

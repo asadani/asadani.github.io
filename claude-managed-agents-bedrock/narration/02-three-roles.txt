@@ -1,0 +1,9 @@
+Three roles.
+
+Caller. Your application's role. Allowed the Anthropic actions on the project, explicitly denied CreateAnthropicSessionConnection, so a caller can never pretend to be a tool runner.
+
+Session role. Assumed by Bedrock for each session. Invokes the model, invokes your AgentCore runtime and gateway. It must carry the tag ManagedAgentsExecutionRole=enabled.
+
+Tool runner role. What the container runs as: ECR pull, logs, and the right to connect a session.
+
+The docs carry a warning I'd print on the wall: "The tool runner runs each bash command as the tool runner's operating-system user, with no sandbox around the command." Any command the model runs can use the tool runner role's credentials. Scope that role as if the model will try everything it allows, because over enough sessions it will.

@@ -1,0 +1,5 @@
+The Kubernetes objects.
+
+The part of this release that outlives llm-d itself is the API. The Gateway API Inference Extension, a Kubernetes SIG project, defines InferencePool at inference.networking.k8s.io/v1. An HTTPRoute points at the pool instead of a Service. The gateway then asks an Endpoint Picker (EPP) which pod should take each request, using metrics from the model servers such as prefix-cache state and LoRA adapter availability.
+
+Because the gateway side is standard, the gateway is swappable. The project's conformance list includes Istio (1.28+ recommended), agentgateway, NGINX Gateway Fabric, Higress and Alibaba Cloud ACK.

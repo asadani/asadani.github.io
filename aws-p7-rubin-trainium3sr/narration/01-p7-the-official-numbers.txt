@@ -1,0 +1,3 @@
+P7: the official numbers.
+
+AWS's product page claims the UltraServers "deliver up to 2.5x the inference performance and up to 1.9x the pretraining performance of P6e-GB300 UltraServers." Note the comparison point is the previous UltraServer, not GB300 in general, and both figures are "up to," with no workload stated. The announcement itself uses safer hardware ratios: 2.3x the GPU compute and 2.4x the memory bandwidth.

@@ -1,0 +1,5 @@
+The frame to leave on.
+
+Treating agents, sandboxes and vaults as declarative resources is the governance story enterprises were missing. Reviewable network policy and write-only secrets are worth the switch on their own.
+
+Put the slow-moving, security-relevant parts in Terraform. Keep prompts and skills in the pipeline that ships your application, and treat the state file as if it were the prompt repository, because it is.

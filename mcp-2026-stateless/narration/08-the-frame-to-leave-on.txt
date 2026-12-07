@@ -1,0 +1,5 @@
+The frame to leave on.
+
+MCP 2026 trades backward compatibility for servers that scale like any other HTTP service. That is the right trade for a protocol that is moving from desktop plugins into production backends.
+
+The cost lands on server teams this year. Inventory your session state, ship server/discover, and run dual-era until your clients catch up.

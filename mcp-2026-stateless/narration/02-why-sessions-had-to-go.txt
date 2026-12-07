@@ -1,0 +1,5 @@
+Why sessions had to go.
+
+Under the old spec a client opened a session, got an Mcp-Session-Id, and sent it on every request. Whatever state the server kept for that session lived on one instance. To run three instances you needed sticky routing or a shared session store, and a restart dropped every client attached to it.
+
+The announcement states the goal in one sentence: "Any request can now land on any server instance behind a plain round-robin load balancer without needing shared storage." That is ordinary web-service hygiene, arriving in a protocol that started life as a local stdio pipe between a desktop app and a script.

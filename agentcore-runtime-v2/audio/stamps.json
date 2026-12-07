@@ -1,0 +1,26 @@
+{
+ "00-introduction": {
+  "k": "1b94354037b6dd18",
+  "d": 22.2
+ },
+ "01-how-v2-starts-a-session": {
+  "k": "36e8feeff0d4bdc5",
+  "d": 22.5
+ },
+ "02-what-changes-from-v1": {
+  "k": "bea938678cedbf76",
+  "d": 19.9
+ },
+ "03-making-code-snapshot-safe": {
+  "k": "817ffdb1a1f5b663",
+  "d": 59.2
+ },
+ "04-numbers": {
+  "k": "77d102d402b2b437",
+  "d": 50.4
+ },
+ "05-the-frame-to-leave-on": {
+  "k": "fd80e92ef188779f",
+  "d": 28.7
+ }
+}

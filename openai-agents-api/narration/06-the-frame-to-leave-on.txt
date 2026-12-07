@@ -1,0 +1,5 @@
+The frame to leave on.
+
+The Agents API makes the harness a service and the sandbox a choice. That is the same split Anthropic made with Managed Agents, and it is becoming the standard contract between model vendors and infrastructure teams.
+
+Hosted sandboxes get the credential proxy for free. Self-hosted gives you control and gives you back the secrets problem; plan for it before you pick.

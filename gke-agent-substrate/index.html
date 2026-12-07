@@ -126,10 +126,40 @@
     </ol>
   </div>
 
+  
   <!-- ARTICLE-AUDIO:BEGIN -->
-  <!-- ARTICLE-AUDIO:END -->
+<link rel="stylesheet" href="/assets/player.css">
+<div class="ap" id="articleaudio">
+  <div class="ap-hd">
+    <span class="ap-ico" aria-hidden="true">&#9654;</span>
+    <div><span class="ap-kick">Audio edition</span><b>Listen to this article</b><span class="ap-sub">7 parts &middot; 4 min</span></div>
+    <button class="ap-rate" type="button" aria-label="Playback speed">1&#215;</button>
+    <button class="ap-more" type="button" aria-expanded="false">Parts</button>
+  </div>
+  <p class="ap-now"></p>
+  <audio controls preload="none"></audio>
+  <ol class="ap-list" hidden>
+      <li><button type="button" data-src="audio/00-introduction.mp3"><span class="ap-n">1</span><span class="ap-nm">Introduction</span><span class="ap-d">0:20</span></button></li>
+      <li><button type="button" data-src="audio/01-decouple-the-agent-from-the-compute.mp3"><span class="ap-n">2</span><span class="ap-nm">Decouple the agent from the compute</span><span class="ap-d">0:44</span></button></li>
+      <li><button type="button" data-src="audio/02-actors-workers-gateways.mp3"><span class="ap-n">3</span><span class="ap-nm">Actors, Workers, Gateways</span><span class="ap-d">0:54</span></button></li>
+      <li><button type="button" data-src="audio/03-the-claims-and-what-s-behind-them.mp3"><span class="ap-n">4</span><span class="ap-nm">The claims, and what&#x27;s behind them</span><span class="ap-d">0:25</span></button></li>
+      <li><button type="button" data-src="audio/04-requirements-and-limits.mp3"><span class="ap-n">5</span><span class="ap-nm">Requirements and limits</span><span class="ap-d">0:57</span></button></li>
+      <li><button type="button" data-src="audio/05-substrate-or-agent-sandbox.mp3"><span class="ap-n">6</span><span class="ap-nm">Substrate or Agent Sandbox?</span><span class="ap-d">0:27</span></button></li>
+      <li><button type="button" data-src="audio/06-the-frame-to-leave-on.mp3"><span class="ap-n">7</span><span class="ap-nm">The frame to leave on</span><span class="ap-d">0:26</span></button></li>
+  </ol>
+</div>
+<div class="ap-mini" id="ap-mini" hidden>
+  <button class="ap-mb" data-act="play" aria-label="Play or pause">&#9654;</button>
+  <button class="ap-mt" data-act="goto" title="Back to the player"></button>
+  <div class="ap-mp" data-act="seek"><div class="ap-mpf"></div></div>
+  <em class="ap-mtime">0:00</em>
+  <button class="ap-mb ghost ap-mr" data-act="rate" aria-label="Playback speed">1&#215;</button>
+  <button class="ap-mb ghost" data-act="next" aria-label="Next part">&#9199;</button>
+</div>
+<script src="/assets/player.js" defer></script>
+<!-- ARTICLE-AUDIO:END -->
 
-  <div class="section" id="idea">
+<div class="section" id="idea">
     <div class="section-label">01 · The idea</div>
     <h2><a class="anchor" href="#idea">Decouple the agent from the compute</a></h2>
     <div class="prose">

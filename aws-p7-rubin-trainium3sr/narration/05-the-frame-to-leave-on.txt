@@ -1,0 +1,5 @@
+The frame to leave on.
+
+P7 is the expected generation step, GA today, with vendor multipliers to discount. Trainium3SR is the more interesting signal: inference is splitting into prefill and decode in hardware, not just in schedulers.
+
+For most teams the action item is in software: if you self-host, adopt a serving stack that already disaggregates, so new decode hardware is a pool you add, not a rewrite.

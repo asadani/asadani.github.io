@@ -1,0 +1,9 @@
+Caveats.
+
+VNet injection is a day-one decision. Hosted agent virtual network injection "must be included when you first create the Foundry account."
+
+Subnet sizing. The agent subnet must be /27 or larger; Microsoft's planning estimate is a /24 for about 60,000 concurrent sessions.
+
+Billing. Managed hosting bills CPU and memory allocated per session sandbox while it runs, including idle time before suspension. I did not find published rates.
+
+Sessions expire. A session is deleted after 30 days of inactivity.

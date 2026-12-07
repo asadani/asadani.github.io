@@ -1,0 +1,5 @@
+Numbers.
+
+AWS's docs make a qualitative claim, consistency, not a cold-start figure. The only measured numbers I found are in the optimisation guide, for a headless-browser agent over 100 sessions: with the warmup hook, the first response took 3.0 s at the median and 3.5 s at p90; without it, 5.4 s median and 28.7 s at p90. The p90 is the number that matters. Snapshots mostly remove the long tail.
+
+My research notes said V2 became the default on 12 November with a 1.9, 2.0 s P75 cold start. The docs say V1 is still the default, and I could not find that figure on any AWS page, so neither is in this article.

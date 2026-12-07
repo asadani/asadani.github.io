@@ -1,0 +1,5 @@
+An agent in HCL.
+
+This is the agent from Anthropic's quickstart, with one line added to point it at the aliased provider. The built-in toolset is versioned by date (agent_toolset_20260401), and individual tools can be switched off.
+
+The sandbox the agent runs in is a separate resource, anthropic_beta_environment. The quickstart gives it limited networking with package managers allowed: config = { cloud = { networking = { limited = { allow_package_managers = true } } } }. Network policy reviewed in a pull request is a real improvement over a checkbox in a console.

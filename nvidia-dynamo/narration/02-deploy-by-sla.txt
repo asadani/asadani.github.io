@@ -1,0 +1,3 @@
+Deploy by SLA.
+
+This is the interface I find most promising: you state time-to-first-token and inter-token latency targets, and the system profiles and sizes the deployment. It is beta and from the current main branch, not 1.0, so check it against the version you install.

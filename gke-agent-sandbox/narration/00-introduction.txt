@@ -1,0 +1,5 @@
+Introduction.
+
+GKE Agent Sandbox: Kubernetes Gets a Native Object for Untrusted Code
+
+Before this, "run the agent's code in a sandbox" on Kubernetes meant a pile of conventions: a runtime class, a network policy, a cleanup job. Agent Sandbox turns those conventions into four API objects.

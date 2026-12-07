@@ -1,0 +1,3 @@
+In code.
+
+Two details from the docs worth copying anywhere. Check host and protocol before attaching a credential. And use redirect: "manual", so a redirect cannot carry the token to a host you did not approve. Note that interceptOutboundHttp() does not catch HTTPS; use the HTTPS variant for anything that carries a secret.

@@ -1,0 +1,5 @@
+What the spec defines.
+
+A ModelPack artifact is a normal OCI image manifest with an artifactType of application/vnd.cncf.model.manifest.v1+json, a config of type application/vnd.cncf.model.config.v1+json, and typed layers. Layer types cover weights, weight configs, docs, code and datasets, each as raw, tar, tar+gzip or tar+zstd.
+
+Typed layers are the practical win. A runtime can fetch only the weights it needs, a scanner can skip multi-gigabyte weight layers and read the config, and a registry UI can tell a model from an image.

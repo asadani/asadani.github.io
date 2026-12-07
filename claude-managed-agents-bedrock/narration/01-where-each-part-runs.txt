@@ -1,0 +1,5 @@
+Where each part runs.
+
+AWS's docs have a section titled "Where each part runs," and it is the most useful page on the product. The loop and session history live in Bedrock. The tools that touch your systems live in your account.
+
+There is no environments API. An environment is just an identifier: the ARN of an AgentCore Runtime (one container per session), or your project ARN with /anthropic-self-hosted for machines you run yourself. Skills are files baked into that image or present on that machine.

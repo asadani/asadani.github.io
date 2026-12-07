@@ -1,0 +1,5 @@
+Anatomy of a request.
+
+This is the tools/call example from the Streamable HTTP page. The headers duplicate what is in the body on purpose: a gateway can route or rate-limit on Mcp-Method and Mcp-Name without parsing JSON. If header and body disagree, the server returns HTTP 400 with JSON-RPC error -32020.
+
+If the server does not support the requested version, it answers with an UnsupportedProtocolVersionError listing the versions it does support. Results now carry a required resultType of complete or input_required, which matters for the next section.

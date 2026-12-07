@@ -1,0 +1,38 @@
+{
+ "00-introduction": {
+  "k": "29cd3ceb19d83f86",
+  "d": 23.9
+ },
+ "01-why-agent-loops-break-round-robin": {
+  "k": "e1ca11144044c0c3",
+  "d": 44.4
+ },
+ "02-a-kubernetes-layer-over-vllm-and-sglang": {
+  "k": "f548f8db96857d48",
+  "d": 89.0
+ },
+ "03-the-kubernetes-objects": {
+  "k": "f178e584dcc44dcc",
+  "d": 48.8
+ },
+ "04-inferencepool-in-yaml": {
+  "k": "36a4511879030b13",
+  "d": 44.4
+ },
+ "05-the-numbers-with-their-conditions": {
+  "k": "95f27348a2484fac",
+  "d": 60.5
+ },
+ "06-who-needs-this-and-who-can-skip-it": {
+  "k": "05142fa722003fb6",
+  "d": 44.9
+ },
+ "07-caveats": {
+  "k": "9b855af2461d78f8",
+  "d": 54.4
+ },
+ "08-the-frame-to-leave-on": {
+  "k": "deee881f68f81dea",
+  "d": 29.8
+ }
+}

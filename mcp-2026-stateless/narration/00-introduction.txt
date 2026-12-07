@@ -1,0 +1,5 @@
+Introduction.
+
+MCP 2026: The Protocol Dropped Sessions So Your Servers Can Scale
+
+This is the only release in the series that is a specification rather than a product, and the only one that breaks things by design. If you run an MCP server behind a load balancer, it is written for you.

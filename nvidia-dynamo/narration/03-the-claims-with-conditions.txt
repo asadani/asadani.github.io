@@ -1,0 +1,9 @@
+The claims, with conditions.
+
+Up to 7x requests served on Blackwell. SemiAnalysis InferenceX, DeepSeek R1-0528, FP4, 1k/1k tokens, ~50 tok/s/user, GB200 NVL72 with disaggregation and wide expert parallelism
+
+Up to 4x lower TTFT, 1.5x throughput for agents. NeMo Agent Toolkit, Llama 3.1 on Hopper
+
+2x faster TTFT with KV-aware routing. Qwen3-Coder 480B, Baseten benchmark
+
+To NVIDIA's credit, these come with more conditions than most numbers in this series. Read them anyway. The 7x pits a GB200 NVL72 with Dynamo against a B200 without it in the README's own phrasing, so the hardware differs too. The routing gain is the one most teams can reproduce.

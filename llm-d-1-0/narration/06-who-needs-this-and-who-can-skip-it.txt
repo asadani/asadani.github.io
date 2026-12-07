@@ -1,0 +1,9 @@
+Who needs this, and who can skip it.
+
+Calling a hosted model API. Skip. Providers already do prefix caching; structure prompts so the stable part comes first and use their cache controls.
+
+Running one or two vLLM replicas. Probably skip. vLLM's own prefix caching covers you; routing has little to choose between.
+
+Running a fleet for agent or multi-turn traffic. Adopt InferencePool now, even with the simplest picker. It is the standard others will build on.
+
+Serving large MoE models at scale. Look at disaggregation and wide expert parallelism, and benchmark against NVIDIA Dynamo.

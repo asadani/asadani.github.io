@@ -1,0 +1,30 @@
+{
+ "00-introduction": {
+  "k": "1d992e9eab054119",
+  "d": 21.1
+ },
+ "01-agent-outside-the-box-shell-inside": {
+  "k": "8b814b728e99c411",
+  "d": 39.2
+ },
+ "02-outbound-handlers": {
+  "k": "cb37174b4a1e05d1",
+  "d": 38.8
+ },
+ "03-in-code": {
+  "k": "fe5093b1a2798732",
+  "d": 23.3
+ },
+ "04-what-idle-costs": {
+  "k": "6c679c21a8f8551d",
+  "d": 42.0
+ },
+ "05-limits": {
+  "k": "329d28e0078be973",
+  "d": 48.9
+ },
+ "06-the-frame-to-leave-on": {
+  "k": "d1954f89879fb6d3",
+  "d": 31.4
+ }
+}

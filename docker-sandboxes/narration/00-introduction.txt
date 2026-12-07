@@ -1,0 +1,5 @@
+Introduction.
+
+Docker Sandboxes: Every Coding Agent Gets Its Own Kernel
+
+The company that made containers normal now says a container is the wrong boundary for an AI agent. The microVM is the headline. The credential proxy is the part worth copying.

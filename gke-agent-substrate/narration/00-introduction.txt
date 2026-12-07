@@ -1,0 +1,5 @@
+Introduction.
+
+Agent Substrate on GKE: Agents That Sleep Without Holding a Machine
+
+Most agents spend most of their life waiting: for a model, a tool, or a human. Agent Substrate is built on that fact. It keeps the agent and throws away the machine while it waits.

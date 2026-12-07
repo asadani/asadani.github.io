@@ -1,0 +1,5 @@
+Introduction.
+
+20 AI Infrastructure Releases to Know Before 2027
+
+The model got the headlines. These are the 2026 releases underneath it: where agent code runs, who runs the loop, how software moves, and what the model runs on.

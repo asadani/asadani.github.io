@@ -1,0 +1,3 @@
+Repos vs buckets.
+
+The docs describe buckets as a "repo type on the Hub providing S3-like object storage, powered by the Xet storage backend," and stress that they are "non-versioned" and "mutable." A delete is immediate and permanent. That is the trade: no history, no commit overhead.

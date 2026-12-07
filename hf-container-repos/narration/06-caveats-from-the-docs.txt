@@ -1,0 +1,13 @@
+Caveats from the docs.
+
+Different digests. Images pushed with hf containers get different digests from docker push. Anything pinned by digest, including cosign signatures, needs --preserve-digests.
+
+Untagged images disappear. Garbage collection deletes untagged images a few hours after the last tag moves. To keep pulling by digest, keep a tag on it.
+
+Tags take a moment. Tag lists can take a few seconds to show a new tag, which matters for CI steps that push and immediately list.
+
+Rate limits. Pulls count as resolver requests. A pull secret moves them from your cluster's IP address to your account's limits.
+
+Status. The feature is opt-in and unlabelled. I'd pilot it on one image before moving a release pipeline.
+
+If you have seen a "4x faster pulls" figure for this registry, I could not find it on Hugging Face's announcement or documentation, so it is not in this article.

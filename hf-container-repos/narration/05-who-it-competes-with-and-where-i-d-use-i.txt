@@ -1,0 +1,13 @@
+Who it competes with, and where I'd use it.
+
+HF Container Repos. Serving images built around Hub models, where the image and the weights should share one org, one set of roles and one token
+
+Docker Hub, GHCR. General images and open-source distribution; GHCR when permissions should follow the source repo
+
+ECR, Artifact Registry, ACR. Anything deployed by a managed cloud service that expects its own registry
+
+NVIDIA NGC. Vendor-curated GPU base images
+
+JFrog, Harbor. Self-hosted or enterprise mirrors with their own policy and scanning
+
+The case where it helps most is the heaviest images in an AI stack: vLLM, PyTorch and CUDA serving images that weigh several gigabytes and change a little on every release. The case where it won't help yet is a managed deploy target that only pulls from its own cloud's registry. SageMaker is the obvious example; I'd expect to keep a copy in ECR there.

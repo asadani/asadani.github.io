@@ -1,0 +1,5 @@
+Introduction.
+
+llm-d 1.0: Routing Inference by What the GPU Already Remembers
+
+Round-robin load balancing assumes every replica is the same. For an agent loop that resends a growing prompt every turn, they are not. llm-d is the open-source answer, and Kubernetes now has an API object for it.

@@ -1,0 +1,5 @@
+Dynamo or llm-d?.
+
+They solve the same problem and increasingly share parts: NIXL is in both, and both plug into InferencePool. The difference is posture. llm-d is a CNCF project built as well-lit paths on Kubernetes, vendor-neutral across GPUs and TPUs. Dynamo is NVIDIA-led, deeper on NVIDIA hardware (TensorRT-LLM, NVL72 topologies, wide expert parallelism), and has a more opinionated SLA-driven planner.
+
+If your fleet is all NVIDIA and you serve large MoE models, I'd benchmark Dynamo first. If you run mixed accelerators or want the CNCF governance, start with llm-d. Either way, standardise on InferencePool so switching is a backend change.

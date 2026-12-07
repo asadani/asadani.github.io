@@ -1,0 +1,5 @@
+Introduction.
+
+AWS Nitro Sandboxes: A VM per Pod, With One Line of YAML
+
+AWS took the microVM boundary that agent platforms have been building by hand and made it a pod field. If you run untrusted or model-generated code on EKS, this is now the default I'd reach for.

@@ -1,0 +1,26 @@
+{
+ "00-introduction": {
+  "k": "fffa7d398abf16f5",
+  "d": 22.0
+ },
+ "01-the-parts": {
+  "k": "947f9c3d77056b0f",
+  "d": 58.0
+ },
+ "02-deploy-by-sla": {
+  "k": "4fb16fc17a54f50e",
+  "d": 20.1
+ },
+ "03-the-claims-with-conditions": {
+  "k": "32a380d962b8d845",
+  "d": 62.1
+ },
+ "04-dynamo-or-llm-d": {
+  "k": "61816fcce0a21f8c",
+  "d": 47.4
+ },
+ "05-the-frame-to-leave-on": {
+  "k": "b4170c446c6d5fe3",
+  "d": 26.7
+ }
+}

@@ -1,0 +1,7 @@
+Caveats.
+
+Deletes are final. No versioning means no undo. Keep anything important in a versioned repo too.
+
+Pricing. The storage page shows $18/TB/month for private storage and $12 for public, with volume tiers; dedup-based billing applies only on Enterprise plans. The pricing pages don't fully agree, so check before committing.
+
+Key restrictions. Object keys can't start or end with / or contain //. Some tools generate exactly those.

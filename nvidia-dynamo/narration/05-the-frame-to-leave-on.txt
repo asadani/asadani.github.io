@@ -1,0 +1,5 @@
+The frame to leave on.
+
+Dynamo turns a set of model servers into a fleet: cache-aware routing, separate prefill and decode pools, and autoscaling against a latency target. Its building blocks now show up across the open-source serving stack.
+
+Treat the headline multiplier as a hardware-plus-software number. Measure the routing and disaggregation gains on your own traffic.

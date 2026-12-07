@@ -1,0 +1,5 @@
+Bring your own machine.
+
+The self-hosted path is the part enterprises will care about. You run codex exec-server inside your environment; it "runs shell commands, reads and writes files, and uses local MCP servers at the harness's request." All connections are outbound over WebSocket, so no inbound firewall changes.
+
+The docs list partner guides for AWS Lambda MicroVMs, Blaxel, Cloudflare, Databricks Sandbox, Daytona, DigitalOcean, E2B, Modal, Oracle Cloud Infrastructure, Render and Vercel. The announcement's list differs slightly (it includes Runloop, and omits AWS, Databricks and Render), so check the docs page for the current set. The responsibility line is explicit: "You own provisioning, reconnection, shutdown, and any files you need to preserve."

@@ -1,0 +1,5 @@
+How they fit.
+
+These two launches are the AWS version of the pattern running through this whole series: enforcement lives outside the agent, because the agent's own reasoning is not a security control. Identity makes every action attributable. Session-aware policy makes the dangerous ones conditional. Neither depends on the model behaving.
+
+If I were adopting them, I'd start with identity (free, and it improves audit immediately), then put Greenlight in log-only mode on the two or three tools that can do real damage.

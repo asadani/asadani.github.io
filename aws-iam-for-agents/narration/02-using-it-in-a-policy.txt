@@ -1,0 +1,5 @@
+Using it in a policy.
+
+The docs are explicit: "An agent or workload identity isn't an IAM principal. Name it in the Condition element, not the Principal element." Two condition keys carry it: aws:OriginIdentity/Subject and aws:OriginIdentity/Issuer. Match both.
+
+The identity follows the session when the workload assumes another role in the same account, or in another account in the same organization. It is dropped when the workload crosses into a different organization, which is worth knowing before you design cross-company agent workflows.

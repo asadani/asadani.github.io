@@ -1,0 +1,3 @@
+Prefill and decode want different hardware.
+
+Prefill processes the whole prompt in parallel; it saturates compute. Decode generates one token per step and, for each step, reads the model weights and the KV cache from memory; it saturates memory bandwidth and leaves compute idle. A GPU is a compromise between the two. Software already splits them across separate GPU pools (llm-d and Dynamo both do prefill/decode disaggregation). Trainium3SR splits them across different silicon.

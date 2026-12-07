@@ -1,0 +1,11 @@
+The parts.
+
+KV-aware router. "Routes requests based on worker load and KV cache overlap." The technical blog says it weighs queue depth and relevant KV cache information.
+
+Planner. An "SLA-driven autoscaler that profiles workloads and right-sizes pools."
+
+NIXL. The NVIDIA Inference Xfer Library moves KV cache between GPUs, now also used by llm-d, vLLM, SGLang and TensorRT-LLM.
+
+KVBM and Grove. KV block management across memory tiers, and what NVIDIA calls simplified scaling. Both, with NIXL, are also available as standalone modules.
+
+Dynamo also ships an Endpoint Picker plugin for the Gateway API Inference Extension, so it can sit behind the same InferencePool object described in the llm-d article.

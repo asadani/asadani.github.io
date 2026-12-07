@@ -1,0 +1,5 @@
+What idle costs.
+
+Precision matters here, because "zero idle cost" gets repeated loosely. The lifetime page says: "While an instance runs, Containers bill its memory and disk, whether or not anything inside it does work. After the instance stops, it is not billed." CPU is billed on active use, memory and disk on what is provisioned, in 10 ms increments.
+
+So the idle cost is near zero for the agent (a hibernated Durable Object) and zero for the container only once it has stopped. The inactivity timeout is the setting that decides your bill. I'd start short, a few minutes, and lengthen only if container start time hurts.

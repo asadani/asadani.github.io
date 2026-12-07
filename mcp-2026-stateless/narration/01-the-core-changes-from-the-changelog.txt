@@ -1,0 +1,13 @@
+The core changes, from the changelog.
+
+Sessions removed. "Remove protocol-level sessions and the Mcp-Session-Id header from the Streamable HTTP transport." A server on the new revision ignores the header and never mints one.
+
+Handshake removed. The initialize / notifications/initialized exchange is gone. Requests declare their version and client capabilities in _meta.
+
+Discovery is a call. Servers must implement server/discover to advertise versions, capabilities and identity. Clients may call it but are not required to.
+
+No GET stream. The long-lived HTTP GET endpoint and resources/subscribe are replaced by subscriptions/listen.
+
+No resumable streams. If a response stream breaks, the request is lost and the client re-issues it with a new ID. Closing the stream counts as cancellation.
+
+Routing headers. Every POST carries MCP-Protocol-Version and Mcp-Method; tool calls, resource reads and prompt gets also carry Mcp-Name.

@@ -1,0 +1,5 @@
+Two identities, two provider blocks.
+
+The docs' credentials table is the thing to read first. An Admin API key works for organisation resources and not for Managed Agents. A workspace-scoped developer key works for Managed Agents and not for organisation resources. On the Claude API every provider block needs organization_id.
+
+So a single configuration that creates a workspace and the agents inside it needs two provider blocks, one aliased, and each resource has to say which one it uses. The docs recommend ant auth login profiles over raw keys in environment variables, which suits this nicely.

@@ -1,0 +1,5 @@
+Turn it on.
+
+EKS Auto Mode "includes Nitro Sandbox support with no additional setup." Self-managed node groups need a custom AMI with the runtime and EnclaveOptions.Enabled=true in the launch template.
+
+For Deployments, put runtimeClassName under spec.template.spec. Set on the Deployment's own metadata, the docs warn it "is accepted and then ignored", which is the kind of silent failure I'd add a policy check for. On ECS the feature is part of ECS Managed Instances; on EC2 the parent must launch with Nitro Enclaves enabled.

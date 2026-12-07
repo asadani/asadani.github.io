@@ -1,0 +1,30 @@
+{
+ "00-introduction": {
+  "k": "3ff15926d1540e25",
+  "d": 21.3
+ },
+ "01-where-each-part-runs": {
+  "k": "ce934154856b8984",
+  "d": 35.9
+ },
+ "02-three-roles": {
+  "k": "6db9fa1cdd230433",
+  "d": 55.9
+ },
+ "03-what-it-costs": {
+  "k": "ac974af1b13c5d70",
+  "d": 46.5
+ },
+ "04-bedrock-or-the-claude-api": {
+  "k": "be9fe6cea7169c3d",
+  "d": 23.0
+ },
+ "05-caveats": {
+  "k": "a07beb86f93574f2",
+  "d": 40.3
+ },
+ "06-the-frame-to-leave-on": {
+  "k": "66b35f5ea46254ff",
+  "d": 27.6
+ }
+}

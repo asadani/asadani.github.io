@@ -1,0 +1,7 @@
+How the upload saving works.
+
+A standard registry thinks in whole layers. Change one dependency inside a 2 GB layer and the layer gets a new digest, so docker push uploads all 2 GB again.
+
+Hugging Face's client, hf containers, stores layers uncompressed on Xet, the chunk-level deduplicating storage the Hub already uses for models and its Storage Buckets. Because the bytes are not compressed, unchanged regions of a rebuilt layer still look identical, and Xet can skip them. The docs' own example: rebuild a 2 GB layer after updating 100 MB of dependencies, and if Xet can reuse the other 1.9 GB, you upload roughly 100 MB.
+
+Pulls benefit too. The docs say a pull "downloads layers over many connections and unpacks them as they arrive, with nothing to decompress." Hugging Face gives no number for the speed-up, so I won't either.

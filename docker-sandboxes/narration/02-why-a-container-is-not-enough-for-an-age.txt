@@ -1,0 +1,7 @@
+Why a container is not enough for an agent.
+
+A container is a set of Linux namespaces and cgroups. Every container on a host shares that host's kernel. That was a fine trade for images you built and reviewed. A coding agent runs code it wrote a minute ago, installs packages from the internet, and often wants to run Docker itself to build and test. Giving it the host's Docker socket hands it the host.
+
+Docker's answer is a hypervisor boundary. In the security docs' words: "separate kernel per sandbox. No shared memory or processes with the host." Each sandbox also gets its own Docker engine "with no path to the host daemon", so an agent can build and run containers without touching yours.
+
+The practical effect Docker sells is fewer approval prompts. If the boundary is the VM, you can let the agent run unattended inside it, because the worst it can do is wreck a disposable machine.

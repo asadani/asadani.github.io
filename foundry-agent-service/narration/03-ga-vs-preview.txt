@@ -1,0 +1,17 @@
+GA vs preview.
+
+Egress controls (except transform rules). GA
+
+Idle timeout 2 min, 4 h, resilient long-running execution. GA
+
+Voice agents, A2A tool for prompt agents, external agent registration. GA
+
+Memory snapshots. Public preview
+
+Private CA trust for outbound HTTPS. Public preview
+
+Copilot harness. Public preview
+
+Hosted agents on your own AKS. Limited preview (public preview targeted early December)
+
+Memory snapshots are the cold-start feature: they "capture the application's initialized state so new sandboxes can restore it instead of repeating reusable startup work." The same idea as AgentCore Runtime V2 and Agent Substrate, arrived at independently, with the same warning: only use it if your agent does not need $HOME to persist.

@@ -1,0 +1,9 @@
+Why agent platforms should care.
+
+Until now, running agent code on EKS safely meant gVisor, Kata with nested virtualization, or a separate sandbox vendor. Nitro Sandboxes make a VM boundary a scheduling choice on the nodes you already run, priced as the nodes you already pay for.
+
+Two features help agent workloads in particular. The annotation sandbox.amazonaws.com/network-isolated: "true" boots a pod with no network device at all, which is the right default for code you only want to compute with. And per-pod limits on outbound connections and DNS queries put a ceiling on what a runaway agent can do to its neighbours.
+
+What it does not give you is the credential proxy pattern from Docker Sandboxes. A sandboxed pod with Pod Identity still holds real AWS credentials. Pair it with a scoped role, or with IAM for agents.
+
+I could not load the launch blog posts' bodies, so the exact announcement date and any GA or preview label come from secondary coverage. Everything technical here is from the EKS, EC2 and ECS documentation.

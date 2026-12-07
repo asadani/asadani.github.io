@@ -1,0 +1,9 @@
+Caveats.
+
+IAM roles only. Requests signed with IAM user or root credentials get HTTP 403.
+
+Geography-prefixed model IDs. Use us.anthropic.claude-sonnet-5-5, not a bare model name.
+
+Different endpoint from the Messages API on Bedrock. Managed Agents use bedrock.{region}.amazonaws.com/anthropic; don't mix them up with the Bedrock Messages endpoint.
+
+Preview churn. Action names and endpoints may change. Keep IAM policies in code so a rename is one change.

@@ -1,0 +1,5 @@
+The frame to leave on.
+
+Foundry hosted agents are the most framework-neutral managed runtime in this series: bring a container, get a VM per session, an Entra identity and a fail-closed egress policy.
+
+If you already have an agent that works and an Azure estate, this is the shortest path to running it with real network controls. Plan the VNet before you create the account.

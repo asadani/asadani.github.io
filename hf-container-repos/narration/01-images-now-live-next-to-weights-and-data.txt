@@ -1,0 +1,5 @@
+Images now live next to weights and datasets.
+
+On 4 December 2026, Hugging Face added Container Repos to the Hub. Once you switch them on, you can create a repository that holds Docker and OCI images, served from cr.hf.co/<namespace>/<name>, beside the models, datasets and Spaces your organization already keeps there. Members, roles, visibility and access tokens are the ones you already have.
+
+The tooling list is broad. Per the documentation, Docker, Podman, containerd and Kubernetes, crane, skopeo, ORAS, Helm and cosign "work as they are", with multi-arch images and referrers. Layers can be up to 100 GB and manifests up to 4 MiB.

@@ -1,0 +1,5 @@
+Introduction.
+
+OpenTelemetry GenAI Conventions: A Shared Vocabulary for Agent Traces, Still Marked Development
+
+Every agent framework emits traces, and until recently every one named things differently. The GenAI conventions are the fix. They are good enough to adopt and not stable enough to trust blindly.

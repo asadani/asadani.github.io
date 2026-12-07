@@ -1,0 +1,5 @@
+A first-level guest, not nested virtualization.
+
+The EKS docs describe each sandbox as "a dedicated hardware-isolated environment backed by the AWS Nitro System," running "as a first-level guest with direct hardware-assisted virtualization, not through emulation or nested virtualization." The EC2 docs add the detail most coverage skipped: "Firecracker is the only VMM that supports Nitro Sandboxes."
+
+A sandbox borrows vCPUs and memory from its parent instance. It is a security boundary, not a reservation: vCPUs are time-shared, and the docs allow up to five sandboxes per vCPU and 896 per instance.

@@ -1,0 +1,5 @@
+Outbound handlers.
+
+The docs describe outbound handlers as "WorkerEntrypoint classes that act as programmable egress proxies," and the key line is that "they can hold secrets that the container itself never sees." The container makes a plain request; your handler decides whether it is allowed and attaches the credential.
+
+Because the handler is ordinary Worker code, it can do more than inject a header: log every request, enforce per-agent quotas, or rewrite URLs to an internal mirror. Starting the container with enableInternet: false blocks everything that is not intercepted.

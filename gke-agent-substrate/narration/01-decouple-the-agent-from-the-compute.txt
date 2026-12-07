@@ -1,0 +1,5 @@
+Decouple the agent from the compute.
+
+The usual way to host an agent is one pod or VM per session, alive for as long as the session is. That is simple and wasteful: an agent waiting forty seconds for a model response, or two days for an approval, holds CPU and memory the whole time.
+
+Agent Substrate treats a session the way an operating system treats a sleeping process. Google's 1.0 post puts the design in one line: it "decouples stateful Actors and policy Gateways from a warm pool of Kubernetes Workers." When an agent goes idle, its memory and files are snapshotted to local disk and Cloud Storage. When work arrives, the state is restored onto whichever Worker is free.

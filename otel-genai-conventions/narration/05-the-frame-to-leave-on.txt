@@ -1,0 +1,5 @@
+The frame to leave on.
+
+The GenAI conventions give agent traces a shared vocabulary across model calls, tools and MCP. That is the only way to debug an agent stack built from five vendors.
+
+Adopt the names now, pin the version, and keep renames in the collector. "Development" is a warning about change, not a reason to wait.

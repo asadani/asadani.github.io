@@ -1,0 +1,5 @@
+Stable vs development.
+
+Popular write-ups call the GenAI conventions stable. The repository says otherwise: documents are marked "Status: Development." Shared attributes such as error.type, server.address and server.port are stable; the gen_ai.* and mcp.* attributes are development. Development means names can change between versions without a deprecation path.
+
+One more moving part: mcp.session.id exists in the MCP conventions, while the 2026-07-28 MCP spec removed protocol sessions. Expect the MCP conventions to change to match.

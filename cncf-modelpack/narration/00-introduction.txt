@@ -1,0 +1,5 @@
+Introduction.
+
+CNCF ModelPack: Model Weights Become Ordinary OCI Artifacts
+
+Every team has its own way of getting weights onto a GPU node: an S3 sync in an init container, a baked image, a shared volume. ModelPack's bet is that weights should travel like container images, through the registries and tools you already run.

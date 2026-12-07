@@ -1,0 +1,5 @@
+A registry, not a runtime.
+
+This release landed in the same weeks as a run of agent sandbox launches, and it is easy to file it under the same heading. It does not belong there. The announcement never mentions agents or harnesses. Container Repos solve distribution: getting a built image from where it was made to where it runs. Docker Sandboxes, AWS Nitro Sandboxes and GKE Agent Sandbox solve runtime isolation: what happens once it is running.
+
+A team can need one without the other. If you ship a 20 GB vLLM image every week, distribution is your problem. If an agent runs code it wrote, isolation is.

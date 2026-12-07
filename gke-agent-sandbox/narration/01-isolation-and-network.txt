@@ -1,0 +1,5 @@
+Isolation and network.
+
+Agent Sandbox does not isolate anything by itself. It "delegates low-level container isolation to secure 'Sandbox Runtimes'." On GKE that means GKE Sandbox with gVisor or microVMs; self-managed Kata Containers also work but are not supported by Google. The GKE docs are blunt about the default: without a runtime class, "your Pods run without kernel isolation."
+
+On networking, the GKE controller creates a default-deny NetworkPolicy for pods made from a template. Ingress is allowed only from the Sandbox Router. Egress to the public internet is allowed, but private RFC 1918 ranges, CoreDNS and the metadata range 169.254.0.0/16 are blocked, which stops the classic "agent reads the node's cloud credentials" attack. A Sandbox created directly, not from a template, gets no policy at all.

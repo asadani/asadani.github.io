@@ -1,0 +1,30 @@
+{
+ "00-introduction": {
+  "k": "6cdfb8636fe83254",
+  "d": 19.7
+ },
+ "01-decouple-the-agent-from-the-compute": {
+  "k": "db4d9d3c7bf903a3",
+  "d": 44.2
+ },
+ "02-actors-workers-gateways": {
+  "k": "c899bba65eb3a08a",
+  "d": 54.0
+ },
+ "03-the-claims-and-what-s-behind-them": {
+  "k": "0b23bbfe918d6185",
+  "d": 25.3
+ },
+ "04-requirements-and-limits": {
+  "k": "b1e45401a44c6b0c",
+  "d": 57.0
+ },
+ "05-substrate-or-agent-sandbox": {
+  "k": "9bf08bde17313fd4",
+  "d": 27.1
+ },
+ "06-the-frame-to-leave-on": {
+  "k": "575712394fce161a",
+  "d": 26.1
+ }
+}

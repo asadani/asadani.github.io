@@ -1,0 +1,26 @@
+{
+ "00-introduction": {
+  "k": "60b5ae31636011e8",
+  "d": 21.6
+ },
+ "01-the-three-part-design": {
+  "k": "a4e430aa0dceb67c",
+  "d": 24.4
+ },
+ "02-openshell-itself": {
+  "k": "16d7b0e4d3fc2b10",
+  "d": 54.6
+ },
+ "03-sentry-on-the-dpu": {
+  "k": "279ccfea0feffb22",
+  "d": 42.7
+ },
+ "04-the-numbers": {
+  "k": "f550037e34f3a3e1",
+  "d": 32.4
+ },
+ "05-the-frame-to-leave-on": {
+  "k": "e13c9e14d37785c0",
+  "d": 27.9
+ }
+}

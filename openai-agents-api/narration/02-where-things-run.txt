@@ -1,0 +1,3 @@
+Where things run.
+
+The OpenAI-hosted environment is a Linux workspace in three sizes, from 1 vCPU / 1 GB to 4 vCPU / 16 GB, with network enabled, disabled, or restricted to 1, 100 named hosts. Files written to /workspace/outputs become artifacts at the end of a turn. A sandbox idle for an hour "can be deleted," and that timeout is not configurable.

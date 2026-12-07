@@ -1,0 +1,5 @@
+The frame to leave on.
+
+Nitro Sandboxes turn "one VM per untrusted workload" from a platform project into a pod field, at no extra charge. Use isolated mode for agent and CI code; use confidential mode when even your cluster admins should not see inside.
+
+Plan around the gaps: no GPUs, no host networking, and real credentials still inside the pod unless you design them out.

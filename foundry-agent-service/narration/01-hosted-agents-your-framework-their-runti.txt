@@ -1,0 +1,5 @@
+Hosted agents: your framework, their runtime.
+
+Microsoft's docs define hosted agents as "containerized agentic AI applications that run on Agent Service." You "choose the framework, control the runtime behavior, and deploy the image to Microsoft-managed infrastructure." Supported paths include Microsoft Agent Framework, LangChain and LangGraph, and "other frameworks and agent SDKs, including coding agent harnesses," with samples for the Claude Agent SDK and OpenAI Agents SDK.
+
+On deploy, Foundry pulls the image, assigns the agent "a dedicated Microsoft Entra ID (agent identity)," and exposes an endpoint. Each session runs in a "per-session VM-isolated sandbox," sized from 0.25 vCPU and 0.5 GiB up to 16 vCPU and 32 GiB, with an idle timeout from 2 minutes to 4 hours.

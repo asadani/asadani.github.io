@@ -1,0 +1,5 @@
+The frame to leave on.
+
+NVIDIA's reference architecture separates thinking, acting and policing onto different silicon. The DPU part arrives next year; the throughput multipliers have no baselines.
+
+OpenShell is the piece to use now: an open, kernel-level agent sandbox with credential placeholders built in, and a CNCF home that makes it a safer bet than a vendor-only runtime.

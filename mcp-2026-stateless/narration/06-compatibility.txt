@@ -1,0 +1,5 @@
+Compatibility.
+
+The versioning page calls 2026-07-28 and later "modern" and 2025-11-25 and earlier "legacy", and it is honest about the result.
+
+Dual-era clients detect the server type by probing. On stdio they call server/discover and fall back on any unrecognised error. On HTTP they send a modern request and inspect the body of a 400 before falling back. They should cache the answer for the life of the process or origin. No removal date is set for the legacy, initialize-based revisions.

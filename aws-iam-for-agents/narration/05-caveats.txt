@@ -1,0 +1,9 @@
+Caveats.
+
+Preview. Both are subject to change; keep policies in code.
+
+Sub-agent mechanics. The docs say sub-agents get their own identities but don't describe how a sub-agent's identity relates to its parent's.
+
+Enforcement points are AWS's. Greenlight enforces at AgentCore Gateway and Strands Box. Tool calls that bypass those are not checked.
+
+Authoring vs enforcing. The docs say the agent keeps working if the Greenlight service is unavailable, because enforcement runs in the gateway or Strands Box. Test what your enforcement point does when it cannot evaluate a policy.

@@ -1,0 +1,5 @@
+The frame to leave on.
+
+Agent loops make every replica different, because each one remembers different prompts. llm-d routes on that memory, and InferencePool makes the idea a standard Kubernetes object any gateway can implement.
+
+If you run your own fleet, adopt the API now and the advanced paths when your traffic proves it needs them. If you call a hosted API, the lesson still applies: put the stable part of your prompt first.

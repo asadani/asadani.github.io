@@ -1,0 +1,13 @@
+What breaks.
+
+No GPUs. "GPU and other device passthrough are not supported at launch." On GPU instances a sandbox runs CPU work only. Inference pods stay on the normal runtime.
+
+No host networking. Pods with hostNetwork: true fail to start. hostPath resolves inside the sandbox, not on the node.
+
+Storage. One EBS volume per pod; use EFS for shared storage. Other in-tree volume types fail.
+
+Credentials. IMDS exposes only placement and partition data. Use EKS Pod Identity.
+
+Memory overhead. At least 256 MiB per sandbox, 16 MiB per unique image, and usable memory about 1, 2% below the request for larger pods.
+
+No flex instances, no in-place resize, no huge pages, no live migration or hibernation.

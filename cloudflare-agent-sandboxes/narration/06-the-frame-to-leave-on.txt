@@ -1,0 +1,5 @@
+The frame to leave on.
+
+Cloudflare inverts the usual sandbox design: a cheap, always-addressable agent outside, and a container rented only for the turns that need a shell. Outbound handlers make the credential proxy something you write, not something you configure.
+
+If your agents mostly think and occasionally execute, this shape is cheaper than a VM per session. Set the inactivity timeout deliberately; it is the line between those two bills.

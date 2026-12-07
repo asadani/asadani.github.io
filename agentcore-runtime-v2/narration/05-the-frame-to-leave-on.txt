@@ -1,0 +1,5 @@
+The frame to leave on.
+
+AgentCore Runtime V2 moves the slow part of a per-session microVM from session start to deploy time. Microsoft's memory snapshots and Google's Agent Substrate use the same trick, which tells you it is becoming the standard shape.
+
+Opt in deliberately: audit your startup code for randomness, clocks and credentials first, and give your pipeline time for the slower deploys.

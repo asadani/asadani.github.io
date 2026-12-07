@@ -1,0 +1,5 @@
+What it costs.
+
+The short summaries say "no separate charge." The AWS docs are more careful: "During preview, there's no additional charge for Claude Managed Agents for Amazon Bedrock." You still pay Bedrock model rates, AgentCore Runtime for session time, S3 for files, plus ECR and CloudWatch Logs storage even when idle. Tool calls under the auto-approval policy also use model tokens. Pricing is "subject to change at general availability."
+
+On the Claude API, Managed Agents bill $0.08 per session-hour of running time on top of tokens. Anthropic's pricing page says those rates do not apply on Bedrock; AWS bills there instead.

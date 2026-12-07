@@ -1,0 +1,34 @@
+{
+ "00-introduction": {
+  "k": "16265cc6b73b44cb",
+  "d": 19.9
+ },
+ "01-a-separate-product-not-a-docker-desktop-": {
+  "k": "806227af926a82c9",
+  "d": 55.3
+ },
+ "02-why-a-container-is-not-enough-for-an-age": {
+  "k": "77101d6cd155a493",
+  "d": 58.8
+ },
+ "03-credentials-never-enter-the-vm": {
+  "k": "1728564c2341c444",
+  "d": 83.0
+ },
+ "04-what-the-agent-can-see-on-your-disk": {
+  "k": "ee7a6d63cd92424b",
+  "d": 60.0
+ },
+ "05-which-one-i-d-use": {
+  "k": "44b5f378bc00c361",
+  "d": 23.3
+ },
+ "06-caveats": {
+  "k": "5047c347527f2130",
+  "d": 62.5
+ },
+ "07-the-frame-to-leave-on": {
+  "k": "d42f29d0c5f7102f",
+  "d": 29.8
+ }
+}

@@ -1,0 +1,11 @@
+Four concepts.
+
+Agent. "The model, instructions, tools, and MCP servers available to the agent."
+
+Environment. "An optional sandbox or computer where the agent accesses files, loads skills, and runs commands." Type openai_hosted, self_hosted or none.
+
+Session. "A durable instance of an agent that works on tasks and responds to input." Each input starts a turn.
+
+Events and items. What goes in and what comes out, streamed or delivered by webhook.
+
+Sessions are created at POST /v1/agents/sessions with the OpenAI-Beta: agents=v1 header. Subagents are a config flag (multi_agent with max_concurrent_subagents), and the harness "automatically compacts earlier context as a session approaches its context limit."

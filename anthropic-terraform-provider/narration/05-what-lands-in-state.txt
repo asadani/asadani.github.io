@@ -1,0 +1,7 @@
+What lands in state.
+
+The provider's behavior page says it directly: "Terraform stores everything you configure in plain text in its state, and plan output shows the same values." For Managed Agents that includes "agent system prompts, custom tool schemas, memory content, and skill files written as content." Marking a value sensitive hides it from plan output, but "Terraform still stores it in state."
+
+Secrets have a proper path. Vault credential arguments such as token_wo and secret_value_wo are write-only, each with a _wo_version companion you bump to rotate, fed from variables declared ephemeral = true. That needs Terraform 1.11 or later.
+
+Prompts have no such path. A system prompt is not a password, but it is often your product's most-iterated asset, it may carry customer names or internal policy, and a state bucket is usually readable by far more people and pipelines than the prompt repository.

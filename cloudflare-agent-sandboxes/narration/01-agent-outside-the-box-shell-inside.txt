@@ -1,0 +1,5 @@
+Agent outside the box, shell inside.
+
+Cloudflare's Agents docs say "Each agent is a Durable Object," and the harness "is the capability that runs the agent loop." A Durable Object is a named, stateful instance with its own storage, addressed by ID, that wakes on a request and hibernates afterward.
+
+When the agent needs Linux, its Durable Object calls this.ctx.container.start(). The container keeps running while the object is active and then for an inactivity timeout you set, up to six hours. Many agent turns never need a shell at all, and those never pay for one.

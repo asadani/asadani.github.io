@@ -1,0 +1,11 @@
+Requirements and limits.
+
+GKE Standard 1.37+ only. No Autopilot, no Extended release channel. Workload Identity Federation must be on.
+
+microVMs need x86 with nested virtualization or bare metal. Arm is not supported for microVM Workers.
+
+No GPU in Actors. "GPU device passthrough into Actor containers isn't supported," and "gVisor can't snapshot live CUDA contexts."
+
+Connections drop on suspend. Database sessions and MCP connections "aren't preserved when an agent suspends." Your agent must reconnect on resume. This pairs well with the stateless MCP spec.
+
+Node tuning. Above roughly 800 concurrent sandboxes per node, the default inotify and ARP limits need raising.

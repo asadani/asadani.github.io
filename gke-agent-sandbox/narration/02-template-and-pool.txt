@@ -1,0 +1,3 @@
+Template and pool.
+
+The "required" comments are GKE's, and they are a good hardening checklist for any agent pod: no service account token, non-root, all capabilities dropped, a memory limit. The full example also has a toleration for the gVisor node taint and a readiness probe.

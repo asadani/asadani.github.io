@@ -1,0 +1,5 @@
+The frame to leave on.
+
+Storage Buckets give the Hub a place for data that changes: checkpoints, staging sets, agent outputs. They speak enough S3 for most tools and deduplicate underneath.
+
+They are not a full S3 replacement. Plan your own cleanup, since there are no lifecycle rules, and keep anything you can't afford to lose somewhere versioned.

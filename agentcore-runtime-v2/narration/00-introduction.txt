@@ -1,0 +1,5 @@
+Introduction.
+
+AgentCore Runtime V2: Every Agent Session Starts From a Snapshot
+
+A per-session microVM is the safe way to run an agent and the slow way to start one. V2 fixes the start by booting your agent once, snapshotting it, and restoring that snapshot for every new session.

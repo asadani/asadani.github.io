@@ -1,0 +1,13 @@
+Caveats.
+
+The agent is root in its VM. It has sudo inside. Anything you mount or allow on the network, assume it can use.
+
+Default allowlists are wide. Docker's docs say the default allowed domains "include broad wildcards." Start from Locked Down for sensitive repositories.
+
+HTTP only gets policy, not keys. Plain HTTP requests are policy-checked but never get host credentials substituted.
+
+Platform limits. macOS needs Apple silicon and Sonoma 14+. GPU passthrough is documented for NVIDIA on Linux hosts only.
+
+Org policy costs extra. Central rules for mounts, MCP servers and audit logs come with Docker AI Governance, a separate subscription.
+
+Some coverage mentions a launch credit for Cloud Sandboxes. I could not find it in Docker's documentation, so it is not in this article.

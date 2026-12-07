@@ -1,0 +1,5 @@
+The frame to leave on.
+
+Managed Agents on Bedrock split the agent cleanly: the loop is AWS's problem, the tools are yours, and IAM sits on every edge. That split is the right one for regulated teams.
+
+The part that still needs your design is the tool runner. It runs model-chosen commands with its role's permissions and no inner sandbox, so its role is your real blast radius.

@@ -1,0 +1,30 @@
+{
+ "00-introduction": {
+  "k": "cbed3efb6c5043b7",
+  "d": 22.7
+ },
+ "01-a-first-level-guest-not-nested-virtualiz": {
+  "k": "b71726feea6a44d5",
+  "d": 45.5
+ },
+ "02-isolated-vs-confidential": {
+  "k": "6d9c4b32cb9c473e",
+  "d": 40.5
+ },
+ "03-turn-it-on": {
+  "k": "50dfd08531a53a74",
+  "d": 38.6
+ },
+ "04-what-breaks": {
+  "k": "433002f20d4f8b1c",
+  "d": 60.3
+ },
+ "05-why-agent-platforms-should-care": {
+  "k": "9e0f482a5952fef5",
+  "d": 74.0
+ },
+ "06-the-frame-to-leave-on": {
+  "k": "ce48d7f17192c078",
+  "d": 28.8
+ }
+}

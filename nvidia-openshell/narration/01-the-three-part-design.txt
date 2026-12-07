@@ -1,0 +1,3 @@
+The three-part design.
+
+The idea is the same one every runtime in this series reaches: enforcement must live outside the agent. NVIDIA takes it furthest, out of the operating system entirely and onto a DPU. The design also runs at smaller scale on RTX Spark, DGX Spark and DGX Station, and on Linux, Windows and the major clouds.

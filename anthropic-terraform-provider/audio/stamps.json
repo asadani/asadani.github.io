@@ -1,0 +1,34 @@
+{
+ "00-introduction": {
+  "k": "72383c27a869908b",
+  "d": 22.8
+ },
+ "01-an-official-provider-not-a-community-one": {
+  "k": "9e6e5d1d25c27e9c",
+  "d": 51.9
+ },
+ "02-what-it-manages": {
+  "k": "a825120de33d71b3",
+  "d": 21.2
+ },
+ "03-two-identities-two-provider-blocks": {
+  "k": "8a34f140702e38cb",
+  "d": 42.9
+ },
+ "04-an-agent-in-hcl": {
+  "k": "07b556302f41ee83",
+  "d": 42.7
+ },
+ "05-what-lands-in-state": {
+  "k": "a7b8634f829bdf67",
+  "d": 60.1
+ },
+ "06-caveats": {
+  "k": "9b96d4e07e3a6e58",
+  "d": 52.7
+ },
+ "07-the-frame-to-leave-on": {
+  "k": "5b4c43686f5b31df",
+  "d": 29.1
+ }
+}

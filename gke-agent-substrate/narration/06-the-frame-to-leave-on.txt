@@ -1,0 +1,5 @@
+The frame to leave on.
+
+Agent Substrate separates who the agent is from where it runs, and only pays for compute while an agent is actually working. It is the clearest design in this series for long-lived, mostly idle agents.
+
+Write your agent to survive a suspend: reconnect to tools, re-read clocks, refresh credentials. That discipline pays off on any platform.

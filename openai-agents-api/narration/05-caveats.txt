@@ -1,0 +1,9 @@
+Caveats.
+
+No ZDR. The Agents API "does not support Zero Data Retention," and choosing a self-hosted sandbox "does not make the Agents API ZDR-eligible." Data residency is US only.
+
+Session state lives with OpenAI. Your sandbox holds files; the conversation and tool history are retained by the API.
+
+Container pricing is unclear. The pricing page lists hosted shell containers per 20-minute session and also mentions per-minute billing with a 5-minute minimum. Test with a small budget.
+
+Beta. No GA date yet.

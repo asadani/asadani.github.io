@@ -1,0 +1,5 @@
+Egress, fail-closed.
+
+The GA feature I'd look at first is egress control. In the hosted-agents post: "Foundry enforces the rules outside the agent's sandbox, before requests reach their destination," and "If a policy can't be evaluated, the request is denied." With a policy active, traffic leaves the sandbox only on ports 80 and 443, against up to 480 rules.
+
+Microsoft's own advice is to turn on audit mode with a default of deny first, watch what the agent actually calls, then enforce. That is the rollout I'd use for any agent egress policy on any platform. Header-rewriting "transform rules" remain in preview.

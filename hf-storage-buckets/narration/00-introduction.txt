@@ -1,0 +1,5 @@
+Introduction.
+
+Hugging Face Storage Buckets: Mutable, S3-Compatible Storage Next to the Models
+
+Git-style repositories are right for a released model and wrong for a training run that writes a checkpoint every hour or an agent that writes scratch files every minute. Buckets are the Hub's answer for everything that changes.

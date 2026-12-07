@@ -1,0 +1,5 @@
+Introduction.
+
+OpenAI Agents API: The Codex Harness as a Service, the Sandbox as Your Choice
+
+OpenAI split the agent into the part it wants to own, the harness and the loop, and the part you may need to own, the machine the commands run on. That split is the design to understand.

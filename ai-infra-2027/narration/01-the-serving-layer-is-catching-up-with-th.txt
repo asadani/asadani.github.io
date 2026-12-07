@@ -1,0 +1,5 @@
+The serving layer is catching up with the models.
+
+From 2023 to 2025 the leaps lived close to the model: context windows, reasoning, then skills, memory and MCP. The layer underneath was treated as solved. In 2026 that stopped being true. An agent writes code and runs it, holds credentials, and spends most of its life waiting, and the infrastructure built for chat was designed for none of that.
+
+My filter for the twenty was simple. A release made the list if it changes a decision a platform team will make in 2027, and its status was clear enough to state. Within each layer the list runs newest first.

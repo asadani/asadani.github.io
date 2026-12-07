@@ -1,0 +1,9 @@
+Actors, Workers, Gateways.
+
+Actor. "Actors hold each agent's memory, files, and discrete identity." Defined by an ActorTemplate; the docs also list an Atespace object.
+
+Worker and WorkerPool. "Reusable execution sandboxes drawn from a warm Kubernetes pool." You choose Cloud Hypervisor microVMs or gVisor as the boundary.
+
+Gateway, AccessPolicy, EgressPolicy. Inbound and outbound control per Actor. EgressPolicy blocks all outbound traffic by default, and secrets are injected "based on Actor identity," so the sandbox never holds them.
+
+The last point is the same credential pattern as Docker Sandboxes, applied per agent identity rather than per machine. That is the version I'd want in a multi-tenant platform.

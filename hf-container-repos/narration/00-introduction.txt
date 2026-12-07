@@ -1,0 +1,5 @@
+Introduction.
+
+Hugging Face Container Repos: A Registry, Not a Runtime
+
+Hugging Face now hosts container images next to the models they serve. The interesting part is not the hosting. It is a storage trade most teams will miss.

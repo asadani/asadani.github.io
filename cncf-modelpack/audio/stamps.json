@@ -1,0 +1,30 @@
+{
+ "00-introduction": {
+  "k": "7aba13758ff5b16c",
+  "d": 24.6
+ },
+ "01-why-oci-for-models": {
+  "k": "fa77f1222d3a1f93",
+  "d": 39.1
+ },
+ "02-what-the-spec-defines": {
+  "k": "023a4c08ab07567c",
+  "d": 41.4
+ },
+ "03-packaging-with-docker": {
+  "k": "f3fc70096b7051c3",
+  "d": 28.9
+ },
+ "04-mounting-in-kubernetes": {
+  "k": "df3ba6709b9ee7d6",
+  "d": 43.0
+ },
+ "05-caveats": {
+  "k": "710b088e58bde7ff",
+  "d": 42.8
+ },
+ "06-the-frame-to-leave-on": {
+  "k": "5f758de7610a3205",
+  "d": 28.9
+ }
+}

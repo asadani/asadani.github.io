@@ -1,0 +1,3 @@
+Using it from Python.
+
+The local tunnel uses port-forwarding, which the docs say "isn't a secure solution" and is for development only. In production the agent runs in-cluster with a direct connection config, or reaches sandboxes through Gateway API. There are also Go and TypeScript clients.

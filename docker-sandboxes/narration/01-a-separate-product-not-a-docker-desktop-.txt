@@ -1,0 +1,7 @@
+A separate product, not a Docker Desktop feature.
+
+Docker Sandboxes ship as their own CLI, sbx. The install docs are blunt about it: "You don't need Docker Desktop or Docker Engine to use sbx." The CLI and local compute are free, including for commercial work.
+
+The docs list ready-made sandboxes for Claude Code, Codex, Copilot, Cursor, Devin, Docker Agent, Droid, Kiro and OpenCode, plus an agent-less "Shell" sandbox for doing it by hand. Docker's launch blog also names Gemini; the current docs list does not, so check before you plan around it.
+
+In September Docker added Cloud Sandboxes: the same model on Docker-run machines, so a long agent task keeps going after you close the laptop. Organisation-wide policy sits in a separate paid product, Docker AI Governance.

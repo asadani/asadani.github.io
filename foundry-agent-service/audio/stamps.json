@@ -1,0 +1,26 @@
+{
+ "00-introduction": {
+  "k": "c781b735bf7b64ac",
+  "d": 24.1
+ },
+ "01-hosted-agents-your-framework-their-runti": {
+  "k": "eec449a850eca878",
+  "d": 59.9
+ },
+ "02-egress-fail-closed": {
+  "k": "828da339a5bcd873",
+  "d": 44.1
+ },
+ "03-ga-vs-preview": {
+  "k": "396a13d1dede7a12",
+  "d": 62.5
+ },
+ "04-caveats": {
+  "k": "0241de72211aca82",
+  "d": 42.2
+ },
+ "05-the-frame-to-leave-on": {
+  "k": "1d40281d0e9392f0",
+  "d": 26.3
+ }
+}

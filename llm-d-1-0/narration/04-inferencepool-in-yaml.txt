@@ -1,0 +1,5 @@
+InferencePool in YAML.
+
+The v1 pool spec is small: a label selector for the model-server pods, the ports they listen on, and a reference to the EPP Service. failureMode decides what happens if the picker is down: FailClose (the default) rejects requests, FailOpen lets the gateway route without it.
+
+The EPP itself is a Deployment plus Service you install with llm-d's Helm charts (1.0 pins the Inference Extension CRDs and chart at v1.6.2). I'd start from one of llm-d's guides rather than writing the picker's configuration by hand; check the CRD you install before copying any field names, including mine.

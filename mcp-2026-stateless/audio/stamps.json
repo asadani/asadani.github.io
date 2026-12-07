@@ -1,0 +1,38 @@
+{
+ "00-introduction": {
+  "k": "1babb63d831621a2",
+  "d": 22.4
+ },
+ "01-the-core-changes-from-the-changelog": {
+  "k": "919b1cecc5e64808",
+  "d": 72.3
+ },
+ "02-why-sessions-had-to-go": {
+  "k": "670350f237e59989",
+  "d": 42.3
+ },
+ "03-anatomy-of-a-request": {
+  "k": "8cf11f4dc7c4ab8c",
+  "d": 41.4
+ },
+ "04-where-state-goes-now": {
+  "k": "9a4c166fd0c7c5cf",
+  "d": 64.8
+ },
+ "05-extensions-and-deprecations": {
+  "k": "7c6004495a809755",
+  "d": 24.6
+ },
+ "06-compatibility": {
+  "k": "627c067d17d8d943",
+  "d": 40.8
+ },
+ "07-migration-checklist-for-a-server-team": {
+  "k": "f86dc83e08dc68e4",
+  "d": 62.5
+ },
+ "08-the-frame-to-leave-on": {
+  "k": "0899b8dbe7a84ade",
+  "d": 28.6
+ }
+}

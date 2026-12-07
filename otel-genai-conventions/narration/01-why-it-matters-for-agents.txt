@@ -1,0 +1,5 @@
+Why it matters for agents.
+
+A single agent turn can touch a model provider, three MCP servers, a sandbox and a sub-agent, each instrumented by a different library. Without shared names, your tracing backend sees five dialects and cannot answer simple questions: which tool is slowest, which model costs most per session, where did the error start.
+
+Several runtimes in this series already lean on these conventions. Foundry registers external agents by an OpenTelemetry agent ID, and Anthropic's Terraform provider manages telemetry destinations. The vocabulary is becoming the integration point.

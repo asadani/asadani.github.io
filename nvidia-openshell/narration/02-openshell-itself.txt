@@ -1,0 +1,5 @@
+OpenShell itself.
+
+The README calls OpenShell "the safe, private runtime for autonomous AI agents." It "instruments the kernel to enforce policy on every file access, system call, and network connection," and uses formal verification to check policy changes before they apply. The architecture docs name the mechanisms: Landlock for filesystem limits, seccomp user notification for network operations, a single non-root identity with no Linux capabilities.
+
+It also implements the credential pattern: "OpenShell supplies credential placeholders to agents and adds real credentials only to requests bound for approved endpoints." Components split cleanly into an untrusted sandbox and a trusted supervisor that makes policy decisions, plus a gateway control plane and a policy prover.

@@ -1,0 +1,11 @@
+Caveats.
+
+Beta, version 0.1. Breaking changes are expected. Pin ~> 0.1.0 and read release notes before upgrading.
+
+Plan output shows values. CI logs that print terraform plan will show prompts unless marked sensitive.
+
+Drift from the console. Anyone editing an agent in the console will see Terraform undo it on the next apply. Decide which side owns each resource.
+
+Matching URLs. A vault credential's mcp_server_url must match the agent's MCP server URL exactly.
+
+You may see "33 resources at launch" quoted. I could not load the Registry's index to confirm the number, so this article lists only the resource types named in Anthropic's own docs.

@@ -1,0 +1,5 @@
+Introduction.
+
+AWS P7-Rubin and Trainium3SR: Hardware Starts Splitting Inference in Two
+
+One of these launches is a bigger GPU. The other is a chip built for half of inference. The second is the one that tells you where serving is going.

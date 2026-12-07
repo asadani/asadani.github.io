@@ -1,0 +1,3 @@
+How V2 starts a session.
+
+AgentCore Runtime runs "each user session in a dedicated microVM." Under V1 that microVM starts your container from scratch every time: pull, boot, import your framework, load your tools, connect clients. Under V2, in the docs' words, the runtime "starts your agent from a snapshot."

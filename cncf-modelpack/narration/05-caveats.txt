@@ -1,0 +1,9 @@
+Caveats.
+
+Registry limits. Multi-gigabyte layers hit per-layer size limits on some registries. Check yours (HF Container Repos allow 100 GB).
+
+Two Docker formats. Docker's default format and ModelPack differ. Pick one per pipeline and be explicit about --format.
+
+Signing is yours to add. Because these are OCI artifacts, OCI signing tools should apply, but neither the spec nor Docker's docs describe a signing workflow. I'd test cosign on one artifact before promising it in a policy.
+
+Sandbox stage. ModelPack is at the CNCF's earliest maturity level.

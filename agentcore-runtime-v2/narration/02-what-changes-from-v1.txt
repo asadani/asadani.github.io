@@ -1,0 +1,3 @@
+What changes from V1.
+
+Session lifetime rules are the same: up to 8 hours on microVMs, and sessions end after 15 minutes of inactivity. Billing is per second for vCPU and memory actually used, with an optional committed baseline that bursts up to four times.

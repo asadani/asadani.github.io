@@ -1,0 +1,26 @@
+{
+ "00-introduction": {
+  "k": "b86d0721339f13e8",
+  "d": 24.1
+ },
+ "01-isolation-and-network": {
+  "k": "491921336769af37",
+  "d": 60.5
+ },
+ "02-template-and-pool": {
+  "k": "4adb5e8635da7ecc",
+  "d": 19.8
+ },
+ "03-using-it-from-python": {
+  "k": "5a34b6f31819251b",
+  "d": 20.4
+ },
+ "04-caveats": {
+  "k": "6f65cb9099d0a612",
+  "d": 60.0
+ },
+ "05-the-frame-to-leave-on": {
+  "k": "81e83f57bc5c304e",
+  "d": 27.6
+ }
+}

@@ -1,0 +1,7 @@
+Who should care.
+
+Teams renting GPUs for frontier training or very large MoE serving. P7 matters now. Capacity Blocks mean you reserve time, so plan quarters ahead.
+
+Teams serving their own models for agents. Watch Trainium3SR. Agent loops are decode-heavy and latency-sensitive, exactly the workload it targets.
+
+Teams calling model APIs. Neither changes your architecture. They may change your provider's price per output token and tokens per second.

@@ -1,0 +1,26 @@
+{
+ "00-introduction": {
+  "k": "59b87f02b9bae527",
+  "d": 22.7
+ },
+ "01-repos-vs-buckets": {
+  "k": "bbfbd3c28f1e82e7",
+  "d": 20.5
+ },
+ "02-the-s3-endpoint": {
+  "k": "8646fe6acfe86faf",
+  "d": 55.8
+ },
+ "03-agent-scratch-space": {
+  "k": "691f154c132091ed",
+  "d": 47.7
+ },
+ "04-caveats": {
+  "k": "7c84365a3d9c2e21",
+  "d": 35.2
+ },
+ "05-the-frame-to-leave-on": {
+  "k": "f62fa3856ad7ecbd",
+  "d": 24.5
+ }
+}

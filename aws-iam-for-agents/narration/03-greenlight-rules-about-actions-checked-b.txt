@@ -1,0 +1,7 @@
+Greenlight: rules about actions, checked before they run.
+
+IAM answers "may this identity call this API." Agents need a different question answered: "given what has happened in this session, may the agent take this action." Greenlight turns business rules into policies, uses automated reasoning to verify them before they go live, and "Approved rules are enforced outside the agent, with deterministic checks on every action before it runs."
+
+Policies are written in Dogwood, "an open source policy language for AI agents" that "extends Cedar." The key extension is history: a rule can depend on earlier calls in the session. AWS's getting-started example forbids helpdesk___reset_password unless helpdesk___verify_identity returned verified for the same user in the last 24 hours of that session.
+
+Enforcement happens at AgentCore Gateway or in a Strands Box, AWS's open-source agent sandbox; Greenlight itself writes and verifies policies. On a gateway, policies can run in log-only mode before you enforce them. Greenlight also ships as a Kiro power and as plugins for Claude Code and Codex.

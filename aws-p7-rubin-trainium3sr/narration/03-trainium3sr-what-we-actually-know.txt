@@ -1,0 +1,5 @@
+Trainium3SR: what we actually know.
+
+Coverage of the keynote agrees on the design: Trainium3SR is an SRAM-based chip that pairs with Trainium3, with Trainium3 doing prefill and the SRAM chip doing decode, in limited preview. Beyond that the figures diverge. Reports attribute 512 GB of SRAM and 41 PB/s per system to AWS on stage; SemiAnalysis estimates about 4 GB of SRAM and roughly 400 TB/s per package. AWS demoed its Ergo model at up to 2,200 tokens per second per user on the combined system.
+
+I am treating all of those as keynote claims until AWS documents the product. The design direction is the part I'm confident about: SRAM-heavy decode chips are what Groq and Cerebras built their pitch on, and a hyperscaler building one for its own fleet makes it mainstream.

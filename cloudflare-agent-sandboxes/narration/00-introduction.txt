@@ -1,0 +1,5 @@
+Introduction.
+
+Cloudflare Sandboxes: The Agent Lives in a Durable Object, the Shell Is Rented
+
+Every other sandbox in this series puts the agent inside the box. Cloudflare keeps the agent outside, in a small stateful object, and starts a Linux container only when it needs a shell.

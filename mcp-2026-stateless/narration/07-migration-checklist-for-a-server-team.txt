@@ -1,0 +1,15 @@
+Migration checklist for a server team.
+
+Find your session state. Anything keyed by Mcp-Session-Id has to become a tool-issued handle or move into requestState.
+
+Implement server/discover. It is mandatory for modern servers.
+
+Decide on dual-era. If you have clients you don't control, serve both revisions until they move.
+
+Replace the GET stream. Move change notifications to subscriptions/listen.
+
+Make calls safe to retry. Broken streams mean re-issued requests; tools with side effects need idempotency keys.
+
+Teach your gateway the headers. Route and rate-limit on Mcp-Method and Mcp-Name, and drop sticky sessions once the old revision is gone.
+
+Some coverage says Tasks "became a versioned extension" as if it were done. The extensions page lists it as beta, on its way to core. I've used the spec's labels throughout.
