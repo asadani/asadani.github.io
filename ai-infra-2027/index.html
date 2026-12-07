@@ -53,16 +53,35 @@
 <style>
   /* Hub-only widgets. Colors come from the site's CSS variables. */
   .stack { margin: 32px 0 8px; }
-  .stack svg { width: 100%; height: auto; display: block; }
-  .stack .layer rect { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; transition: fill .15s, stroke .15s; }
-  .stack .layer { cursor: pointer; outline: none; }
-  .stack .layer:hover rect, .stack .layer:focus-visible rect { stroke: var(--accent); }
-  .stack .layer.on rect { fill: var(--accent-bg); stroke: var(--accent); }
-  .stack .lt { font: 600 15px var(--sans); fill: var(--text); }
-  .stack .ls { font: 400 12px var(--mono); fill: var(--text-muted); }
-  .stack .ln { font: 500 12px var(--mono); fill: var(--accent); }
-  .stack .side rect { fill: var(--surface-tint); stroke: var(--border); stroke-dasharray: 4 3; }
-  .stack-cap { color: var(--text-muted); font-size: 14px; margin-top: 8px; }
+  .stack-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stack .layer { display: flex; flex-direction: column; gap: 6px; text-align: left; font: inherit; color: inherit; background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px; padding: 18px 20px; cursor: pointer; transition: background .15s, border-color .15s; }
+  .stack .layer:hover, .stack .layer:focus-visible { border-color: var(--accent); outline: none; }
+  .stack .layer.on { background: var(--accent-bg); border-color: var(--accent); }
+  .stack .ln { font: 500 12px var(--mono); color: var(--accent); letter-spacing: .04em; }
+  .stack .lt { font: 600 16px var(--sans); color: var(--text); }
+  .stack .ls { font: 400 13px var(--mono); color: var(--text-muted); line-height: 1.5; }
+  .stack-cap { color: var(--text-muted); font-size: 14px; margin-top: 12px; }
+  .stack3d { width: 100%; height: auto; display: block; }
+  .stack3d .layer { cursor: pointer; outline: none; }
+  .stack3d .tp { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+  .stack3d .lf { fill: var(--surface-tint); stroke: var(--border); stroke-width: 1.5; }
+  .stack3d .rf { fill: var(--border); stroke: var(--border); stroke-width: 1.5; }
+  .stack3d .tp, .stack3d .lf, .stack3d .rf, .stack3d .pl { transition: fill .15s, stroke .15s, fill-opacity .15s; }
+  .stack3d .pl { fill: var(--accent); fill-opacity: .14; stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 4 3; }
+  .stack3d .pt { fill-opacity: .3; }
+  .stack3d .hit { fill: transparent; }
+  .stack3d .ld { stroke: var(--text-subtle); stroke-width: 1; stroke-dasharray: 2 3; fill: none; }
+  .stack3d text.tag { font: 600 20px var(--serif); fill: var(--accent); }
+  .stack3d text.ln { font: 500 12px var(--mono); fill: var(--accent); }
+  .stack3d text.lt { font: 600 16px var(--sans); fill: var(--text); }
+  .stack3d text.ls { font: 400 13px var(--mono); fill: var(--text-muted); }
+  .stack3d .layer:hover .tp, .stack3d .layer:focus-visible .tp, .stack3d .layer:hover .lf, .stack3d .layer:focus-visible .lf, .stack3d .layer:hover .rf, .stack3d .layer:focus-visible .rf { stroke: var(--accent); }
+  .stack3d .layer:hover .pl, .stack3d .layer:focus-visible .pl { fill-opacity: .28; }
+  .stack3d .layer.on .tp { fill: var(--accent-bg); stroke: var(--accent); }
+  .stack3d .layer.on .lf, .stack3d .layer.on .rf { stroke: var(--accent); }
+  .stack3d .layer.on .pl { fill-opacity: .38; stroke-dasharray: none; }
+  .stack-grid { display: none; }
+  @media (max-width: 620px) { .stack3d { display: none; } .stack .stack-grid { display: grid; grid-template-columns: 1fr; } }
 
   .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 28px 0 12px; }
   .controls .lbl { font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--text-subtle); margin-right: 4px; }
@@ -73,7 +92,8 @@
 
   .items { display: grid; gap: 12px; }
   .item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; display: grid; grid-template-columns: 44px 1fr; gap: 4px 14px; }
-  .item .num { font: 600 22px var(--serif); color: var(--accent); grid-row: span 3; line-height: 1.1; }
+  .item .num { font: 600 22px var(--serif); color: var(--accent); grid-column: 1; grid-row: 1 / span 4; line-height: 1.1; }
+  .item > :not(.num) { grid-column: 2; }
   .item h3 { font: 600 18px var(--serif); color: var(--text); margin: 0; }
   .item .meta { display: flex; flex-wrap: wrap; gap: 6px 10px; font: 400 12px var(--mono); color: var(--text-muted); align-items: center; }
   .badge { font: 500 11px var(--mono); padding: 2px 8px; border-radius: 6px; border: 1px solid; }
@@ -91,7 +111,7 @@
   .timeline { position: relative; margin: 8px 0 0; padding-left: 22px; border-left: 2px solid var(--border); }
   .timeline .item { margin-bottom: 12px; position: relative; }
   .timeline .item::before { content: ""; position: absolute; left: -30px; top: 22px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); }
-  @media (max-width: 560px) { .item { grid-template-columns: 1fr; } .item .num { grid-row: auto; } }
+  @media (max-width: 560px) { .item { grid-template-columns: 1fr; } .item .num, .item > :not(.num) { grid-column: 1; grid-row: auto; } }
 </style>
 </head>
 <body>
@@ -126,7 +146,36 @@
     <p>Click a layer in the stack or use the filters. <strong>GA</strong> means generally available, <strong>Preview</strong> means beta or gated, and any number marked <em>claim</em> is vendor-reported. The five marked ★ are where I'd start.</p>
   </div>
 
-  <div class="section" id="why">
+  <!-- ARTICLE-AUDIO:BEGIN -->
+<link rel="stylesheet" href="/assets/player.css">
+<div class="ap" id="articleaudio">
+  <div class="ap-hd">
+    <span class="ap-ico" aria-hidden="true">&#9654;</span>
+    <div><span class="ap-kick">Audio edition</span><b>Listen to this article</b><span class="ap-sub">4 parts &middot; 2 min</span></div>
+    <button class="ap-rate" type="button" aria-label="Playback speed">1&#215;</button>
+    <button class="ap-more" type="button" aria-expanded="false">Parts</button>
+  </div>
+  <p class="ap-now"></p>
+  <audio controls preload="none"></audio>
+  <ol class="ap-list" hidden>
+      <li><button type="button" data-src="audio/00-introduction.mp3"><span class="ap-n">1</span><span class="ap-nm">Introduction</span><span class="ap-d">0:20</span></button></li>
+      <li><button type="button" data-src="audio/01-the-serving-layer-is-catching-up-with-th.mp3"><span class="ap-n">2</span><span class="ap-nm">The serving layer is catching up with the models</span><span class="ap-d">0:43</span></button></li>
+      <li><button type="button" data-src="audio/02-worth-knowing-about-not-worth-reading-cl.mp3"><span class="ap-n">3</span><span class="ap-nm">Worth knowing about, not worth reading closely yet</span><span class="ap-d">0:27</span></button></li>
+      <li><button type="button" data-src="audio/03-the-frame-to-leave-on.mp3"><span class="ap-n">4</span><span class="ap-nm">The frame to leave on</span><span class="ap-d">0:17</span></button></li>
+  </ol>
+</div>
+<div class="ap-mini" id="ap-mini" hidden>
+  <button class="ap-mb" data-act="play" aria-label="Play or pause">&#9654;</button>
+  <button class="ap-mt" data-act="goto" title="Back to the player"></button>
+  <div class="ap-mp" data-act="seek"><div class="ap-mpf"></div></div>
+  <em class="ap-mtime">0:00</em>
+  <button class="ap-mb ghost ap-mr" data-act="rate" aria-label="Playback speed">1&#215;</button>
+  <button class="ap-mb ghost" data-act="next" aria-label="Next part">&#9199;</button>
+</div>
+<script src="/assets/player.js" defer></script>
+<!-- ARTICLE-AUDIO:END -->
+
+<div class="section" id="why">
     <div class="section-label">01 · Why this list</div>
     <h2><a class="anchor" href="#why">The serving layer is catching up with the models</a></h2>
     <div class="prose">
@@ -139,40 +188,78 @@
     <div class="section-label">02 · The map</div>
     <h2><a class="anchor" href="#map">Four layers, twenty releases</a></h2>
 
-    <figure class="stack" aria-label="AI infrastructure stack: click a layer to filter">
-      <svg viewBox="0 0 720 360" role="group">
-        <g class="layer side" data-cat="C" tabindex="0" role="button" aria-label="Filter: packaging, protocols and governance">
-          <rect x="560" y="10" width="150" height="340" rx="12"/>
-          <text class="ln" x="576" y="40">C · 11–15</text>
-          <text class="lt" x="576" y="66">Packaging,</text>
-          <text class="lt" x="576" y="86">protocols,</text>
-          <text class="lt" x="576" y="106">governance</text>
-          <text class="ls" x="576" y="140">registries</text>
-          <text class="ls" x="576" y="160">identity, policy</text>
-          <text class="ls" x="576" y="180">MCP, OTel</text>
-          <text class="ls" x="576" y="320">cuts across</text>
-          <text class="ls" x="576" y="336">every layer</text>
+    <figure class="stack" aria-label="AI infrastructure layers: click one to filter the list">
+      <svg class="stack3d" viewBox="0 0 760 560" role="group" aria-label="Isometric stack: compute and data at the base; isolation and model serving side by side above it; the agent runtime on top; governance as a column through every level">
+        <g class="layer" data-cat="D" tabindex="0" role="button" aria-pressed="false" aria-label="Filter: compute and data">
+          <path class="lf" d="M50,410 L250,510 L250,538 L50,438 Z"/><path class="rf" d="M450,410 L250,510 L250,538 L450,438 Z"/><path class="tp" d="M250,310 L450,410 L250,510 L50,410 Z"/>
+          <rect class="hit" x="466" y="416" width="294" height="66"/>
+          <path class="ld" d="M456,424 L462,452 L472,452"/>
+          <text class="tag" x="96" y="417">D</text>
+          <text class="ln" x="480" y="436">D · 16, 17, 20 · the base under both</text>
+          <text class="lt" x="480" y="458">Compute and data</text>
+          <text class="ls" x="480" y="478">Rubin, Trainium3SR, storage buckets</text>
         </g>
-        <g class="layer" data-cat="B" tabindex="0" role="button" aria-label="Filter: agent runtimes and control">
-          <rect x="10" y="10" width="530" height="104" rx="12"/>
-          <text class="ln" x="30" y="40">B · 6–10</text>
-          <text class="lt" x="30" y="66">Agent runtimes and control</text>
-          <text class="ls" x="30" y="90">who runs the loop · harness, state, memory, IaC</text>
+        <g class="layer" data-cat="D" tabindex="0" role="button" aria-pressed="false" aria-label="Filter: model serving">
+          <path class="lf" d="M158,221 L358,321 L358,349 L158,249 Z"/><path class="rf" d="M450,275 L358,321 L358,349 L450,303 Z"/><path class="tp" d="M250,175 L450,275 L358,321 L158,221 Z"/>
+          <rect class="hit" x="466" y="239" width="294" height="66"/>
+          <path class="ld" d="M416,295 L422,275 L472,275"/>
+          <text class="ln" x="480" y="259">D · 18–19 · where the model runs</text>
+          <text class="lt" x="480" y="281">Model serving</text>
+          <text class="ls" x="480" y="301">llm-d, Dynamo, KV-aware routing</text>
+          <text class="tag" x="384" y="276">D</text>
         </g>
-        <g class="layer" data-cat="A" tabindex="0" role="button" aria-label="Filter: isolation and execution">
-          <rect x="10" y="128" width="530" height="104" rx="12"/>
-          <text class="ln" x="30" y="158">A · 1–5</text>
-          <text class="lt" x="30" y="184">Isolation and execution</text>
-          <text class="ls" x="30" y="208">where agent code runs · microVMs, gVisor, proxies</text>
+        <g class="layer" data-cat="A" tabindex="0" role="button" aria-pressed="false" aria-label="Filter: isolation and execution">
+          <path class="lf" d="M50,275 L250,375 L250,403 L50,303 Z"/><path class="rf" d="M342,329 L250,375 L250,403 L342,357 Z"/><path class="tp" d="M142,229 L342,329 L250,375 L50,275 Z"/>
+          <rect class="hit" x="466" y="332" width="294" height="66"/>
+          <path class="ld" d="M296,369 L302,368 L472,368"/>
+          <text class="tag" x="96" y="282">A</text>
+          <text class="ln" x="480" y="352">A · 1–5 · where tool code runs</text>
+          <text class="lt" x="480" y="374">Isolation and execution</text>
+          <text class="ls" x="480" y="394">microVMs, gVisor, proxies</text>
         </g>
-        <g class="layer" data-cat="D" tabindex="0" role="button" aria-label="Filter: serving, compute and data">
-          <rect x="10" y="246" width="530" height="104" rx="12"/>
-          <text class="ln" x="30" y="276">D · 16–20</text>
-          <text class="lt" x="30" y="302">Serving, compute and data</text>
-          <text class="ls" x="30" y="326">what the model runs on · KV-aware routing, silicon</text>
+        <g class="layer" data-cat="B" tabindex="0" role="button" aria-pressed="false" aria-label="Filter: agent runtimes and control">
+          <path class="lf" d="M50,150 L250,250 L250,278 L50,178 Z"/><path class="rf" d="M450,150 L250,250 L250,278 L450,178 Z"/><path class="tp" d="M250,50 L450,150 L250,250 L50,150 Z"/>
+          <rect class="hit" x="466" y="114" width="294" height="66"/>
+          <path class="ld" d="M456,150 L462,150 L472,150"/>
+          <text class="tag" x="96" y="157">B</text>
+          <text class="ln" x="480" y="134">B · 6–10 · who runs the loop</text>
+          <text class="lt" x="480" y="156">Agent runtimes and control</text>
+          <text class="ls" x="480" y="176">harness, state, memory, IaC</text>
+        </g>
+        <g class="layer" data-cat="C" tabindex="0" role="button" aria-pressed="false" aria-label="Filter: packaging, protocols and governance">
+          <path class="pl" d="M216,30 L250,47 L250,522 L216,505 Z"/>
+          <path class="pl" d="M250,47 L284,30 L284,505 L250,522 Z"/>
+          <path class="pl pt" d="M216,30 L250,13 L284,30 L250,47 Z"/>
+          <rect class="hit" x="466" y="2" width="294" height="70"/>
+          <path class="ld" d="M290,30 L472,30"/>
+          <text class="ln" x="480" y="22">C · 11–15 · applies at every level</text>
+          <text class="lt" x="480" y="44">Packaging, protocols, governance</text>
+          <text class="ls" x="480" y="64">registries, identity, MCP, OTel</text>
         </g>
       </svg>
-      <figcaption class="stack-cap">Arrows of dependence run downward: runtimes sit on isolation, isolation sits on compute. Governance and packaging cut across all three. Click a layer to filter the list; click again to clear.</figcaption>
+      <div class="stack-grid">
+        <button type="button" class="layer" data-cat="A" aria-pressed="false" aria-label="Filter: isolation and execution">
+          <span class="ln">A · 1–5</span>
+          <span class="lt">Isolation and execution</span>
+          <span class="ls">where tool code runs · microVMs, gVisor, proxies</span>
+        </button>
+        <button type="button" class="layer" data-cat="B" aria-pressed="false" aria-label="Filter: agent runtimes and control">
+          <span class="ln">B · 6–10</span>
+          <span class="lt">Agent runtimes and control</span>
+          <span class="ls">who runs the loop · harness, state, memory, IaC</span>
+        </button>
+        <button type="button" class="layer" data-cat="C" aria-pressed="false" aria-label="Filter: packaging, protocols and governance">
+          <span class="ln">C · 11–15</span>
+          <span class="lt">Packaging, protocols, governance</span>
+          <span class="ls">cuts across every layer · registries, identity, MCP, OTel</span>
+        </button>
+        <button type="button" class="layer" data-cat="D" aria-pressed="false" aria-label="Filter: serving, compute and data">
+          <span class="ln">D · 16–20</span>
+          <span class="lt">Serving, compute and data</span>
+          <span class="ls">model serving, compute and storage · llm-d, Dynamo, silicon</span>
+        </button>
+      </div>
+      <figcaption class="stack-cap">The agent loop (B) calls a model served in D and runs tool code inside isolation (A); both sit on the same compute and data. Some runtimes put the whole agent in the sandbox, others keep the loop outside it. Packaging, protocols and governance (C) apply at every level. Click a layer to filter the list; click it again to clear.</figcaption>
     </figure>
 
     <div class="controls" role="toolbar" aria-label="Filters">
@@ -325,7 +412,7 @@
   document.querySelectorAll('.stack .layer').forEach(function (g) {
     function pick() { var c = g.getAttribute('data-cat'); state.cat = state.cat === c ? 'all' : c; render(); }
     g.addEventListener('click', pick);
-    g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+    if (g.tagName.toLowerCase() === 'g') g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
   });
   render();
 })();
