@@ -151,7 +151,7 @@ After an approved push goes live, update the essay count on anujsadani.in. That 
 
 ### 10. Syndicate (optional, after the article is live)
 
-When asked to cross-post, follow `references/syndication.md`: `scripts/syndicate.py prepare <slug>`, review and edit the package, `schedule <slug> --dry-run`, then schedule on DEV.to only with approval. Medium is a manual hand-off, never automated.
+When asked to cross-post, follow `references/syndication.md`: `blog-syndicate` (`syndicate.py --config ~/.config/blog-syndicate/tech-site.toml prepare <slug>`), review and edit the package, `schedule <slug> --dry-run`, then schedule on DEV.to only with approval. Medium is a manual hand-off, never automated.
 
 ## Definition of done
 
