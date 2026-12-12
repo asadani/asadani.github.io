@@ -61,6 +61,8 @@
   .stack .lt { font: 600 16px var(--sans); color: var(--text); }
   .stack .ls { font: 400 13px var(--mono); color: var(--text-muted); line-height: 1.5; }
   .stack-cap { color: var(--text-muted); font-size: 14px; margin-top: 12px; }
+  .stack-video { margin: 40px auto 0; max-width: 440px; }
+  .stack-video video { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); }
   .stack3d { width: 100%; height: auto; display: block; }
   .stack3d .layer { cursor: pointer; outline: none; }
   .stack3d .tp { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
@@ -262,6 +264,14 @@
       <figcaption class="stack-cap">The agent loop (B) calls a model served in D and runs tool code inside isolation (A); both sit on the same compute and data. Some runtimes put the whole agent in the sandbox, others keep the loop outside it. Packaging, protocols and governance (C) apply at every level. Click a layer to filter the list; click it again to clear.</figcaption>
     </figure>
 
+    <figure class="stack-video">
+      <video controls preload="metadata" playsinline width="1080" height="1350" poster="video/ai-infra-2027-stack-poster.jpg" aria-label="72-second narrated walkthrough of the four layers, with captions">
+        <source src="video/ai-infra-2027-stack.mp4" type="video/mp4">
+        <a href="video/ai-infra-2027-stack.mp4">Download the walkthrough video</a>
+      </video>
+      <figcaption class="stack-cap">The same map as a 72-second narrated walkthrough, built one layer at a time, with captions. The video's Parts 1 to 4 are layers A to D above.</figcaption>
+    </figure>
+
     <div class="controls" role="toolbar" aria-label="Filters">
       <span class="lbl">Layer</span>
       <button class="chip" data-f="cat" data-v="all" aria-pressed="true">All</button>
@@ -344,7 +354,7 @@
     { n: 12, cat: 'C', slug: 'aws-iam-for-agents', live: true, title: 'AWS IAM for agents and Greenlight', date: '1–5 Dec', iso: '2026-12-01', status: 'preview', statusText: 'Preview', text: 'Verifiable identity per agent and sub-agent; policy enforced outside the agent’s harness.' },
     { n: 13, cat: 'C', slug: 'cncf-modelpack', live: true, title: 'Docker and CNCF ModelPack', date: 'Aug', iso: '2026-08-12', status: 'other', statusText: 'Active', text: 'Vendor-neutral OCI media types for models; Docker packages them, Kubernetes mounts them as image volumes.' },
     { n: 14, cat: 'C', slug: 'mcp-2026-stateless', live: true, title: 'MCP 2026 spec', date: '28 Jul', iso: '2026-07-28', status: 'other', statusText: 'Spec', top: true, text: 'Stateless core: no initialize handshake, no required session ID. Session-based servers must change.' },
-    { n: 15, cat: 'C', slug: 'otel-genai-conventions', live: true, title: 'OpenTelemetry GenAI conventions', date: '2026', iso: '2026-06-12', status: 'other', statusText: 'Development', text: 'Moved to their own repo with MCP conventions. Not stable yet: pin a version.' },
+    { n: 15, cat: 'C', slug: 'otel-genai-conventions', live: true, title: 'OpenTelemetry GenAI conventions', date: '06-2026', iso: '2026-06-12', status: 'other', statusText: 'Development', text: 'Moved to their own repo with MCP conventions. Not stable yet: pin a version.' },
     { n: 16, cat: 'D', slug: 'aws-p7-rubin-trainium3sr', live: true, title: 'AWS EC2 P7-Rubin and Trainium 3SR', date: '1–5 Dec', iso: '2026-12-02', status: 'other', statusText: 'P7 GA · Trn3SR preview', text: 'Vera Rubin GPUs, up to 2.5x inference vs P6e-GB300 (claim); an SRAM chip for the decode phase.' },
     { n: 17, cat: 'D', slug: 'nvidia-openshell', live: true, title: 'NVIDIA OpenShell Reference Architecture', date: '21 Oct', iso: '2026-10-21', status: 'other', statusText: 'Published', text: 'Separate silicon for inference, agent harnesses and enforcement on BlueField-4 DPUs. Sentry due early 2027; 30x per MW (claim).' },
     { n: 18, cat: 'D', slug: 'llm-d-1-0', live: true, title: 'llm-d 1.0 and Gateway API Inference Extension v1', date: '20 Oct', iso: '2026-10-20', status: 'ga', statusText: 'GA · CNCF Sandbox', top: true, text: 'Prefix-cache-aware routing, prefill/decode split and KV offload over vLLM and SGLang.' },

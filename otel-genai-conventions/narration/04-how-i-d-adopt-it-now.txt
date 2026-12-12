@@ -8,4 +8,4 @@ Normalise at the collector. Put attribute renames in the OpenTelemetry Collector
 
 Dashboards on stable fields first. Alert on error.type and latency; treat token and tool dashboards as likely to need edits.
 
-My notes said the move happened on 12 June 2026 at v1.42.0. I could not confirm either from the repository, which currently links to upstream conventions at v1.45.0, so the banner gives neither.
+The banner date, June 2026, comes from my notes, which put the move on 12 June 2026 at v1.42.0. I could not confirm the date or that version from the repository, which currently links to upstream conventions at v1.45.0.
