@@ -12,13 +12,15 @@
     "knowledgegraph",
     "engineering"
   ],
-  "word_count": 1987,
+  "word_count": 1962,
   "reading_time_minutes": 9,
   "cover_image": "https://tech.anujsadani.in/ontology-ai/assets/ontology-ai-hero.png",
   "cover_image_alt": "Abstract illustration of company data sources converging into a shared relationship map that grounds an AI response.",
-  "status": "site published; Medium and Dev.to drafts",
+  "status": "published on site, Medium, and DEV Community",
   "audio_status": "seven-part Kokoro narration available on the site",
-  "medium_status": "local markdown and semantic HTML; not published",
-  "devto_status": "local unpublished draft; not uploaded",
-  "ai_disclosure": "AI-assisted draft awaiting author review; disclosure included in article"
+  "medium_url": "https://medium.com/@anuj.sadani/ontology-in-ai-the-meaning-your-company-already-has-0a712c635850",
+  "medium_status": "published",
+  "devto_url": "https://dev.to/anuj-sadani/ontology-in-ai-the-meaning-your-company-already-has-2lkk",
+  "devto_status": "published",
+  "ai_assistance": "AI-assisted drafting and organization"
 }

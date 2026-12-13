@@ -1,6 +1,6 @@
 # Ontology in AI: The Meaning Your Company Already Has
 
-The article page is live at <https://tech.anujsadani.in/ontology-ai/>. Its seven-part audio edition is available in the page player. The Medium and Dev.to copies below remain local drafts; neither has been uploaded or scheduled.
+The article is published on the site, Medium, and Dev.to. The site page includes a seven-part audio edition. Published URLs and archived pre-publication source files are in [`syndication/`](syndication/README.md).
 
 ## Editorial thesis
 
@@ -9,17 +9,16 @@ Most organizations have pieces of a domain model embedded in schemas, glossaries
 ## Platform files
 
 - `blog.md` — canonical site article copy.
-- `index.html` — locally prepared site page.
-- `medium.md` and `medium.html` — Medium draft and paste-ready semantic HTML.
-- `devto.md` — Dev.to Markdown with `published: false` and the future canonical URL.
+- `index.html` — published site page.
+- `syndication/` — published platform links and the original Medium/Dev.to source exports.
 - `metadata.json` — SEO and cross-post metadata.
-- `assets/ontology-ai-hero.png` — feature image used by the page and cross-post drafts.
+- `assets/ontology-ai-hero.png` — feature image used by the page and cross-posts.
 - `audio/` — seven Kokoro narration tracks and duration metadata.
 - `narration/` — text scripts used to generate the audio tracks.
 
-## Before publication
+## Maintenance
 
-Review the project classifications and star snapshots, especially fast-moving repositories. Confirm the AI disclosure and update it if the authorship/review status changes. Publish the site canonical URL first; then import that URL into Medium and set Dev.to's canonical URL to the same page. No Medium or Dev.to account was accessed for this draft package.
+The site page is the primary version linked from this project. Keep the project classifications and repository star snapshots dated if revising them; those details can change quickly. Update this index if a platform URL or publication status changes.
 
 ## References
 

@@ -81,5 +81,3 @@ Then choose the layer that addresses the problem. A visual editor helps people a
 Measure whether that layer improves a real outcome: fewer ambiguous queries, less hand-written mapping, more traceable answers, fewer wrong tool calls, or less time reconciling systems. Keep an owner for the model and a way to review changes. Otherwise the ontology becomes another stale schema.
 
 The opportunity is not that AI has discovered organizations have meaning. Organizations have always had it. AI makes the cost of leaving that meaning scattered more visible, because now software is expected to move across the boundaries people learned to navigate informally.
-
-*AI disclosure: An AI assistant helped draft and organize this post using the linked project documentation and repository pages. This draft is awaiting author review.*
