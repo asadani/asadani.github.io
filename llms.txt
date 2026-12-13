@@ -8,6 +8,7 @@ Author profile: https://anujsadani.in
 
 ## Essays
 
+- [Ontology in AI: The Meaning Your Company Already Has](https://tech.anujsadani.in/ontology-ai/): Most organizations have pieces of a domain model scattered across systems. See how ontology-based AI projects make that meaning usable, layer by layer.
 - [20 AI Infrastructure Releases to Know Before 2027](https://tech.anujsadani.in/ai-infra-2027/): Twenty 2026 AI infrastructure releases across isolation, agent runtimes, governance and serving, filterable by layer and status, each with its own explainer.
 - [AWS Nitro Sandboxes: A VM per Pod, With One Line of YAML](https://tech.anujsadani.in/aws-nitro-sandboxes/): AWS Nitro Sandboxes run each EKS pod, ECS task or EC2 workload in its own Firecracker microVM on the Nitro System, at no extra charge. The two modes, how to turn it on, and what breaks.
 - [Agent Substrate on GKE: Agents That Sleep Without Holding a Machine](https://tech.anujsadani.in/gke-agent-substrate/): Agent Substrate separates an agent's state and identity from the sandbox that runs it, snapshots idle agents and restores them in under a second. What it is, the claims, and the limits.
