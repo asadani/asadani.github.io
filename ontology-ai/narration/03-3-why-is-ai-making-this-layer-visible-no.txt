@@ -1,0 +1,9 @@
+3. Why is AI making this layer visible now?.
+
+A conventional application usually has code that already knows which database field to read or which service to call. The business meaning may be buried in that code, in a configuration file, or in the memory of the engineer who built the integration.
+
+A language model changes the interaction. A user can ask for "active customers" without naming a table or field. An agent may need to find the right definition, follow a relationship, retrieve evidence, query a database, or call a tool. If each system uses its own vocabulary, the model has to infer whether "account," "customer," and "organization" refer to the same thing. Similar wording is not a reliable contract.
+
+An ontology can supply that contract: what an entity is, which terms are aliases, how it relates to other entities, what a metric means, or which action applies. The model can then use those definitions as context. The ontology does not replace the language model or execute the database query. It helps connect the user's words to the system's data and capabilities.
+
+That is the newly visible layer. Ontologies are not new, and companies did not lack domain knowledge before AI. What is new is the pressure to expose that meaning in a reusable form that an AI system can retrieve and act on across boundaries.

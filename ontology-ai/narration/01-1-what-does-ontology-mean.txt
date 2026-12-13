@@ -1,0 +1,7 @@
+1. What does “ontology” mean?.
+
+An ontology is an agreed model of the important things in a subject area, the relationships between them, and sometimes the rules that apply. It gives people and software shared meanings for domain terms.
+
+For an online shop, the things might be Customer, Order, and Product. A customer places an order; an order contains products and belongs to one customer. The model may also say that every order has a date and that an order cannot belong to two customers at once.
+
+A fact list might say "Mira placed order 104." A knowledge graph stores facts as connected entities and relationships. An ontology describes the types of entities and relationships, what they mean, and possibly the constraints they should follow. The ontology is the model; a knowledge graph can hold facts organized by that model. Products often combine the two, but they solve different problems. Neither one guarantees that its facts are true or complete.

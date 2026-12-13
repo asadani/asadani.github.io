@@ -1,0 +1,9 @@
+2. Where does ontology show up in engineering?.
+
+In technology and engineering, an ontology is a domain model shared across systems. It can define concepts such as Pump, Sensor, Assembly, Requirement, and Test; describe how a pump is part of an assembly; and state that a test verifies a requirement.
+
+That model can sit above separate databases, APIs, documents, and engineering tools. One system may call something a "part," another a "component," and a third may use a product code. A shared model can map those local names to the same concept and make their relationships explicit. Engineers can then integrate information, query across systems, check records against agreed constraints, and trace a value back to its source.
+
+Many organizations have fragments of this model already. The schema says what a database can store. A business glossary says what a metric means. A workflow encodes a sequence of responsibilities. A policy describes what is allowed. A domain expert knows why a field called status means something different in two services. Together, these fragments form a practical, implicit ontology, but they are rarely aligned or maintained as one artifact.
+
+Formal technologies can make the model portable and machine-readable. RDF represents linked statements. OWL gives classes and relationships formal meaning that a reasoner can use. SHACL checks graph data against stated shapes and constraints. These standards are useful when the job requires interoperability or formal checks. A team can also start with a simpler vocabulary and typed relationships; the important part is agreeing what the terms mean and connecting them to real systems.

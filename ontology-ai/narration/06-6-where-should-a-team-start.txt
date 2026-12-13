@@ -1,0 +1,9 @@
+6. Where should a team start?.
+
+Start with a disagreement or integration problem that already costs time. Pick one term that crosses two systems, such as customer, account, or order. Write down what each system means by it, how those concepts relate, and which definition a particular task should use.
+
+Then choose the layer that addresses the problem. A visual editor helps people agree on the model. Extraction helps turn documents into candidate facts. A graph layer supports connected retrieval. A semantic data layer maps questions to tables and metrics. An agent runtime can connect domain meaning to tool actions and checks.
+
+Measure whether that layer improves a real outcome: fewer ambiguous queries, less hand-written mapping, more traceable answers, fewer wrong tool calls, or less time reconciling systems. Keep an owner for the model and a way to review changes. Otherwise the ontology becomes another stale schema.
+
+The opportunity is not that AI has discovered organizations have meaning. Organizations have always had it. AI makes the cost of leaving that meaning scattered more visible, because now software is expected to move across the boundaries people learned to navigate informally.

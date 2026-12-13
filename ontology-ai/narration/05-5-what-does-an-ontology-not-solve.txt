@@ -1,0 +1,9 @@
+5. What does an ontology not solve?.
+
+An ontology can make meanings explicit. It cannot make those meanings correct by itself. If Finance and Product disagree about "active customer," the model needs a decision about scope and ownership. If source data is stale, an elegant graph can preserve stale facts. If a tool has weak authorization, a model that describes the tool's intended use does not enforce access controls.
+
+The distinction between an ontology and an AI product matters here. Some projects generate candidate models; some use a reviewed ontology to extract facts; some add an ontology layer to data access; others expose ontology-grounded context to agents. A project's README may say "ontology," but that does not mean it builds all those layers or supplies a formal reasoner.
+
+I have tested one narrow version of the tool-routing idea in Auto MCP Ontology. It maps concepts, actions, relationships, and guarded workflows to tools on configured MCP servers. In its small demo, a CRM lookup resolves a customer before a billing tool retrieves that customer's invoices. The prototype uses hand-authored JSON mappings and lexical BM25 retrieval; it does not generate ontologies or use an RDF/OWL reasoner. I documented the experiment in a case study on MCP tool routing.
+
+The early demo results are not proof of a general advantage. A 12-query pilot was authored with knowledge of its mappings. On a larger public routing benchmark, a fixed taxonomy ablation raised top-one accuracy by 1.39 percentage points, but the paired result was inconclusive: the exact McNemar p-value was 0.143 and the operation-cluster bootstrap interval ranged from −0.40 to +3.17 points. The result says the ontology contribution still needs a stronger independent test. It does not say that all ontology-based systems fail or that every AI agent needs one. For the broader retrieval problem, see Tool Selection at Scale and the site's MCP 101 guide.

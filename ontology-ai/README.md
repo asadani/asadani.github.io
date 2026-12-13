@@ -1,6 +1,6 @@
 # Ontology in AI: The Meaning Your Company Already Has
 
-Review package prepared December 13, 2026. The canonical site page, Medium copy, and Dev.to draft are local working files only. Nothing has been published, uploaded, or scheduled.
+The article page is live at <https://tech.anujsadani.in/ontology-ai/>. Its seven-part audio edition is available in the page player. The Medium and Dev.to copies below remain local drafts; neither has been uploaded or scheduled.
 
 ## Editorial thesis
 
@@ -14,6 +14,8 @@ Most organizations have pieces of a domain model embedded in schemas, glossaries
 - `devto.md` — Dev.to Markdown with `published: false` and the future canonical URL.
 - `metadata.json` — SEO and cross-post metadata.
 - `assets/ontology-ai-hero.png` — feature image used by the page and cross-post drafts.
+- `audio/` — seven Kokoro narration tracks and duration metadata.
+- `narration/` — text scripts used to generate the audio tracks.
 
 ## Before publication
 

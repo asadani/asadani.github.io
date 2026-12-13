@@ -16,7 +16,8 @@
   "reading_time_minutes": 9,
   "cover_image": "https://tech.anujsadani.in/ontology-ai/assets/ontology-ai-hero.png",
   "cover_image_alt": "Abstract illustration of company data sources converging into a shared relationship map that grounds an AI response.",
-  "status": "draft",
+  "status": "site published; Medium and Dev.to drafts",
+  "audio_status": "seven-part Kokoro narration available on the site",
   "medium_status": "local markdown and semantic HTML; not published",
   "devto_status": "local unpublished draft; not uploaded",
   "ai_disclosure": "AI-assisted draft awaiting author review; disclosure included in article"

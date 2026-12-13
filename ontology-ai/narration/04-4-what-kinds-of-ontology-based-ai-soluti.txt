@@ -1,0 +1,19 @@
+4. What kinds of ontology-based AI solutions are being built?.
+
+The projects are not all doing the same thing. Their role depends on which layer they serve.
+
+Model authoring and governance. Microsoft Ontology Playground (~3.2K GitHub stars) helps people explore and visually edit ontologies. Open Ontologies (~3.2K) focuses on validating, reasoning over, and reviewing changes to formal models. These tools help teams define and maintain shared meaning.
+
+Learning a model or extracting facts. AutoOntic (~20 stars) starts with typed statements and induces canonical entity and relation types, a hierarchy, and connection constraints. Ontology Anything (~400) extracts schema-grounded entities and relationships from documents and media, with source provenance. OntoCast (~275) extracts RDF facts from documents against an ontology. These projects reduce manual structuring work; they do not remove the need to review extracted meaning.
+
+Graph construction and grounded answers. KnowledgeGraphBuilder (~6 stars) uses an ontology, documents, and optional competency questions to build and validate a knowledge graph; its companion GraphQAAgent explores ontology-informed GraphRAG. TrustGraph (~3.5K) uses ontologies to guide extraction, ground graph retrieval, and apply policies to agent queries. These projects focus on turning connected facts into useful, traceable context.
+
+Semantic access to business data. NVIDIA Auto Ontology (~20K) maps business language to database concepts such as tables, columns, metrics, and joins so agents can ground questions and generate checked queries. AWS Context Ontology Accelerator (~1.5K) provides ontology-based semantic context for AI answers and decisions over organizational data. This layer answers, "What does this business term mean in our data, and how should I query it?"
+
+Enterprise context systems and ontology runtimes. Semantica (~15K) describes a graph-native semantic layer with ontology, provenance, and context for enterprise AI. Utopia (~8.7K) combines an ontology workbench, document-derived facts, graph reasoning, and ontology-guided database queries. Jonex (~2K) combines multimodal document processing with ontology-based knowledge compilation and search. BKN Foundry (~2.3K) turns ontology-driven business semantics into runtime data, logic, actions, and governance services. These are broader applications built around an ontology, rather than ontology files alone.
+
+Ontology drafting and graph infrastructure. Helix Foundry (~2.5K) lets an agent draft an ontology over connected company data, then loads it into a graph for exploration and cited questions. Omnigraph (~3.5K) is a graph database whose typed ontology constrains writes and supports retrieval and versioning. Omnigraph is related infrastructure: its central job is graph storage, with an ontology as part of the data model.
+
+Domain reference models. The IOF ontology (~200 stars) provides shared manufacturing concepts. It is a domain model that AI systems could use, not itself an AI agent product. Names can mislead too: ontio/ontology (~900) is a blockchain implementation, unrelated to domain ontologies for AI.
+
+These star counts are approximate GitHub snapshots checked on December 13, 2026. Stars help discover projects; they do not show whether a project is accurate, mature, or right for a particular system. The more useful comparison is the problem each layer solves.
